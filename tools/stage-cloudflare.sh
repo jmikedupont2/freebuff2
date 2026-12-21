@@ -34,4 +34,8 @@ python3 "$ROOT/tools/build-deployment-report.py" \
   --assets "$ROOT/cloudflare/assets" \
   --public-base "$PUBLIC_BASE"
 
-echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + artifact registry + report.html" >&2
+python3 "$ROOT/tools/build-pages-site.py" \
+  --root "$ROOT" \
+  --public-base "$PUBLIC_BASE"
+
+echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + artifact registry + report.html; refreshed publish/work/ipfs-public-pages-site" >&2

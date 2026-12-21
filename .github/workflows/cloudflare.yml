@@ -77,6 +77,13 @@ jobs:
           path: cloudflare/assets/report.html
           if-no-files-found: error
 
+      - name: Upload static Pages site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff2-pages-site
+          path: publish/work/ipfs-public-pages-site
+          if-no-files-found: error
+
       - name: Configure Cloudflare Worker name
         run: |
           NAME="${CLOUDFLARE_WORKER_NAME:-ipfs-public}"
@@ -97,7 +104,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.168.0 deploy --config wrangler.toml
+        run: |
+          if ! grep -q '^\[vars\]' wrangler.toml; then
+            printf '\n[vars]\nKANT_COMMIT = "%s"\n' "${GITHUB_SHA:-unknown}" >> wrangler.toml
+          fi
+          npx --yes wrangler@4.168.0 deploy --config wrangler.toml
 
       - name: Seed artifact chat rooms
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
@@ -112,9 +123,16 @@ jobs:
         run: |
           curl -fsS --retry 5 --retry-all-errors --retry-delay 2 "$PUBLIC_BASE/report" -o /tmp/freebuff2-report.html
           grep -q 'freebuff2 deployment report' /tmp/freebuff2-report.html
-          curl -fsS "$PUBLIC_BASE/artifacts.json" | jq -e '.artifacts | length > 0' >/dev/null
-          curl -fsS "$PUBLIC_BASE/relay/health" | jq -e '.ok == true' >/dev/null
-          echo "Verified $PUBLIC_BASE/report, /artifacts.json, and /relay/health"
+          if grep -qE 'freebuff2:(artifact|aggregator)' /tmp/freebuff2-report.html; then
+            echo 'report exposes a room secret' >&2
+            exit 1
+          fi
+          curl -fsS "$PUBLIC_BASE/artifacts.json" -o /tmp/freebuff2-artifacts.json
+          jq -e '.artifacts | length > 0' /tmp/freebuff2-artifacts.json >/dev/null
+          jq -e '([.artifacts[].chat, .chat.aggregator] | all(has("secret") | not))' /tmp/freebuff2-artifacts.json >/dev/null
+          curl -fsS "$PUBLIC_BASE/relay/health" -o /tmp/freebuff2-relay-health.json
+          jq -e '(.ok == true) and ((.commit | type) == "string") and ((.commit | length) > 0) and ((.commitPolicy | type) == "object") and ((.commitPolicy.every | type) == "number")' /tmp/freebuff2-relay-health.json >/dev/null
+          echo "Verified $PUBLIC_BASE/report, /artifacts.json (no room secrets), and /relay/health (commit string + commitPolicy)"
 
       - name: Write workflow summary
         run: |
@@ -125,6 +143,7 @@ jobs:
             echo "- Shared WASM core: \`assets/ipfs-core.wasm\`"
             echo "- zos FFI plugin: \`crates/zos-ipfs-public/target/release/libzos_ipfs_public.so\`"
             echo "- Deployment report: \`cloudflare/assets/report.html\` (artifact \`freebuff2-deployment-report\`)"
+            echo "- Static Pages site: \`publish/work/ipfs-public-pages-site/\` (artifact \`freebuff2-pages-site\`)"
             if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
               echo "- Cloudflare Worker deployed as \`${CLOUDFLARE_WORKER_NAME:-ipfs-public}\` from \`cloudflare/\` (routes: \`/\`, \`/ipfs/<cid>\`, \`/relay/*\`, \`/chat\`, \`/loader\`, \`/aggregator\`, \`/artifacts.json\`, \`/report\`, \`/nix/<file>\`)."
               echo "- Artifact registry: \`${PUBLIC_BASE}/aggregator\` (\`${PUBLIC_BASE}/artifacts.json\`); binaries/WASM/plugin/git files published to IPFS with Nix files and chat rooms."

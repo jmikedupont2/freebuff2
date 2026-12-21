@@ -72,6 +72,9 @@ def main() -> int:
     artifacts = registry.get("artifacts", [])
     nix_files = registry.get("nix", {}).get("files", [])
     nix_flake = registry.get("nix", {}).get("flake")
+    all_nix_files = list(nix_files)
+    if nix_flake and not any(n["name"] == nix_flake["name"] for n in all_nix_files):
+        all_nix_files.append(nix_flake)
     aggregator_chat = registry.get("chat", {}).get("aggregator", {})
 
     report_data = {
@@ -82,7 +85,7 @@ def main() -> int:
             {"id": a["id"], "cid": a["cid"], "bytes": a["bytes"], "sha256": a["sha256"]}
             for a in artifacts
         ],
-        "nix_files": [{"name": n["name"], "path": n["path"]} for n in nix_files],
+        "nix_files": [{"name": n["name"], "path": n["path"]} for n in all_nix_files],
     }
     data_json = json.dumps(report_data, separators=(",", ":")).replace("</", "<\\/")
 
@@ -157,7 +160,7 @@ def main() -> int:
         '<div class="summary">',
         f'<div class="stat"><strong>{len(artifacts)}</strong><span class="muted">artifacts</span></div>',
         f'<div class="stat"><strong>{manifest_count}</strong><span class="muted">manifest CIDs</span></div>',
-        f'<div class="stat"><strong>{len(nix_files) + (1 if nix_flake else 0)}</strong><span class="muted">Nix files</span></div>',
+        f'<div class="stat"><strong>{len(all_nix_files)}</strong><span class="muted">Nix files</span></div>',
         f'<div class="stat"><strong>{len(artifacts) + (1 if aggregator_chat else 0)}</strong><span class="muted">chat rooms</span></div>',
         "</div>",
         '<section class="card">',
@@ -217,13 +220,19 @@ def main() -> int:
         "      if (!r.ok) throw new Error('HTTP ' + r.status);",
         "      const j = await r.json();",
         "      if (!j.ok) throw new Error('ok != true');",
-        "      return 'durable=' + j.durable + ' mode=' + j.mode;",
+        "      if (typeof j.commit !== 'string' || !j.commit) throw new Error('commit is not a string');",
+        "      return 'commit=' + j.commit.slice(0, 12) + ' durable=' + j.durable + ' mode=' + j.mode;",
         "    }));",
         "    for (const art of data.artifacts) {",
         "      results.push(await check('artifact ' + art.id, async () => {",
         "        const r = await fetch(base + '/ipfs/' + art.cid, { method: 'HEAD', cache: 'no-store' });",
         "        if (!r.ok) throw new Error('HTTP ' + r.status);",
-        "        const len = r.headers.get('content-length');",
+        "        let len = r.headers.get('x-ipfs-bytes') || r.headers.get('content-length');",
+        "        if (len === null) {",
+        "          const g = await fetch(base + '/ipfs/' + art.cid, { cache: 'no-store' });",
+        "          if (!g.ok) throw new Error('GET HTTP ' + g.status);",
+        "          len = String((await g.arrayBuffer()).byteLength);",
+        "        }",
         "        const sha = r.headers.get('x-ipfs-sha256');",
         "        if (len !== String(art.bytes)) throw new Error('bytes ' + len + ' != ' + art.bytes);",
         "        if (sha !== art.sha256) throw new Error('sha256 mismatch');",
@@ -314,7 +323,7 @@ def main() -> int:
         "<thead><tr><th>File</th><th>IPFS CID</th><th>Nix SRI hash</th></tr></thead>",
         "<tbody>",
     ]
-    for nf in nix_files:
+    for nf in all_nix_files:
         parts.append(
             "<tr>"
             f'<td><a href="{esc(nf["url"])}">{esc(nf["name"])}</a></td>'
@@ -328,15 +337,15 @@ def main() -> int:
         "</section>",
         '<section class="card">',
         "<h2>Chat rooms</h2>",
+        "<p class=\"muted\">Room secrets are not published here; open a room by ID or enter your own secret in the chat client.</p>",
         "<table>",
-        "<thead><tr><th>Room</th><th>Secret</th><th>Room ID</th></tr></thead>",
+        "<thead><tr><th>Room</th><th>Room ID</th></tr></thead>",
         "<tbody>",
     ]
     if aggregator_chat:
         parts.append(
             "<tr>"
             f'<td><a href="{esc(aggregator_chat["url"])}">central aggregator</a></td>'
-            f'<td><code>{esc(aggregator_chat["secret"])}</code></td>'
             f'<td><code>{esc(aggregator_chat["room"])}</code></td>'
             "</tr>"
         )
@@ -345,7 +354,6 @@ def main() -> int:
         parts.append(
             "<tr>"
             f'<td><a href="{esc(chat["url"])}">{esc(art["id"])}</a></td>'
-            f'<td><code>{esc(chat["secret"])}</code></td>'
             f'<td><code>{esc(chat["room"])}</code></td>'
             "</tr>"
         )

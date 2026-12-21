@@ -31,7 +31,7 @@ function cors(headers) {
   headers.set("Access-Control-Allow-Origin", "*");
   headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Accept, Range, Content-Type");
-  headers.set("Access-Control-Expose-Headers", "Content-Length, Content-Range, ETag, X-Ipfs-Roots, X-Ipfs-Sha256, X-Ipfs-Cid");
+  headers.set("Access-Control-Expose-Headers", "Content-Length, Content-Range, ETag, X-Ipfs-Roots, X-Ipfs-Sha256, X-Ipfs-Cid, X-Ipfs-Bytes");
   return headers;
 }
 
@@ -182,6 +182,7 @@ export default {
     h.set("ETag", `"${cid}"`);
     h.set("X-Ipfs-Roots", cid);
     h.set("X-Ipfs-Cid", cid);
+    h.set("X-Ipfs-Bytes", String(meta.bytes));
     h.set("X-Content-Type-Options", "nosniff");
     if (meta.sha256) h.set("X-Ipfs-Sha256", meta.sha256);
     return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });

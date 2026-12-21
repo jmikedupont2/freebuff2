@@ -2,11 +2,12 @@
 
 This guide deploys the `ipfs-public` Cloudflare Worker on a friend's own
 Cloudflare account. The same Worker code runs the live instance at
-<https://ipfs-public.jmikedupont2.workers.dev>.
+<https://freebuff2-ipfs-public.purple-fire-b881.workers.dev>.
 
-**Deploy bundle:** https://ipfs-public.pages.dev/ipfs-public-cf-2026-12-21.tar.gz
-
-**Static guide mirror:** https://ipfs-public.pages.dev/
+- **Live deployment report:** https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/report
+- **Live artifact registry:** https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/artifacts.json
+- **Deploy bundle:** https://ipfs-public.pages.dev/ipfs-public-cf-2026-12-21.tar.gz
+- **Static guide mirror:** https://ipfs-public.pages.dev/
 
 **Rust/WASM port:** the same gateway/relay/chat protocol is implemented as a shared zero-dependency Rust core (`crates/ipfs-core`) compiled natively (server, CLI, zos plugin) and to `wasm32-unknown-unknown` (`assets/ipfs-core.wasm`, used by the browser chat client). See §9 below.
 
@@ -103,14 +104,15 @@ testing.
 
 ### Loader base URL
 
-`assets/loader.js` contains:
+`assets/loader.js` uses the Worker's own origin by default:
 
 ```js
-const CF_BASE = "https://ipfs-public.jmikedupont2.workers.dev";
+const CF_BASE = ""; // same-origin Worker; set to your gateway origin if hosting loader elsewhere
 ```
 
-Change that to your Worker URL (for example
-`https://ipfs-public.<your-subdomain>.workers.dev`) if you use `/loader`.
+Leave it empty for a Worker-served loader, or set it to your Worker URL (for
+example `https://ipfs-public.<your-subdomain>.workers.dev`) if you host the
+loader assets elsewhere.
 
 ## 3. Authenticate Wrangler
 
@@ -289,6 +291,10 @@ for native use and for WebAssembly, then reused by every surface:
 
 **Rust/WASM source bundle:** https://ipfs-public.pages.dev/freebuff2-ipfs-public-rs-2026-12-21.tar.gz  
 **Public chat client (static HTML/WASM, enter any relay URL):** https://ipfs-public.pages.dev/chat.html
+
+The live Worker's `/report` and `/artifacts.json` are canonical for the exact
+byte count and SHA-256 of `ipfs-core.wasm` and every other published artifact;
+the static Pages mirror is regenerated from the same build.
 
 ```bash
 cd freebuff2

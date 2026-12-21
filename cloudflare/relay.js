@@ -24,11 +24,11 @@ import { makeStore } from "./store.js";
 
 const VERSION = "1.0.0";
 // Which build is this? The systemd twin reads its checkout, but a Worker
-// has no filesystem, so the commit is injected at build time
-// (`wrangler deploy --var` / deploy-cloudflare-worker.sh). Without it a
+// has no filesystem, so the commit is injected at deploy time via the
+// KANT_COMMIT binding (see .github/workflows/cloudflare.yml). Without it a
 // stale twin is indistinguishable from a current one — both used to answer
 // version "1.0.0" while serving different wasm.
-const COMMIT = "__KANT_COMMIT__";
+const COMMIT_FALLBACK = "unknown";
 const MAX_LINE = 262144;
 const MAX_BODY = 1048576;
 
@@ -188,15 +188,16 @@ const relay = {
     if (url.pathname === "/health") {
       console.log("HEALTH", request.url);
       const cfg = configFrom(env);
+      const commit = String(env?.KANT_COMMIT || COMMIT_FALLBACK).trim() || COMMIT_FALLBACK;
       return json({
-        ok: true, name: "kant-zk-relay", version: VERSION, commit: COMMIT,
+        ok: true, name: "kant-zk-relay", version: VERSION, commit,
         platform: "cloudflare",
         // Announced, not inferred. A peer cannot tell the two modes apart from
         // the wire, so `durable` here is what tells it whether a cursor is a
         // promise or a hint.
         durable: Boolean(env?.ROOMS) && cfg.mode !== "rendezvous",
         mode: cfg.mode ?? (env?.ROOMS ? "mailbox" : "rendezvous"),
-        commit: cfg.commit,
+        commitPolicy: cfg.commit,
       });
     }
 

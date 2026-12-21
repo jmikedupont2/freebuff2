@@ -605,7 +605,6 @@ def main() -> int:
                     "git": git_record(spec["git_paths"]),
                     "chat": {
                         "name": f"freebuff2 {spec['id']}",
-                        "secret": room_secret,
                         "room": room,
                         "url": f"{base}/chat?room={room}",
                     },
@@ -651,7 +650,6 @@ def main() -> int:
                 "default_relay": "/relay",
                 "aggregator": {
                     "name": "freebuff2 central aggregator",
-                    "secret": central_secret,
                     "room": central_room,
                     "url": f"{base}/chat?room={central_room}",
                 },
