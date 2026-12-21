@@ -138,21 +138,25 @@ cargo_bin() {
 }
 
 publish_nora() {
-  local cargo rustc_dir
-  cargo=$(cargo_bin)
-  [ -n "$cargo" ] && [ -x "$cargo" ] || { say "publish: no cargo binary"; return 1; }
-  rustc_dir=$(dirname "$(ls -d /nix/store/*-rustc-wrapper-*/bin/rustc 2>/dev/null | head -1)")
-  (
-    export PATH="$(dirname "$cargo"):${rustc_dir}:$PATH"
-    cd "$REPO"
-    cargo publish --registry nora --allow-dirty --no-verify
-  )
+  local index_rel="${NAME:0:2}/${NAME:2:2}/${NAME}"
+  if curl -fsS -m 15 "$NORA_URL/cargo/index/$index_rel" 2>/dev/null | grep -q "\"vers\":\"${VERSION}\""; then
+    say "  ${NAME} ${VERSION} already indexed in Nora; skipping cargo publish"
+  else
+    local cargo rustc_dir
+    cargo=$(cargo_bin)
+    [ -n "$cargo" ] && [ -x "$cargo" ] || { say "publish: no cargo binary"; return 1; }
+    rustc_dir=$(dirname "$(ls -d /nix/store/*-rustc-wrapper-*/bin/rustc 2>/dev/null | head -1)")
+    (
+      export PATH="$(dirname "$cargo"):${rustc_dir}:$PATH"
+      cd "$REPO"
+      cargo publish --registry nora --allow-dirty --no-verify
+    )
+  fi
   local crate_url="$NORA_URL/cargo/api/v1/crates/${NAME}/${VERSION}/download"
   local crate_file="$OUT/${NAME}-${VERSION}.crate"
   curl -fsS -m 120 -o "$crate_file" "$crate_url"
-  local crate_cid
-  crate_cid=$(publish_file "$crate_file" "${NAME}-${VERSION}.crate" "application/octet-stream")
-  printf '%s\n' "$crate_cid"
+  # Run in this shell (not a command substitution) so PUBLISHED_IPFS is kept.
+  publish_file "$crate_file" "${NAME}-${VERSION}.crate" "application/octet-stream" >/dev/null
 }
 
 STAGES=("$@")
@@ -175,25 +179,18 @@ say "  $TARBALL"
 if printf '%s\n' "${STAGES[@]}" | grep -qx ipfs; then
   say "== IPFS + ipfs-public Worker =="
   publish_file "$TARBALL" "${NAME}-${VERSION}.tar.gz" "application/x-gzip" >/dev/null
-  deploy_worker
-  deploy_rc=$?
-  [ $deploy_rc -eq 0 ] || { say "publish: wrangler deploy failed"; exit 1; }
-  for rec in "${PUBLISHED_IPFS[@]}"; do
-    IFS='|' read -r cid label file mime <<< "$rec"
-    verify_public "$cid" "$file"
-  done
 fi
 
 if [ "$PERFORM_NORA" -eq 1 ]; then
   say "== Nora cargo publish =="
   publish_nora >/dev/null
-  say "  published ${NAME} ${VERSION} to $NORA_URL"
+  say "  ${NAME} ${VERSION} is in $NORA_URL"
 fi
 
-# The nora stage also adds files to the Worker; deploy/verify once here if so.
-if [ "$PERFORM_NORA" -eq 1 ] && ! printf '%s\n' "${STAGES[@]}" | grep -qx ipfs; then
-  say "== IPFS + ipfs-public Worker (nora crate mirror) =="
-  deploy_worker
+# Both stages feed the same Worker assets; deploy and verify once at the end.
+if [ ${#PUBLISHED_IPFS[@]} -gt 0 ]; then
+  say "== ipfs-public Worker deploy =="
+  deploy_worker || { say "publish: wrangler deploy failed"; exit 1; }
   for rec in "${PUBLISHED_IPFS[@]}"; do
     IFS='|' read -r cid label file mime <<< "$rec"
     verify_public "$cid" "$file"
@@ -202,9 +199,9 @@ fi
 
 python3 - "$OUT/latest.json" "$NAME" "$VERSION" "$PUBLIC_BASE" "$NORA_URL" "$NORA_URL" "${PUBLISHED_IPFS[@]}" <<'PY'
 import json, os, sys, time
-path, name, version, base, nora, _ = sys.argv[:6]
+path, name, version, base, nora, _ = sys.argv[1:7]
 rows = []
-for rec in sys.argv[6:]:
+for rec in sys.argv[7:]:
     cid, label, file, mime = rec.split("|", 3)
     rows.append({
         "cid": cid,
