@@ -1,0 +1,11 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Build output
+/target/
+
+# Local publish scratch (latest.json is kept)
+/publish/*.tar.gz
+/publish/*.crate
+/publish/work/

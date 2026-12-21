@@ -1,0 +1,42 @@
+# freebuff2
+
+A small collection of source fragments from the Kant pastebin ecosystem —
+the berth allocator, the Theseus overlay root tool, and the browser "door"
+client — plus the deployment map and publish tooling for getting this source
+onto the public IPFS, Cloudflare, and Nora registries.
+
+## Contents
+
+| Path | What it is |
+|---|---|
+| `src/berths.rs` | Per-process berth registry: unique zone/port (`127.64.<zone>.1`, `fd00:64:<zone>::1`), persisted in `/mnt/data3/kant-pastebin/berths.json`; hands `BERTH_ADDR`/`BERTH_URL` to children. |
+| `tools/theseus-root.sh` | Overlayfs chroot manager (`status\|mount\|umount\|sweep`) over `/` + `/mnt/data*`, with a writable upper layer as the only state. |
+| `assets/door-client.js` | Browser client for `/door/api` + `door.wasm` (`door_alloc`/`door_render` ABI). |
+| `docs/DEPLOYMENTS.md` | Measured inventory of the IPFS, Cloudflare Worker/Pages, and Nora deployments this source is published to. |
+| `docs/SERVERS.md` | Server inventory and the scale-out checklist for adding more servers. |
+| `tools/publish-public.sh` | Packages the repo, adds it to the local IPFS node, publishes it to the public `ipfs-public` Cloudflare Worker, and pushes the crate to Nora. |
+| `Cargo.toml` | Minimal crate manifest (`freebuff2`) so the source is installable from the Nora cargo registry. |
+
+## Use it directly
+
+- Source on GitHub: <https://github.com/jmikedupont2/freebuff2>
+- IPFS copy: see `publish/latest.json` for the source tarball CID and
+  `https://ipfs-public.jmikedupont2.workers.dev/ipfs/<cid>`.
+- Nora package: `cargo add freebuff2 --registry nora` (index
+  `sparse+https://solana.solfunmeme.com/nora/cargo/index/`).
+
+## Publishing
+
+```bash
+# after committing the change you want to publish
+tools/publish-public.sh
+```
+
+The script is idempotent: adding the same bytes to IPFS returns the same CID,
+and a Nora version that is already indexed is left in place.
+
+## Status
+
+Scratch/fragment stage. `src/berths.rs` notes it is temporary until `portd` /
+`harbourmaster` take over. No build configuration beyond the crate manifest
+needed for registry publishing.
