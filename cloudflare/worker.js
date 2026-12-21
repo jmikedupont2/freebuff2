@@ -99,6 +99,40 @@ export default {
       h.set("Cache-Control", "no-cache");
       return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
     }
+    if (url.pathname === "/aggregator" || url.pathname === "/aggregator/" || url.pathname === "/index.html") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/aggregator.html", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("aggregator asset missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "text/html; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname === "/artifacts.json" || url.pathname === "/api/artifacts") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/artifacts.json", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("artifacts registry missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "application/json; charset=utf-8");
+      h.set("Cache-Control", "no-store");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname.startsWith("/nix/")) {
+      const nixName = url.pathname.slice("/nix/".length);
+      if (!/^[A-Za-z0-9._-]+\.nix$/.test(nixName)) {
+        return new Response("nix file not found\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const res = await env.ASSETS.fetch(new Request(new URL(`/nix/${nixName}`, url.origin).toString()));
+      if (!res.ok) {
+        return new Response("nix asset missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "text/plain; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
     if (url.pathname === "/" || url.pathname === "/api/list") {
       const man = await manifest(env);
       const cids = Object.keys(man);

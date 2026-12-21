@@ -19,9 +19,12 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_WORKER_NAME: ${{ vars.CLOUDFLARE_WORKER_NAME || 'ipfs-public' }}
+      PUBLIC_BASE: ${{ vars.ARTIFACT_GATEWAY_URL || 'https://freebuff2-ipfs-public.purple-fire-b881.workers.dev' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install Rust toolchain with wasm32 target
         uses: dtolnay/rust-toolchain@stable
@@ -56,6 +59,9 @@ jobs:
             crates/zos-ipfs-public/target/release/libzos_ipfs_public.so
             assets/chat.html
             assets/chat.js
+            cloudflare/assets/artifacts.json
+            cloudflare/assets/aggregator.html
+            cloudflare/assets/nix/
             deploy/
             docs/DEPLOY_IPFS_GATEWAY_CF.md
 
@@ -84,6 +90,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4.168.0 deploy --config wrangler.toml
 
+      - name: Seed artifact chat rooms
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          PUBLIC_BASE: ${{ vars.ARTIFACT_GATEWAY_URL || 'https://freebuff2-ipfs-public.purple-fire-b881.workers.dev' }}
+        run: ./tools/seed-artifact-rooms.sh
+
       - name: Write workflow summary
         run: |
           {
@@ -93,7 +105,8 @@ jobs:
             echo "- Shared WASM core: \`assets/ipfs-core.wasm\`"
             echo "- zos FFI plugin: \`crates/zos-ipfs-public/target/release/libzos_ipfs_public.so\`"
             if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-              echo "- Cloudflare Worker deployed as \`${CLOUDFLARE_WORKER_NAME:-ipfs-public}\` from \`cloudflare/\` (routes: \`/\`, \`/ipfs/<cid>\`, \`/relay/*\`, \`/chat\`, \`/loader\`)."
+              echo "- Cloudflare Worker deployed as \`${CLOUDFLARE_WORKER_NAME:-ipfs-public}\` from \`cloudflare/\` (routes: \`/\`, \`/ipfs/<cid>\`, \`/relay/*\`, \`/chat\`, \`/loader\`, \`/aggregator\`, \`/artifacts.json\`, \`/nix/<file>\`)."
+              echo "- Artifact registry: \`${PUBLIC_BASE}/aggregator\` (\`${PUBLIC_BASE}/artifacts.json\`); binaries/WASM/plugin/git files published to IPFS with Nix files and chat rooms."
             else
               echo "- Cloudflare deploy skipped: add repository secrets \`CLOUDFLARE_API_TOKEN\` and \`CLOUDFLARE_ACCOUNT_ID\` to enable automatic deployment."
             fi
