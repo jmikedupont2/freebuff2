@@ -15,6 +15,9 @@ onto the public IPFS, Cloudflare, and Nora registries.
 | `docs/DEPLOYMENTS.md` | Measured inventory of the IPFS, Cloudflare Worker/Pages, and Nora deployments this source is published to. |
 | `docs/SERVERS.md` | Server inventory and the scale-out checklist for adding more servers. |
 | `tools/publish-public.sh` | Packages the repo, adds it to the local IPFS node, publishes it to the public `ipfs-public` Cloudflare Worker, and pushes the crate to Nora. |
+| `nix/bootstrap.nix` | Nix expression for the clean chroot bootstrap rootfs: static busybox/bash, TinyCC + make seed toolchain, and offline GNU Mes/TinyCC/GNU sources. |
+| `tools/publish-bootstrap.sh` | Builds the Nix bootstrap bundle, tests it in a chroot, age-encrypts and splits it, and publishes the encrypted chunks + manifest to IPFS/Cloudflare. |
+| `docs/BOOTSTRAP.md` | How the bootstrap bundle is built, tested via chroot, encrypted, published, and reassembled. |
 | `Cargo.toml` | Minimal crate manifest (`freebuff2`) so the source is installable from the Nora cargo registry. |
 
 ## Use it directly

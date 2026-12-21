@@ -9,3 +9,6 @@ __pycache__/
 /publish/*.tar.gz
 /publish/*.crate
 /publish/work/
+/publish/bootstrap/
+/publish/*.tar.zst
+/publish/*.age
