@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T19:42:59Z",
+  "generated_at": "2026-12-21T21:43:00Z",
   "worker": "https://ipfs-public.jmikedupont2.workers.dev",
   "bundle": {
     "cid": "bafkreifwikpmgcgeubdfr245ch7mbmycrn62vvmmoof2p6bgmy2fipu4ru",
@@ -81,13 +81,24 @@
       "/loader"
     ],
     "deployed_worker": "freebuff2-ipfs-public",
-    "deployed_url": "https://freebuff2-ipfs-public.jmikedupont2.workers.dev",
-    "deployed_version_id": "9afe436d-3e3e-4c6f-bc21-32657fbea88b",
-    "deployed_run_id": 50902339215,
+    "deployed_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev",
+    "deployed_account_id": "2c5da35f915a13c131bead97f3f7bc75",
+    "deployed_workers_subdomain": "purple-fire-b881",
+    "deployed_version_id": "87466193-f7fe-4152-8082-11273c6670a2",
+    "deployed_deployment_id": "3f100a70-c6e8-44bf-84d4-52958c02f0cf",
+    "deployed_at": "2026-12-21T21:40:50Z",
+    "deployed_run_id": 50905499907,
+    "previous_deployment": {
+      "url": "https://freebuff2-ipfs-public.jmikedupont2.workers.dev",
+      "account_id": "0ceffbadd0a04623896f5317a1e40d94",
+      "version_id": "9afe436d-3e3e-4c6f-bc21-32657fbea88b",
+      "run_id": 50902339215,
+      "note": "Account 0 workers.dev probes returned Cloudflare edge HTTP 429; existing ipfs-public Worker left untouched."
+    },
     "secrets_provisioned": [
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID"
     ],
-    "deployment_note": "GitHub Actions run 50902339215 succeeded including Cloudflare deploy. Cloudflare API shows script freebuff2-ipfs-public created/modified and existing ipfs-public script metadata unchanged. Direct workers.dev probes from the build host return Cloudflare edge HTTP 429 for both new and existing workers."
+    "deployment_note": "GitHub Actions run 50905499907 succeeded deploying to the kant account. Verified on https://freebuff2-ipfs-public.purple-fire-b881.workers.dev: / and /relay/health HTTP 200 (durable:true, mode:mailbox), /chat HTTP 200 with CHAT_DEFAULT_RELAY=\"/relay\", /chat.js matches, /ipfs-core.wasm serves application/wasm and instantiates in Node with all expected exports, /loader HTTP 200, and /relay/room/<room> POST/GET round-trip accepted and returned the line (cursor 1). Account 0 workers.dev 429 quota avoided; existing ipfs-public Worker untouched. Workflow fixed to preserve Durable Object binding ROOMS and set assets run_worker_first=true."
   }
 }
