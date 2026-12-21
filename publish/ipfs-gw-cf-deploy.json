@@ -13,8 +13,8 @@
   "guide": {
     "cid": "bafkreic74lpgcse4ticmh5aydcxsilk32puf3xmxzkzza6233n4gq4nsza",
     "url": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreic74lpgcse4ticmh5aydcxsilk32puf3xmxzkzza6233n4gq4nsza",
-    "bytes": 18183,
-    "sha256": "5c8a7fccbb375ef32fcdc528ca63e78e2223aba39efaa32d4a2cffffbd1e7372",
+    "bytes": 18795,
+    "sha256": "f904beec9c587454827520d0a3271fe86ce0088caa2b2945676ce1591eca62ef",
     "name": "DEPLOY_IPFS_GATEWAY_CF.md",
     "static_url": "https://solana.solfunmeme.com/ipfs-public-deploy/DEPLOY_IPFS_GATEWAY_CF.md",
     "pages_url": "https://ipfs-public.pages.dev/DEPLOY_IPFS_GATEWAY_CF.md"
@@ -22,11 +22,11 @@
   "static_base": "https://solana.solfunmeme.com/ipfs-public-deploy",
   "static_published_at": "2026-12-21T19:50:21Z",
   "pages_base": "https://ipfs-public.pages.dev",
-  "pages_published_at": "2026-12-21T20:51:18Z",
+  "pages_published_at": "2026-12-21T21:26:44Z",
   "rust_bundle": {
     "name": "freebuff2-ipfs-public-rs-2026-12-21.tar.gz",
-    "bytes": 100039,
-    "sha256": "f94f35d0a4e9c35bf46733310cdb3fb2039561d0486e6f08112dda93e2c9b877",
+    "bytes": 100571,
+    "sha256": "d4d56b8a3a89af5bfce2b58142a47390db1cec234c6d8463258843317f6ee2c4",
     "pages_url": "https://ipfs-public.pages.dev/freebuff2-ipfs-public-rs-2026-12-21.tar.gz"
   },
   "wasm_core": {
@@ -66,6 +66,8 @@
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID"
     ],
+    "worker_name_variable": "CLOUDFLARE_WORKER_NAME",
+    "default_worker_name": "ipfs-public",
     "triggers": [
       "push to main",
       "workflow_dispatch"
@@ -74,9 +76,18 @@
       "/",
       "/ipfs/<cid>",
       "/relay/*",
-      "/health?no (/relay/health)",
+      "/relay/health",
       "/chat",
       "/loader"
-    ]
+    ],
+    "deployed_worker": "freebuff2-ipfs-public",
+    "deployed_url": "https://freebuff2-ipfs-public.jmikedupont2.workers.dev",
+    "deployed_version_id": "9afe436d-3e3e-4c6f-bc21-32657fbea88b",
+    "deployed_run_id": 50902339215,
+    "secrets_provisioned": [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID"
+    ],
+    "deployment_note": "GitHub Actions run 50902339215 succeeded including Cloudflare deploy. Cloudflare API shows script freebuff2-ipfs-public created/modified and existing ipfs-public script metadata unchanged. Direct workers.dev probes from the build host return Cloudflare edge HTTP 429 for both new and existing workers."
   }
 }
