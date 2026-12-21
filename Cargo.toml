@@ -8,6 +8,8 @@ readme = "README.md"
 publish = ["nora"]
 include = [
     "src/**",
+    "crates/**",
+    "deploy/**",
     "tools/**",
     "assets/**",
     "docs/**",
@@ -17,6 +19,10 @@ include = [
 
 [lib]
 path = "src/berths.rs"
+
+[[bin]]
+name = "ipfs-public"
+path = "src/bin/ipfs-public.rs"
 
 [dependencies]
 libc = "0.2"

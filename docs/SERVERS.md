@@ -41,7 +41,8 @@ that only needs the asset manifest.
    deployment, change `name` in `wrangler.toml` (and `account_id` if it is a
    different account), deploy with `CLOUDFLARE_API_TOKEN` /
    `CLOUDFLARE_ACCOUNT_ID` from the SOPS registry, and verify a known CID
-   returns 200 with matching sha256.
+   returns 200 with matching sha256. The friend-facing deploy bundle and
+   instructions are in `docs/DEPLOY_IPFS_GATEWAY_CF.md`.
 5. **Register the front**: add the new endpoint to the `IPFS_GATEWAYS` list
    used by the pastebin resolver, to any nginx upstream, and to
    `system-manager`'s `ports/ports.json` if it binds a berth (portd owns the
