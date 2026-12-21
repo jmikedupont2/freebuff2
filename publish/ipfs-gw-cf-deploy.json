@@ -13,8 +13,8 @@
   "guide": {
     "cid": "bafkreic74lpgcse4ticmh5aydcxsilk32puf3xmxzkzza6233n4gq4nsza",
     "url": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreic74lpgcse4ticmh5aydcxsilk32puf3xmxzkzza6233n4gq4nsza",
-    "bytes": 15706,
-    "sha256": "47f701839b53cf53dddaaf788f7a6647aff08a355bec4e3977c53e466b4935fd",
+    "bytes": 18183,
+    "sha256": "5c8a7fccbb375ef32fcdc528ca63e78e2223aba39efaa32d4a2cffffbd1e7372",
     "name": "DEPLOY_IPFS_GATEWAY_CF.md",
     "static_url": "https://solana.solfunmeme.com/ipfs-public-deploy/DEPLOY_IPFS_GATEWAY_CF.md",
     "pages_url": "https://ipfs-public.pages.dev/DEPLOY_IPFS_GATEWAY_CF.md"
@@ -22,11 +22,11 @@
   "static_base": "https://solana.solfunmeme.com/ipfs-public-deploy",
   "static_published_at": "2026-12-21T19:50:21Z",
   "pages_base": "https://ipfs-public.pages.dev",
-  "pages_published_at": "2026-12-21T20:34:33Z",
+  "pages_published_at": "2026-12-21T20:51:18Z",
   "rust_bundle": {
     "name": "freebuff2-ipfs-public-rs-2026-12-21.tar.gz",
-    "bytes": 66929,
-    "sha256": "a51e6be8b0422c556afca18ff8de13c0b056408551bd9d00c4fe0f9089412e11",
+    "bytes": 100039,
+    "sha256": "f94f35d0a4e9c35bf46733310cdb3fb2039561d0486e6f08112dda93e2c9b877",
     "pages_url": "https://ipfs-public.pages.dev/freebuff2-ipfs-public-rs-2026-12-21.tar.gz"
   },
   "wasm_core": {
@@ -58,5 +58,25 @@
     "native CLI",
     "zos FFI plugin (crates/zos-ipfs-public)",
     "tile server (/tile/ipfs-public + deploy/ipfs-public-tile.mount.json)"
-  ]
+  ],
+  "cloudflare_github_actions": {
+    "workflow": ".github/workflows/cloudflare.yml",
+    "worker_dir": "cloudflare",
+    "secrets": [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID"
+    ],
+    "triggers": [
+      "push to main",
+      "workflow_dispatch"
+    ],
+    "routes": [
+      "/",
+      "/ipfs/<cid>",
+      "/relay/*",
+      "/health?no (/relay/health)",
+      "/chat",
+      "/loader"
+    ]
+  }
 }

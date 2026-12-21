@@ -5,6 +5,10 @@ __pycache__/
 # Build output
 /target/
 crates/*/target/
+/cloudflare/.wrangler/
+/cloudflare/assets/chat.html
+/cloudflare/assets/chat.js
+/cloudflare/assets/ipfs-core.wasm
 
 # Local publish scratch (latest.json is kept)
 /publish/*.tar.gz

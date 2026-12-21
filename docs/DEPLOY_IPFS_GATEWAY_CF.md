@@ -417,6 +417,57 @@ Actions: `status`, `witness`, `room`, `encode`, `parse`, `invite`. The tile is
 served by the Rust server; the mounted tile server only proxies the HTTP
 provider.
 
+## 10. Deploy to Cloudflare from GitHub Actions
+
+`.github/workflows/cloudflare.yml` makes deployment easy for another user:
+on every push to `main` (or manual **Run workflow**) it builds the shared
+Rust/WASM core, builds the native `ipfs-public` relay/server/CLI, builds the
+`zos-ipfs-public` plugin, runs the Rust tests, uploads the artifacts, stages
+`cloudflare/assets/`, and deploys the Cloudflare Worker gateway + Durable Object
+relay + WASM chat UI from `cloudflare/`.
+
+**For a user's own Cloudflare account:**
+
+1. Fork or clone <https://github.com/jmikedupont2/freebuff2> on GitHub.
+2. Create a Cloudflare API token: **My Profile → API Tokens → Create Token →
+   Edit Cloudflare Workers** template (Workers Scripts: Edit for your account).
+   Copy the token and your Cloudflare account ID.
+3. In the GitHub repository: **Settings → Secrets and variables → Actions →
+   New repository secret** and add:
+   - `CLOUDFLARE_API_TOKEN` — the token from step 2
+   - `CLOUDFLARE_ACCOUNT_ID` — your account ID
+4. Push to `main`, or open **Actions → Build Rust/WASM and deploy Cloudflare
+   Worker → Run workflow**.
+5. If the two secrets are not set, the workflow still builds/tests and uploads
+   the Rust/WASM artifacts; the Cloudflare deploy step is automatically skipped.
+6. After deploy, open:
+   - `https://<worker-name>.<your-subdomain>.workers.dev/` — gateway manifest
+   - `https://<worker-name>.<your-subdomain>.workers.dev/relay/health` — relay
+   - `https://<worker-name>.<your-subdomain>.workers.dev/chat` — WASM chat UI
+     (defaults to same-origin `/relay`; enter a room invite or room id)
+   - `https://<worker-name>.<your-subdomain>.workers.dev/loader` — original
+     loader UI
+
+Change `name` in `cloudflare/wrangler.toml` if `ipfs-public` is already taken
+in your account. The Worker uses Durable Objects (`Room`, SQLite-backed); your
+account/plan must allow Durable Objects if you keep `/relay/`. To keep only the
+gateway, remove the `[[durable_objects.bindings]]` / `[[migrations]]` blocks and
+the relay route from `worker.js`.
+
+**Local equivalent:**
+
+```bash
+tools/build-wasm.sh
+tools/stage-cloudflare.sh
+cd cloudflare
+npx wrangler@4.168.0 deploy --config wrangler.toml
+```
+
+A native Rust TCP relay cannot run directly on Cloudflare Workers; the Worker
+deployment uses the Worker/DO relay in `cloudflare/` together with the same
+Rust/WASM protocol core and browser chat client. For the standalone Rust relay
+on a VPS, use §9.3.
+
 ## Security notes
 
 - Do not ship `.wrangler/`, API tokens, SOPS keys, or `account_id` from another

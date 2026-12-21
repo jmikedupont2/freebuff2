@@ -1,0 +1,85 @@
+name: Build Rust/WASM and deploy Cloudflare Worker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm linker
+        run: sudo apt-get update && sudo apt-get install -y lld
+
+      - name: Build shared Rust core to WASM
+        run: ./tools/build-wasm.sh
+
+      - name: Build native Rust relay / server / CLI
+        run: cargo build --release --locked --bin ipfs-public
+
+      - name: Build zos FFI plugin
+        run: cargo build --release --locked --manifest-path crates/zos-ipfs-public/Cargo.toml
+
+      - name: Test Rust core, native server, and zos plugin
+        run: |
+          cargo test --locked --manifest-path crates/ipfs-core/Cargo.toml
+          cargo test --locked --bin ipfs-public
+          cargo test --locked --manifest-path crates/zos-ipfs-public/Cargo.toml
+
+      - name: Upload Rust/WASM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff2-ipfs-public-rust-wasm
+          path: |
+            target/release/ipfs-public
+            assets/ipfs-core.wasm
+            crates/zos-ipfs-public/target/release/libzos_ipfs_public.so
+            assets/chat.html
+            assets/chat.js
+            deploy/
+            docs/DEPLOY_IPFS_GATEWAY_CF.md
+
+      - name: Stage Cloudflare Worker assets
+        run: ./tools/stage-cloudflare.sh
+
+      - name: Deploy Cloudflare Worker (gateway + relay + chat)
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.168.0 deploy --config wrangler.toml
+
+      - name: Write workflow summary
+        run: |
+          {
+            echo "## freebuff2 Rust/WASM + Cloudflare build"
+            echo ""
+            echo "- Native relay/server/CLI: \`target/release/ipfs-public\`"
+            echo "- Shared WASM core: \`assets/ipfs-core.wasm\`"
+            echo "- zos FFI plugin: \`crates/zos-ipfs-public/target/release/libzos_ipfs_public.so\`"
+            if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+              echo "- Cloudflare Worker deployed from \`cloudflare/\` (routes: \`/\`, \`/ipfs/<cid>\`, \`/relay/*\`, \`/chat\`, \`/loader\`)."
+            else
+              echo "- Cloudflare deploy skipped: add repository secrets \`CLOUDFLARE_API_TOKEN\` and \`CLOUDFLARE_ACCOUNT_ID\` to enable automatic deployment."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
