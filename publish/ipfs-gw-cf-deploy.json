@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T21:43:00Z",
+  "generated_at": "2026-12-21T22:00:57Z",
   "worker": "https://ipfs-public.jmikedupont2.workers.dev",
   "bundle": {
     "cid": "bafkreifwikpmgcgeubdfr245ch7mbmycrn62vvmmoof2p6bgmy2fipu4ru",
@@ -78,16 +78,20 @@
       "/relay/*",
       "/relay/health",
       "/chat",
-      "/loader"
+      "/loader",
+      "/aggregator",
+      "/artifacts.json",
+      "/api/artifacts",
+      "/nix/<file>"
     ],
     "deployed_worker": "freebuff2-ipfs-public",
     "deployed_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev",
     "deployed_account_id": "2c5da35f915a13c131bead97f3f7bc75",
     "deployed_workers_subdomain": "purple-fire-b881",
-    "deployed_version_id": "87466193-f7fe-4152-8082-11273c6670a2",
-    "deployed_deployment_id": "3f100a70-c6e8-44bf-84d4-52958c02f0cf",
-    "deployed_at": "2026-12-21T21:40:50Z",
-    "deployed_run_id": 50905499907,
+    "deployed_version_id": "83be463e-14f8-4797-8a30-9b4351d8e2a9",
+    "deployed_deployment_id": "6ee9ffb0-2ad3-429a-8643-6f582a294ce7",
+    "deployed_at": "2026-12-21T21:54:29Z",
+    "deployed_run_id": 50908109625,
     "previous_deployment": {
       "url": "https://freebuff2-ipfs-public.jmikedupont2.workers.dev",
       "account_id": "0ceffbadd0a04623896f5317a1e40d94",
@@ -99,6 +103,15 @@
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID"
     ],
-    "deployment_note": "GitHub Actions run 50905499907 succeeded deploying to the kant account. Verified on https://freebuff2-ipfs-public.purple-fire-b881.workers.dev: / and /relay/health HTTP 200 (durable:true, mode:mailbox), /chat HTTP 200 with CHAT_DEFAULT_RELAY=\"/relay\", /chat.js matches, /ipfs-core.wasm serves application/wasm and instantiates in Node with all expected exports, /loader HTTP 200, and /relay/room/<room> POST/GET round-trip accepted and returned the line (cursor 1). Account 0 workers.dev 429 quota avoided; existing ipfs-public Worker untouched. Workflow fixed to preserve Durable Object binding ROOMS and set assets run_worker_first=true."
+    "deployment_note": "GitHub Actions run 50908109625 succeeded on the kant account, deployed the artifact registry, and seeded all 7 chat rooms. Verified live: root manifest 15 CIDs; /artifacts.json; /aggregator; 6 artifacts (ipfs-public, ipfs-core-wasm, zos-ipfs-public, freebuff2-chat-client, freebuff2-source, freebuff2-git-bundle) match registry bytes and SHA-256; 7 Nix files parse and match IPFS; central + per-artifact rooms contain seeded witness lines; all 15 deployed CIDs added to local kant-ipfs with matching raw CIDv1; /relay/health durable:true mode:mailbox."
+  },
+  "artifact_registry": {
+    "aggregator_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/aggregator",
+    "artifacts_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/artifacts.json",
+    "artifacts": 6,
+    "manifest_cids": 15,
+    "central_room": "3f073bc5184191a16579f302e999e1a6934f09f534e2954307bb288a05b9dcc8",
+    "central_chat_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=3f073bc5184191a16579f302e999e1a6934f09f534e2954307bb288a05b9dcc8",
+    "flake_ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreiak55iwpmqikzp4gyf5wjybnlil4kygwbjxe55ud3dirwywhayq24"
   }
 }
