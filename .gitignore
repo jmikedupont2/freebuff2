@@ -10,5 +10,6 @@ __pycache__/
 /publish/*.crate
 /publish/work/
 /publish/bootstrap/
+/publish/bootstrap-packages/
 /publish/*.tar.zst
 /publish/*.age

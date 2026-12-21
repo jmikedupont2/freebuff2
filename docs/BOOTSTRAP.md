@@ -90,3 +90,51 @@ sudo chroot rootfs /bin/sh /bootstrap/bootstrap.sh all
 
 The manifest is public metadata; the source archives and binaries exist on
 IPFS only as age ciphertext, so decryption requires the matching private key.
+
+## Individual packages for partners (source + runnable stack)
+
+`tools/publish-bootstrap-packages.sh` publishes every part separately, each
+individually age-encrypted to the same recipient, and records the result in
+`publish/bootstrap-packages-latest.json`:
+
+```bash
+tools/publish-bootstrap-packages.sh
+```
+
+Package kinds in the package index manifest:
+
+- `source` — one archive per dependency source: GNU Mes, TinyCC, coreutils,
+  bash, make, musl, patch, tar, gzip, grep, sed, gawk, findutils, diffutils,
+  xz, bzip2, binutils, glibc, gcc.
+- `binary` — runnable Nix-built seed closures: static busybox (with applet
+  symlinks), static bash, TinyCC closure with `/bootstrap/bin/tcc`, and GNU
+  make closure with `/bootstrap/bin/make`.
+- `support` — chroot scripts (`/bootstrap/{bootstrap.sh,verify.sh,env.sh,README}`)
+  and `/etc/os-release`.
+
+The package manifest also embeds a `full_stack` reference to the encrypted
+all-in-one chroot bundle (`publish/bootstrap-latest.json`), so a partner can
+either take individual packages or the complete prebuilt stack.
+
+Each package has `plaintext` and `ciphertext` SHA-256/byte metadata plus an
+ordered `chunks` list. If an encrypted package is <= 20 MiB it has one chunk;
+larger packages (gcc, binutils, glibc) are split into multiple CIDs.
+
+To share one source package with a partner, send the package name and the
+package manifest URL (recorded as `manifest.url` in
+`publish/bootstrap-packages-latest.json`). They download the manifest, select
+the package entry, then:
+
+```bash
+# download package.chunks[*].url in index order, then:
+cat chunk-000 chunk-001 ... > <file>.age
+age -d -i <partner-age-key> <file>.age > <file>
+```
+
+For the runnable stack, extract the binary/support packages over a rootfs
+root, extract the source packages under `/src`, and run:
+
+```sh
+chroot rootfs /bin/sh /bootstrap/bootstrap.sh all
+chroot rootfs /bin/sh /bootstrap/verify.sh
+```
