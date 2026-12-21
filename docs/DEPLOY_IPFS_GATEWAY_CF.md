@@ -436,11 +436,18 @@ relay + WASM chat UI from `cloudflare/`.
    New repository secret** and add:
    - `CLOUDFLARE_API_TOKEN` — the token from step 2
    - `CLOUDFLARE_ACCOUNT_ID` — your account ID
-4. Push to `main`, or open **Actions → Build Rust/WASM and deploy Cloudflare
+4. Optional: under **Settings → Secrets and variables → Actions → Variables**,
+   add `CLOUDFLARE_WORKER_NAME` (defaults to `ipfs-public`). Set it to a fresh
+   name such as `freebuff2-ipfs-public` if you already have an `ipfs-public`
+   Worker you want to keep.
+   **Do not overwrite an existing `ipfs-public` Worker unless you intend to
+   replace its manifest:** this template's `cloudflare/assets/manifest.json`
+   starts as `{}` and contains no published files.
+5. Push to `main`, or open **Actions → Build Rust/WASM and deploy Cloudflare
    Worker → Run workflow**.
-5. If the two secrets are not set, the workflow still builds/tests and uploads
+6. If the two secrets are not set, the workflow still builds/tests and uploads
    the Rust/WASM artifacts; the Cloudflare deploy step is automatically skipped.
-6. After deploy, open:
+7. After deploy, open:
    - `https://<worker-name>.<your-subdomain>.workers.dev/` — gateway manifest
    - `https://<worker-name>.<your-subdomain>.workers.dev/relay/health` — relay
    - `https://<worker-name>.<your-subdomain>.workers.dev/chat` — WASM chat UI
@@ -448,8 +455,10 @@ relay + WASM chat UI from `cloudflare/`.
    - `https://<worker-name>.<your-subdomain>.workers.dev/loader` — original
      loader UI
 
-Change `name` in `cloudflare/wrangler.toml` if `ipfs-public` is already taken
-in your account. The Worker uses Durable Objects (`Room`, SQLite-backed); your
+The Worker name comes from the `CLOUDFLARE_WORKER_NAME` repository variable
+(default `ipfs-public`) and is applied to `cloudflare/wrangler.toml` during the
+workflow; locally you can edit `name` in `cloudflare/wrangler.toml` directly.
+The Worker uses Durable Objects (`Room`, SQLite-backed); your
 account/plan must allow Durable Objects if you keep `/relay/`. To keep only the
 gateway, remove the `[[durable_objects.bindings]]` / `[[migrations]]` blocks and
 the relay route from `worker.js`.
