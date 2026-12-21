@@ -283,5 +283,107 @@ let
     tar --sort=name --mtime=@1 --owner=0 --group=0 --numeric-owner \
         -C "$root" -cf - . | zstd -q -T0 -10 -o "$out"
   '';
+
+  # Development tree copied into the live rootfs and visible on the ISO.
+  diskReadme = pkgs.writeText "README-DISK.txt" ''
+    freebuff2 bootstrap distribution disk ${version}
+    =================================================
+
+    Boot: BIOS/El Torito (syslinux isolinux).
+    Kernel: /boot/vmlinuz (Nix linuxPackages.kernel)
+    Initramfs: /boot/initrd.img (gzip cpio; the bootstrap rootfs + /init + /develop)
+    Development tree on the ISO: /develop/
+
+    The live initramfs root already contains everything needed to run and
+    develop the bootstrap system:
+      /bin/busybox, /bin/bash, /bootstrap/bin/{tcc,make}
+      /bootstrap/{bootstrap.sh,verify.sh,env.sh,README}
+      /src/*.tar.* + SHA256SUMS (all 19 source packages)
+      /develop/ (repo tools, docs, nix/bootstrap.nix, src, assets, manifests)
+
+    Inside the live system:
+      /bootstrap/verify.sh
+      /bootstrap/bootstrap.sh all
+      /bootstrap/bootstrap.sh mes   # extracts GNU Mes source
+
+    Test boot with QEMU (BIOS, serial console):
+      qemu-system-x86_64 -m 1024 -cdrom freebuff2-distribution-${version}.iso -boot d -nographic
+
+    Host-side extraction of the live rootfs:
+      gzip -dc /boot/initrd.img | cpio -idmv
+  '';
+
+  copyDevelop = ''
+    mkdir -p "$dest/develop/docs" "$dest/develop/tools" "$dest/develop/src" \
+             "$dest/develop/assets" "$dest/develop/nix" "$dest/develop/publish"
+    install -m 644 ${../README.md} "$dest/develop/README.md"
+    install -m 644 ${../Cargo.toml} "$dest/develop/Cargo.toml"
+    install -m 644 ${../INDEX.md} "$dest/develop/INDEX.md"
+    install -m 644 ${../.gitignore} "$dest/develop/.gitignore"
+    install -m 644 ${../.gitattributes} "$dest/develop/.gitattributes"
+    cp -a ${../tools}/. "$dest/develop/tools/"
+    cp -a ${../docs}/. "$dest/develop/docs/"
+    cp -a ${../src}/. "$dest/develop/src/"
+    cp -a ${../assets}/. "$dest/develop/assets/"
+    cp -a ${../nix}/. "$dest/develop/nix/"
+    install -m 644 ${../publish/bootstrap-latest.json} "$dest/develop/publish/bootstrap-latest.json"
+    install -m 644 ${../publish/bootstrap-packages-latest.json} "$dest/develop/publish/bootstrap-packages-latest.json"
+  '';
+
+  kernel = pkgs.linuxPackages.kernel;
+  xorriso = pkgs.xorriso;
+  syslinux = pkgs.syslinux;
+
+  initrd = pkgs.runCommand "freebuff2-bootstrap-initrd-${version}.cpio.gz" {
+    nativeBuildInputs = with pkgs; [ gnutar zstd coreutils findutils gzip cpio ];
+  } ''
+    set -euo pipefail
+    dest="$TMPDIR/ird"
+    rm -rf "$dest"
+    mkdir -p "$dest"
+    zstd -dc ${rootfs} | tar -xf - -C "$dest"
+    install -m 755 ${./chroot/boot-init.sh} "$dest/init"
+    ${copyDevelop}
+    mkdir -p "$dest/dev" "$dest/proc" "$dest/sys" "$dest/tmp" "$dest/run" "$dest/etc"
+    chmod 1777 "$dest/tmp"
+    (cd "$dest" && find . -print0 | cpio --null -o --format=newc 2>/dev/null | gzip -n -9 > "$out")
+  '';
+
+  iso = pkgs.runCommand "freebuff2-distribution-${version}.iso" {
+    nativeBuildInputs = with pkgs; [ xorriso cpio coreutils findutils ];
+  } ''
+    set -euo pipefail
+    isoRoot="$TMPDIR/iso"
+    dest="$isoRoot"
+    rm -rf "$isoRoot"
+    mkdir -p "$isoRoot/boot/isolinux"
+    install -m 644 ${kernel}/bzImage "$isoRoot/boot/vmlinuz"
+    install -m 644 ${initrd} "$isoRoot/boot/initrd.img"
+    ${copyDevelop}
+    install -m 644 ${syslinux}/share/syslinux/isolinux.bin "$isoRoot/boot/isolinux/isolinux.bin"
+    install -m 644 ${syslinux}/share/syslinux/ldlinux.c32 "$isoRoot/boot/isolinux/ldlinux.c32"
+    cat > "$isoRoot/boot/isolinux/isolinux.cfg" <<'EOF'
+DEFAULT freebuff2
+PROMPT 0
+TIMEOUT 20
+LABEL freebuff2
+  KERNEL /boot/vmlinuz
+  INITRD /boot/initrd.img
+  APPEND console=ttyS0,115200 console=tty0 rdinit=/init
+EOF
+    install -m 644 ${diskReadme} "$isoRoot/README-DISK.txt"
+    xorriso -as mkisofs \
+      -o "$out" \
+      -V "FREEBUFF2_${version}" \
+      -J -R \
+      -isohybrid-mbr ${syslinux}/share/syslinux/isohdpfx.bin \
+      -c boot/isolinux/boot.cat \
+      -b boot/isolinux/isolinux.bin \
+      -no-emul-boot -boot-load-size 4 -boot-info-table \
+      -isohybrid-gpt-basdat \
+      "$isoRoot"
+  '';
 in
-if mode == "packages" then packages else rootfs
+if mode == "packages" then packages
+else if mode == "iso" then iso
+else rootfs

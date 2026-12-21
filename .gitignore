@@ -11,5 +11,8 @@ __pycache__/
 /publish/work/
 /publish/bootstrap/
 /publish/bootstrap-packages/
+/publish/iso/
 /publish/*.tar.zst
 /publish/*.age
+/publish/*.iso
+/publish/*.iso.age
