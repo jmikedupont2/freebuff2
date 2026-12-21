@@ -109,6 +109,16 @@ export default {
       h.set("Cache-Control", "no-cache");
       return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
     }
+    if (url.pathname === "/report" || url.pathname === "/report/" || url.pathname === "/report.html") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/report.html", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("deployment report asset missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "text/html; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
     if (url.pathname === "/artifacts.json" || url.pathname === "/api/artifacts") {
       const res = await env.ASSETS.fetch(new Request(new URL("/artifacts.json", url.origin).toString()));
       if (!res.ok) {

@@ -30,4 +30,8 @@ python3 "$ROOT/tools/build-artifact-registry.py" \
   --assets "$ROOT/cloudflare/assets" \
   --public-base "$PUBLIC_BASE"
 
-echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + artifact registry" >&2
+python3 "$ROOT/tools/build-deployment-report.py" \
+  --assets "$ROOT/cloudflare/assets" \
+  --public-base "$PUBLIC_BASE"
+
+echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + artifact registry + report.html" >&2

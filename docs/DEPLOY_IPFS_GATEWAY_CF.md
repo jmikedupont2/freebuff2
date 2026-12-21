@@ -454,6 +454,12 @@ relay + WASM chat UI from `cloudflare/`.
      (defaults to same-origin `/relay`; enter a room invite or room id)
    - `https://<worker-name>.<your-subdomain>.workers.dev/loader` — original
      loader UI
+   - `https://<worker-name>.<your-subdomain>.workers.dev/aggregator` — artifact
+     registry page, and `/artifacts.json` — machine-readable registry
+   - `https://<worker-name>.<your-subdomain>.workers.dev/report` — generated
+     deployment report with public links and a browser-side live check panel;
+     the same `report.html` is attached to the workflow run as the
+     `freebuff2-deployment-report` artifact.
 
 The Worker name comes from the `CLOUDFLARE_WORKER_NAME` repository variable
 (default `ipfs-public`) and is applied to `cloudflare/wrangler.toml` during the

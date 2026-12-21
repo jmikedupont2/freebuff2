@@ -11,6 +11,7 @@ crates/*/target/
 /cloudflare/assets/ipfs-core.wasm
 /cloudflare/assets/aggregator.html
 /cloudflare/assets/artifacts.json
+/cloudflare/assets/report.html
 /cloudflare/assets/nix/
 /cloudflare/assets/files/*
 !/cloudflare/assets/files/.gitkeep

@@ -17,7 +17,7 @@ onto the public IPFS, Cloudflare, and Nora registries.
 | `assets/chat.html`, `assets/chat.js` | Browser chat client that computes witness/room/invite/line encode+parse in the shared WASM core. |
 | `crates/zos-ipfs-public` | ZOS FFI cdylib plugin exposing the shared core (`zos_plugin_*` ABI). |
 | `deploy/freebuff2-relay.service`, `deploy/ipfs-public-tile.mount.json`, `deploy/zos-ipfs-public.manifest.json` | Relay systemd unit, `kant-tile/1` tile mount for `/tile/ipfs-public`, and zos plugin manifest. |
-| `.github/workflows/cloudflare.yml`, `cloudflare/`, `tools/stage-cloudflare.sh`, `tools/build-artifact-registry.py` | GitHub Actions workflow that builds Rust/WASM + native relay + zos plugin, stages them with git/Nix/chat-room registry metadata, and deploys the Cloudflare Worker gateway, Durable Object relay, WASM chat UI, and `/aggregator` when `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repository secrets are configured; optional repository variable `CLOUDFLARE_WORKER_NAME` overrides the default Worker name `ipfs-public` and `ARTIFACT_GATEWAY_URL` overrides the public base URL. |
+| `.github/workflows/cloudflare.yml`, `cloudflare/`, `tools/stage-cloudflare.sh`, `tools/build-artifact-registry.py`, `tools/build-deployment-report.py` | GitHub Actions workflow that builds Rust/WASM + native relay + zos plugin, stages them with git/Nix/chat-room registry metadata, generates `/report`, and deploys the Cloudflare Worker gateway, Durable Object relay, WASM chat UI, `/aggregator`, and the public deployment report when `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repository secrets are configured; optional repository variable `CLOUDFLARE_WORKER_NAME` overrides the default Worker name `ipfs-public` and `ARTIFACT_GATEWAY_URL` overrides the public base URL. The report is also uploaded as the `freebuff2-deployment-report` workflow artifact. |
 | `docs/DEPLOYMENTS.md` | Measured inventory of the IPFS, Cloudflare Worker/Pages, and Nora deployments this source is published to. |
 | `docs/SERVERS.md` | Server inventory and the scale-out checklist for adding more servers. |
 | `docs/DEPLOY_IPFS_GATEWAY_CF.md` | Friend-ready guide and self-contained bundle for deploying the `ipfs-public` Worker on another Cloudflare account, plus the Rust/WASM core, native relay/chat server, zos plugin, and tile-server instructions; published URLs are in `publish/ipfs-gw-cf-deploy.json`. |
@@ -33,8 +33,9 @@ onto the public IPFS, Cloudflare, and Nora registries.
 ## Use it directly
 
 - Source on GitHub: <https://github.com/jmikedupont2/freebuff2>
-- Artifacts / aggregator (kant account): <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/aggregator>
-  and <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/artifacts.json> — native
+- Artifacts / aggregator / report (kant account): <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/aggregator>,
+  <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/artifacts.json>, and
+  <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/report> — native
   `ipfs-public`, `ipfs-core.wasm`, `zos-ipfs-public`, chat client, git archive/bundle,
   per-artifact Nix expressions, and a deterministic chat room per artifact plus a
   central aggregator room.
@@ -57,7 +58,9 @@ and a Nora version that is already indexed is left in place.
 On every push to `main`, the Cloudflare workflow builds the binaries and runs
 `tools/stage-cloudflare.sh`, which publishes them to the kant Worker at
 `/ipfs/<cid>` with Nix files at `/nix/<name>.nix`, Git links pinned to the
-commit, per-artifact chat rooms, and the central `/aggregator` page. Locally:
+commit, per-artifact chat rooms, the central `/aggregator` page, and the public
+deployment report at `/report` (also uploaded as the
+`freebuff2-deployment-report` GitHub Actions artifact). Locally:
 
 ```bash
 tools/build-wasm.sh
