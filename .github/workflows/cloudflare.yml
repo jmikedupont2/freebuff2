@@ -69,8 +69,12 @@ jobs:
             echo "invalid CLOUDFLARE_WORKER_NAME: $NAME (lowercase letters, digits, hyphen; <=63 chars)" >&2
             exit 1
           fi
-          sed -E -i "s/^name = .*/name = \"${NAME}\"/" cloudflare/wrangler.toml
-          echo "Deploying Cloudflare Worker as: ${NAME}"
+          # Rename only the top-level Worker name; keep the Durable Object binding name (ROOMS).
+          awk -v name="$NAME" 'BEGIN { done = 0 } !done && /^name[[:space:]]*=/ { print "name = \"" name "\""; done = 1; next } { print }' cloudflare/wrangler.toml > cloudflare/wrangler.toml.tmp
+          mv cloudflare/wrangler.toml.tmp cloudflare/wrangler.toml
+          grep -q "^name = \"${NAME}\"" cloudflare/wrangler.toml
+          grep -q '^name = "ROOMS"' cloudflare/wrangler.toml
+          echo "Deploying Cloudflare Worker as: ${NAME} (Durable Object binding ROOMS preserved)"
 
       - name: Deploy Cloudflare Worker (gateway + relay + chat)
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
