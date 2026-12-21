@@ -27,7 +27,7 @@ The Nora crate store is mirrored to IPFS by `fast/deploy/bin/fast-ipfs publish`
 | Piece | Where | State (2026-12-21) |
 |---|---|---|
 | `ipfs-public` Worker | `/mnt/data3/kant/ipfs-public/cf` — `wrangler.toml`, `worker.js`, `relay.js`, `store.js`; account id `0ceffbadd0a04623896f5317a1e40d94` | **live** at `https://ipfs-public.jmikedupont2.workers.dev`. Routes: `/ipfs/<cid>` (asset bytes, trustless raw via `format=raw` / `Accept: application/vnd.ipld.raw`), `/` and `/api/list` (published CID list), `/loader` (browser loader), `/relay/` (Kant rooms, Durable Object `Room`, migration tag `v1`). |
-| Worker assets | `/mnt/data3/kant/ipfs-public/cf/assets/` (`manifest.json`, `files/<cid>`) and mirror `/mnt/data3/kant/ipfs-public/files/<cid>`, index `/mnt/data3/kant/ipfs-public/public.tsv` | 1,466 CIDs in `manifest.json` as of 2026-12-21. New files need both `files/` copies + manifest row + `public.tsv` row + `wrangler deploy`. |
+| Worker assets | `/mnt/data3/kant/ipfs-public/cf/assets/` (`manifest.json`, `files/<cid>`) and mirror `/mnt/data3/kant/ipfs-public/files/<cid>`, index `/mnt/data3/kant/ipfs-public/public.tsv` | 1,466 CIDs at the first audit on 2026-12-21; publishing this repo's archive and crate appends entries (check `jq length /mnt/data3/kant/ipfs-public/cf/assets/manifest.json` for the live count). New files need both `files/` copies + manifest row + `public.tsv` row + `wrangler deploy`. |
 | Credentials | SOPS registry `/mnt/data1/kant/pastebin/.sops/registry.sops.yaml`, keys `["cloudflare"]["api_token"]` and `["cloudflare"]["account_id"]`; age key `~/.config/sops/age/keys.txt` | Both extract cleanly with `sops -d --extract`. `wrangler whoami` reports **not logged in** — deploys use `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` from SOPS, not an interactive login. |
 | Cloudflare Pages publish drain | `fast/deploy/units/cloudflare-publish.path` + `cloudflare-publish-drain.service`, script `fast/deploy/bin/cloudflare-publish` | Watches `/mnt/data3/kant/publish-queue/*.json`, uploads built static sites with the SOPS token as `mdupont`. |
 | Other Workers | `kant-relay-v1.purple-fire-b881.workers.dev` (kant-zk-relay), `twitterstorm-control-node.jmikedupont2.workers.dev`, `fabric.solfunmeme.com/board/health` via `infra/` terrars stack | Documented in `/mnt/data3/projects_real/system-manager/docs/PAIRED_SERVICES.md` and `infra/src/main.rs`; not touched by this repo's publish script. |
@@ -55,4 +55,9 @@ The Nora crate store is mirrored to IPFS by `fast/deploy/bin/fast-ipfs publish`
 3. `cargo publish --registry nora --no-verify` for the crate manifest, then
    downloads the `.crate` from Nora and publishes that to IPFS/Worker too.
 
-It records CIDs, sizes, sha256 and URLs in `publish/latest.json`.
+It records CIDs, sizes, sha256 and URLs in `publish/latest.json` (tracked in git
+but excluded from the source tarball via `.gitattributes`, so the archive
+does not depend on its own publish record). `NORA_URL` selects the local Nora
+API used for publish checks (default `http://127.0.0.1:4000`), while
+`NORA_PUBLIC_URL` (default `https://solana.solfunmeme.com/nora`) is what gets
+recorded as the public download URL.

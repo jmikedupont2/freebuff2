@@ -19,6 +19,7 @@
 #      IPFS_PUBLIC_ROOT (default /mnt/data3/kant/ipfs-public),
 #      IPFS_PUBLIC_BASE (default https://ipfs-public.jmikedupont2.workers.dev),
 #      KANT_SOPS_REGISTRY, SOPS_AGE_KEY_FILE, NORA_URL (default http://127.0.0.1:4000),
+#      NORA_PUBLIC_URL (default https://solana.solfunmeme.com/nora),
 #      CARGO (default: nix store cargo 1.99.1), PUBLISH_OUT.
 set -euo pipefail
 
@@ -34,6 +35,7 @@ CF="$CF_ROOT/cf"
 SOPS_REGISTRY=${KANT_SOPS_REGISTRY:-/mnt/data1/kant/pastebin/.sops/registry.sops.yaml}
 SOPS_AGE_KEY_FILE=${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}
 NORA_URL=${NORA_URL:-http://127.0.0.1:4000}
+NORA_PUBLIC_URL=${NORA_PUBLIC_URL:-https://solana.solfunmeme.com/nora}
 export SOPS_AGE_KEY_FILE
 
 say() { printf '%s\n' "$*" >&2; }
@@ -197,7 +199,7 @@ if [ ${#PUBLISHED_IPFS[@]} -gt 0 ]; then
   done
 fi
 
-python3 - "$OUT/latest.json" "$NAME" "$VERSION" "$PUBLIC_BASE" "$NORA_URL" "$NORA_URL" "${PUBLISHED_IPFS[@]}" <<'PY'
+python3 - "$OUT/latest.json" "$NAME" "$VERSION" "$PUBLIC_BASE" "$NORA_PUBLIC_URL" "$NORA_PUBLIC_URL" "${PUBLISHED_IPFS[@]}" <<'PY'
 import json, os, sys, time
 path, name, version, base, nora, _ = sys.argv[1:7]
 rows = []
@@ -215,7 +217,7 @@ doc = {
     "version": version,
     "published_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     "github": "https://github.com/jmikedupont2/freebuff2",
-    "nora_index": "sparse+https://solana.solfunmeme.com/nora/cargo/index/",
+    "nora_index": f"sparse+{nora}/cargo/index/",
     "nora": f"{nora}/cargo/api/v1/crates/{name}/{version}/download",
     "files": rows,
 }
