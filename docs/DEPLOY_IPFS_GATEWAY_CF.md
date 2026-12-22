@@ -296,6 +296,15 @@ The live Worker's `/report` and `/artifacts.json` are canonical for the exact
 byte count and SHA-256 of `ipfs-core.wasm` and every other published artifact;
 the static Pages mirror is regenerated from the same build.
 
+**Unified self-hosted board:** the static Pages `index.html` (GitHub Pages at
+<https://jmikedupont2.github.io/freebuff2/> and Worker `/selfhost`) combines a
+source code browser, git log/offline bundle, WASM `kzchat` chat, issues,
+comments, and likes. State is saved in browser `localStorage`, can be exported
+through the **Copy share link** URL fragment, and syncs chat/state events
+through the configured relay room when the relay is reachable. `tools/build-pages-site.py`
+embeds the tracked source snapshot and git bundle into `selfhost-data.json` /
+`selfhost-files/`.
+
 ```bash
 cd freebuff2
 tools/build-wasm.sh                      # cargo build wasm32-unknown-unknown + install assets/ipfs-core.wasm
@@ -453,16 +462,21 @@ relay + WASM chat UI from `cloudflare/`.
    Worker → Run workflow**.
 6. If the two secrets are not set, the workflow still builds/tests and uploads
    the Rust/WASM artifacts; the Cloudflare deploy step is automatically skipped.
-7. Optional: to also publish the static guide/chat mirror to Cloudflare Pages,
+7. The workflow always publishes the static site to GitHub Pages using the
+   built-in `GITHUB_TOKEN` (enable **Settings → Pages → Build and deployment →
+   GitHub Actions** once if the repository has never used Pages; the workflow
+   sets `enablement: true`). To also publish the same site to Cloudflare Pages,
    add a repository secret `CLOUDFLARE_PAGES_API_TOKEN` with **Cloudflare
    Pages: Edit** permission. If the Pages project lives on a different account,
    set the `CLOUDFLARE_PAGES_ACCOUNT_ID` and `CLOUDFLARE_PAGES_PROJECT`
    repository variables (project defaults to `ipfs-public`). Without that
    secret the workflow still uploads `freebuff2-pages-site` as an artifact and
-   skips the Pages deploy step.
+   skips the Cloudflare Pages deploy step.
 8. After deploy, open:
    - `https://<worker-name>.<your-subdomain>.workers.dev/` — gateway manifest
    - `https://<worker-name>.<your-subdomain>.workers.dev/relay/health` — relay
+   - `https://<worker-name>.<your-subdomain>.workers.dev/selfhost` — unified
+     self-hosted board (code, git, chat, issues, comments, likes)
    - `https://<worker-name>.<your-subdomain>.workers.dev/chat` — WASM chat UI
      (defaults to same-origin `/relay`; enter a room invite or room id)
    - `https://<worker-name>.<your-subdomain>.workers.dev/loader` — original

@@ -673,6 +673,9 @@ fn handle_request(state: &AppState, req: &Request) -> Response {
     {
         return handle_tile(req, raw_path);
     }
+    if let Some(resp) = selfhost_asset(state, req, raw_path) {
+        return resp;
+    }
     match state.config.mode {
         Mode::Serve => handle_gateway_site(state, req, raw_path, &query),
         Mode::Relay => handle_relay_site(state, req, raw_path, &query),
@@ -685,7 +688,7 @@ fn handle_relay_site(
     raw_path: &str,
     query: &HashMap<String, String>,
 ) -> Response {
-    if raw_path == "/" || raw_path == "/chat" || raw_path == "/chat/" {
+    if raw_path == "/" || raw_path == "/chat" || raw_path == "/chat/" || raw_path == "/chat.html" {
         return chat_html("");
     }
     if raw_path == "/chat.js" {
@@ -710,7 +713,7 @@ fn handle_gateway_site(
     raw_path: &str,
     query: &HashMap<String, String>,
 ) -> Response {
-    if raw_path == "/chat" || raw_path == "/chat/" {
+    if raw_path == "/chat" || raw_path == "/chat/" || raw_path == "/chat.html" {
         return chat_html("/relay");
     }
     if raw_path == "/chat.js" {
@@ -980,6 +983,68 @@ fn handle_gateway(
         };
     }
     Response::text(404, "not found: GET /ipfs/<cid>\n", "text/plain; charset=utf-8").with_cors()
+}
+
+fn selfhost_asset(state: &AppState, req: &Request, raw_path: &str) -> Option<Response> {
+    let (rel, content_type, cache_control): (String, &'static str, &'static str) = match raw_path {
+        "/selfhost" | "/selfhost.html" | "/app" => (
+            "selfhost.html".to_string(),
+            "text/html; charset=utf-8",
+            "no-cache",
+        ),
+        "/selfhost.js" => (
+            "selfhost.js".to_string(),
+            "text/javascript; charset=utf-8",
+            "no-cache",
+        ),
+        "/selfhost-data.json" => (
+            "selfhost-data.json".to_string(),
+            "application/json; charset=utf-8",
+            "no-cache",
+        ),
+        _ => {
+            let name = raw_path.strip_prefix("/selfhost-files/")?;
+            let valid = !name.is_empty()
+                && !name.contains("..")
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'));
+            if !valid {
+                return Some(
+                    Response::text(404, "not found\n", "text/plain; charset=utf-8").with_cors(),
+                );
+            }
+            let ct = if name.ends_with(".md") {
+                "text/markdown; charset=utf-8"
+            } else if name.ends_with(".gz") {
+                "application/gzip"
+            } else {
+                "application/octet-stream"
+            };
+            (format!("selfhost-files/{name}"), ct, "public, max-age=3600")
+        }
+    };
+    if req.method != "GET" && req.method != "HEAD" {
+        return Some(Response::text(405, "method not allowed\n", "text/plain; charset=utf-8").with_cors());
+    }
+    match fs::read(state.config.assets_dir.join(&rel)) {
+        Ok(bytes) => {
+            let mut resp = Response::new(200);
+            resp.set_header("Content-Type", content_type);
+            resp.set_header("Cache-Control", cache_control);
+            resp.set_header("Content-Length", bytes.len().to_string());
+            resp.body = bytes;
+            Some(resp.with_cors())
+        }
+        Err(_) => Some(
+            Response::text(
+                404,
+                "selfhost asset missing (run tools/stage-cloudflare.sh)\n",
+                "text/plain; charset=utf-8",
+            )
+            .with_cors(),
+        ),
+    }
 }
 
 fn relay_not_found() -> Response {
@@ -1411,5 +1476,140 @@ mod tests {
             sig: Vec::new(),
         };
         assert_eq!(witness_hex(&code.secret), witness_hex(&secret));
+    }
+
+    fn temp_assets_dir(tag: &str) -> PathBuf {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir = std::env::temp_dir().join(format!(
+            "freebuff2-{tag}-{}-{stamp}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&dir).expect("create temp assets dir");
+        dir
+    }
+
+    fn test_state(assets_dir: PathBuf) -> AppState {
+        AppState {
+            config: Config {
+                mode: Mode::Serve,
+                assets_dir,
+                state_dir: None,
+            },
+            relay: RelayStore::new(None),
+            manifest: Mutex::new(ManifestCache::default()),
+        }
+    }
+
+    fn get_request(target: &str) -> Request {
+        Request {
+            method: "GET".to_string(),
+            target: target.to_string(),
+            headers: HashMap::new(),
+            body: Vec::new(),
+        }
+    }
+
+    fn header_value<'a>(resp: &'a Response, name: &str) -> Option<&'a str> {
+        resp.headers
+            .iter()
+            .find(|(key, _)| key.eq_ignore_ascii_case(name))
+            .map(|(_, value)| value.as_str())
+    }
+
+    #[test]
+    fn serves_selfhost_page_and_static_assets() {
+        let dir = temp_assets_dir("selfhost");
+        fs::write(
+            dir.join("selfhost.html"),
+            "<!doctype html><title>freebuff2 self-hosted board</title>",
+        )
+        .unwrap();
+        fs::write(dir.join("selfhost.js"), "console.log('board');").unwrap();
+        fs::write(dir.join("selfhost-data.json"), r#"{"version":1}"#).unwrap();
+        fs::create_dir_all(dir.join("selfhost-files")).unwrap();
+        fs::write(dir.join("selfhost-files").join("sample.md"), "guide").unwrap();
+        let state = test_state(dir.clone());
+
+        let page = handle_request(&state, &get_request("/selfhost"));
+        assert_eq!(page.status, 200);
+        assert!(String::from_utf8_lossy(&page.body).contains("freebuff2 self-hosted board"));
+        assert_eq!(
+            header_value(&page, "content-type"),
+            Some("text/html; charset=utf-8")
+        );
+        assert_eq!(handle_request(&state, &get_request("/app")).status, 200);
+
+        let js = handle_request(&state, &get_request("/selfhost.js"));
+        assert_eq!(js.status, 200);
+        assert_eq!(
+            header_value(&js, "content-type"),
+            Some("text/javascript; charset=utf-8")
+        );
+        assert!(String::from_utf8_lossy(&js.body).contains("board"));
+
+        let data = handle_request(&state, &get_request("/selfhost-data.json"));
+        assert_eq!(data.status, 200);
+        assert_eq!(
+            header_value(&data, "content-type"),
+            Some("application/json; charset=utf-8")
+        );
+        assert!(String::from_utf8_lossy(&data.body).contains(r#""version":1"#));
+
+        let file = handle_request(&state, &get_request("/selfhost-files/sample.md"));
+        assert_eq!(file.status, 200);
+        assert_eq!(String::from_utf8_lossy(&file.body), "guide");
+        assert_eq!(
+            header_value(&file, "content-type"),
+            Some("text/markdown; charset=utf-8")
+        );
+
+        let bad = handle_request(&state, &get_request("/selfhost-files/../secret"));
+        assert_eq!(bad.status, 404);
+        let missing = handle_request(&state, &get_request("/selfhost-missing"));
+        assert_eq!(missing.status, 404);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn relay_roundtrips_selfhost_state_events() {
+        let dir = temp_assets_dir("relay-sync");
+        let state = test_state(dir.clone());
+        let room = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        let line = r#"{"fb2":1,"kind":"issue","value":{"id":"issue-1","peer":"peer-1","author":"alice","title":"Self-host test","body":"synced through relay","at":1}}"#;
+        let post = Request {
+            method: "POST".to_string(),
+            target: format!("/relay/room/{room}"),
+            headers: HashMap::from([("content-type".to_string(), "text/plain".to_string())]),
+            body: line.as_bytes().to_vec(),
+        };
+        let posted = handle_request(&state, &post);
+        assert_eq!(posted.status, 200);
+        let posted_json: Value = serde_json::from_slice(&posted.body).unwrap();
+        assert_eq!(posted_json["ok"], true);
+        assert_eq!(posted_json["cursor"], 1);
+
+        let got = handle_request(
+            &state,
+            &get_request(&format!("/relay/room/{room}?cursor=0")),
+        );
+        assert_eq!(got.status, 200);
+        let got_json: Value = serde_json::from_slice(&got.body).unwrap();
+        assert_eq!(got_json["ok"], true);
+        assert_eq!(got_json["cursor"], 1);
+        assert_eq!(got_json["lines"][0], line);
+        assert_eq!(header_value(&got, "access-control-allow-origin"), Some("*"));
+
+        let empty = handle_request(
+            &state,
+            &get_request(&format!("/relay/room/{room}?cursor=1")),
+        );
+        let empty_json: Value = serde_json::from_slice(&empty.body).unwrap();
+        assert_eq!(empty_json["lines"].as_array().unwrap().len(), 0);
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

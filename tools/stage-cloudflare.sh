@@ -38,4 +38,11 @@ python3 "$ROOT/tools/build-pages-site.py" \
   --root "$ROOT" \
   --public-base "$PUBLIC_BASE"
 
-echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + artifact registry + report.html; refreshed publish/work/ipfs-public-pages-site" >&2
+PAGES="$ROOT/publish/work/ipfs-public-pages-site"
+cp "$PAGES/index.html" "$ROOT/cloudflare/assets/selfhost.html"
+cp "$PAGES/selfhost.js" "$ROOT/cloudflare/assets/selfhost.js"
+cp "$PAGES/selfhost-data.json" "$ROOT/cloudflare/assets/selfhost-data.json"
+rm -rf "$ROOT/cloudflare/assets/selfhost-files"
+cp -R "$PAGES/selfhost-files" "$ROOT/cloudflare/assets/selfhost-files"
+
+echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + selfhost board + artifact registry + report.html; refreshed publish/work/ipfs-public-pages-site" >&2

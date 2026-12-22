@@ -78,6 +78,41 @@ export default {
       h.set("Cache-Control", "no-cache");
       return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
     }
+    if (url.pathname === "/selfhost" || url.pathname === "/selfhost.html" || url.pathname === "/app") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/selfhost.html", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("selfhost asset missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "text/html; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname === "/selfhost.js" || url.pathname === "/selfhost-data.json") {
+      const assetPath = url.pathname;
+      const res = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString()));
+      if (!res.ok) {
+        return new Response("selfhost asset missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", assetPath.endsWith(".json") ? "application/json; charset=utf-8" : "text/javascript; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname.startsWith("/selfhost-files/")) {
+      const name = url.pathname.slice("/selfhost-files/".length);
+      if (!name || name.includes("..") || !/^[A-Za-z0-9._-]+$/.test(name)) {
+        return new Response("selfhost file not found\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const res = await env.ASSETS.fetch(new Request(new URL(`/selfhost-files/${name}`, url.origin).toString()));
+      if (!res.ok) {
+        return new Response("selfhost file missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", name.endsWith(".gz") ? "application/gzip" : name.endsWith(".md") ? "text/markdown; charset=utf-8" : "application/octet-stream");
+      h.set("Cache-Control", "public, max-age=3600");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
     if (url.pathname === "/loader-sw.js") {
       const res = await env.ASSETS.fetch(new Request(new URL("/loader-sw.js", url.origin).toString()));
       if (!res.ok) {

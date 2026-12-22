@@ -15,9 +15,10 @@ onto the public IPFS, Cloudflare, and Nora registries.
 | `crates/ipfs-core` | Shared zero-dependency Rust core for Kant invite/room/chat protocol; compiles natively and to `wasm32-unknown-unknown` (`assets/ipfs-core.wasm`). |
 | `src/bin/ipfs-public.rs` | Native Rust port of the `ipfs-public` gateway + Kant relay + browser chat server (`serve` / `relay` / CLI subcommands). |
 | `assets/chat.html`, `assets/chat.js` | Browser chat client that computes witness/room/invite/line encode+parse in the shared WASM core. |
+| `assets/selfhost.html`, `assets/selfhost.js` | Unified static self-hosted board: code browser, git log/offline bundle, WASM chat, issues, comments, and likes. State persists in `localStorage`, shares via a URL fragment, and syncs through the relay when reachable. Served at Worker/Rust `/selfhost` and published as the Pages `index.html`. |
 | `crates/zos-ipfs-public` | ZOS FFI cdylib plugin exposing the shared core (`zos_plugin_*` ABI). |
 | `deploy/freebuff2-relay.service`, `deploy/ipfs-public-tile.mount.json`, `deploy/zos-ipfs-public.manifest.json` | Relay systemd unit, `kant-tile/1` tile mount for `/tile/ipfs-public`, and zos plugin manifest. |
-| `.github/workflows/cloudflare.yml`, `cloudflare/`, `tools/stage-cloudflare.sh`, `tools/build-artifact-registry.py`, `tools/build-deployment-report.py`, `tools/build-pages-site.py` | GitHub Actions workflow that builds Rust/WASM + native relay + zos plugin, stages them with git/Nix/chat-room registry metadata, generates `/report` and the static Pages mirror, and deploys the Cloudflare Worker gateway, Durable Object relay, WASM chat UI, `/aggregator`, and the public deployment report when `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repository secrets are configured; optional repository variable `CLOUDFLARE_WORKER_NAME` overrides the default Worker name `ipfs-public` and `ARTIFACT_GATEWAY_URL` overrides the public base URL. The report and Pages mirror are uploaded as `freebuff2-deployment-report` and `freebuff2-pages-site` artifacts. An optional `CLOUDFLARE_PAGES_API_TOKEN` secret with Pages Edit permission deploys the mirror to Cloudflare Pages (`CLOUDFLARE_PAGES_ACCOUNT_ID` / `CLOUDFLARE_PAGES_PROJECT` override the account/project). |
+| `.github/workflows/cloudflare.yml`, `cloudflare/`, `tools/stage-cloudflare.sh`, `tools/build-artifact-registry.py`, `tools/build-deployment-report.py`, `tools/build-pages-site.py` | GitHub Actions workflow that builds Rust/WASM + native relay + zos plugin, runs the native server tests (including the self-hosted board and relay-sync tests), stages them with git/Nix/chat-room registry metadata, generates `/report` and the static self-hosted board, and deploys the Cloudflare Worker gateway, Durable Object relay, WASM chat UI, `/selfhost`, `/aggregator`, and the public deployment report when `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repository secrets are configured; optional repository variable `CLOUDFLARE_WORKER_NAME` overrides the default Worker name `ipfs-public` and `ARTIFACT_GATEWAY_URL` overrides the public base URL. The report and Pages mirror are uploaded as `freebuff2-deployment-report` and `freebuff2-pages-site` artifacts. GitHub Actions also deploys the Pages mirror to GitHub Pages; an optional `CLOUDFLARE_PAGES_API_TOKEN` secret with Pages Edit permission deploys it to Cloudflare Pages (`CLOUDFLARE_PAGES_ACCOUNT_ID` / `CLOUDFLARE_PAGES_PROJECT` override the account/project). |
 | `docs/DEPLOYMENTS.md` | Measured inventory of the IPFS, Cloudflare Worker/Pages, and Nora deployments this source is published to. |
 | `docs/SERVERS.md` | Server inventory and the scale-out checklist for adding more servers. |
 | `docs/DEPLOY_IPFS_GATEWAY_CF.md` | Friend-ready guide and self-contained bundle for deploying the `ipfs-public` Worker on another Cloudflare account, plus the Rust/WASM core, native relay/chat server, zos plugin, and tile-server instructions; published URLs are in `publish/ipfs-gw-cf-deploy.json`. |
@@ -33,6 +34,7 @@ onto the public IPFS, Cloudflare, and Nora registries.
 ## Use it directly
 
 - Source on GitHub: <https://github.com/jmikedupont2/freebuff2>
+- Self-hosted board (static code/git/chat/issues/comments/likes): <https://jmikedupont2.github.io/freebuff2/> (GitHub Pages) and <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/selfhost> (Worker)
 - Artifacts / aggregator / report (kant account): <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/aggregator>,
   <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/artifacts.json>, and
   <https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/report> — native
@@ -60,8 +62,9 @@ On every push to `main`, the Cloudflare workflow builds the binaries and runs
 `/ipfs/<cid>` with Nix files at `/nix/<name>.nix`, Git links pinned to the
 commit, per-artifact chat rooms, the central `/aggregator` page, and the public
 deployment report at `/report` (also uploaded as the
-`freebuff2-deployment-report` GitHub Actions artifact, alongside the generated
-static Pages mirror artifact `freebuff2-pages-site`). Locally:
+`freebuff2-deployment-report` GitHub Actions artifact). The workflow also
+deploys the same static site to GitHub Pages and stages the self-hosted board at
+Worker `/selfhost`. Locally:
 
 ```bash
 tools/build-wasm.sh

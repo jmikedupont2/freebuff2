@@ -133,7 +133,11 @@ jobs:
           jq -e '([.artifacts[].chat, .chat.aggregator] | all(has("secret") | not))' /tmp/freebuff2-artifacts.json >/dev/null
           curl -fsS "$PUBLIC_BASE/relay/health" -o /tmp/freebuff2-relay-health.json
           jq -e '(.ok == true) and ((.commit | type) == "string") and ((.commit | length) > 0) and ((.commitPolicy | type) == "object") and ((.commitPolicy.every | type) == "number")' /tmp/freebuff2-relay-health.json >/dev/null
-          echo "Verified $PUBLIC_BASE/report, /artifacts.json (no room secrets), and /relay/health (commit string + commitPolicy)"
+          curl -fsS "$PUBLIC_BASE/selfhost" -o /tmp/freebuff2-selfhost.html
+          grep -q 'freebuff2 self-hosted board' /tmp/freebuff2-selfhost.html
+          curl -fsS "$PUBLIC_BASE/selfhost-data.json" -o /tmp/freebuff2-selfhost-data.json
+          jq -e '(.sync.room | length) == 64 and (.files | length) > 0 and (.git.bundle.path | length) > 0' /tmp/freebuff2-selfhost-data.json >/dev/null
+          echo "Verified $PUBLIC_BASE/report, /artifacts.json (no room secrets), /relay/health (commit string + commitPolicy), and /selfhost board"
 
       - name: Deploy static Pages site
         if: ${{ env.CLOUDFLARE_PAGES_API_TOKEN != '' }}
@@ -157,6 +161,8 @@ jobs:
             echo "- zos FFI plugin: \`crates/zos-ipfs-public/target/release/libzos_ipfs_public.so\`"
             echo "- Deployment report: \`cloudflare/assets/report.html\` (artifact \`freebuff2-deployment-report\`)"
             echo "- Static Pages site: \`publish/work/ipfs-public-pages-site/\` (artifact \`freebuff2-pages-site\`)"
+            echo "- Self-hosted board: \`https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/\` (GitHub Pages) and Worker \`/selfhost\`; code/git/chat/issues/comments/likes with localStorage, URL share, and relay sync."
+            echo "- Native server tests include \`serves_selfhost_page_and_static_assets\` and \`relay_roundtrips_selfhost_state_events\`."
             if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
               echo "- Cloudflare Worker deployed as \`${CLOUDFLARE_WORKER_NAME:-ipfs-public}\` from \`cloudflare/\` (routes: \`/\`, \`/ipfs/<cid>\`, \`/relay/*\`, \`/chat\`, \`/loader\`, \`/aggregator\`, \`/artifacts.json\`, \`/report\`, \`/nix/<file>\`)."
               echo "- Artifact registry: \`${PUBLIC_BASE}/aggregator\` (\`${PUBLIC_BASE}/artifacts.json\`); binaries/WASM/plugin/git files published to IPFS with Nix files and chat rooms."
@@ -170,3 +176,37 @@ jobs:
               echo "- Cloudflare Pages deploy skipped: add repository secret \`CLOUDFLARE_PAGES_API_TOKEN\` with Pages Edit (optional vars \`CLOUDFLARE_PAGES_ACCOUNT_ID\`, \`CLOUDFLARE_PAGES_PROJECT\`)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-github-pages:
+    needs: build-and-deploy
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Download static Pages site
+        uses: actions/download-artifact@v4
+        with:
+          name: freebuff2-pages-site
+          path: site
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          enablement: true
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

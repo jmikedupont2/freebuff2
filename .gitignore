@@ -12,6 +12,10 @@ crates/*/target/
 /cloudflare/assets/aggregator.html
 /cloudflare/assets/artifacts.json
 /cloudflare/assets/report.html
+/cloudflare/assets/selfhost.html
+/cloudflare/assets/selfhost.js
+/cloudflare/assets/selfhost-data.json
+/cloudflare/assets/selfhost-files/
 /cloudflare/assets/nix/
 /cloudflare/assets/files/*
 !/cloudflare/assets/files/.gitkeep

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>freebuff2 self-hosted board</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 1120px; margin: 2rem auto; padding: 0 1rem 3rem; background: #0b0f0c; color: #d6ead6; }
+  h1 { font-size: 1.55rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1rem; margin: 0; }
+  p { margin: .4rem 0; }
+  a { color: #7fdcff; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { color: #c8ffd0; }
+  pre { background: #0d130e; border: 1px solid #22382a; border-radius: 8px; padding: 12px 14px; overflow: auto; margin: .6rem 0 0; max-height: 70vh; }
+  input, textarea, button { font: inherit; padding: 8px 10px; border-radius: 7px; border: 1px solid #2d4a36; background: #0d130e; color: #e6f5e6; }
+  input, textarea { width: 100%; }
+  textarea { min-height: 86px; resize: vertical; }
+  button { cursor: pointer; background: #1d5d39; border-color: #46b377; color: #f0fff0; white-space: nowrap; }
+  button.secondary { background: transparent; border-color: #35553f; color: #d6ead6; }
+  button:disabled { opacity: .5; cursor: default; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #b9d1b9; min-width: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card { border: 1px solid #22382a; background: #111812; padding: 12px 14px; border-radius: 10px; margin: .8rem 0; }
+  .muted { color: #8aa08a; font-size: 13px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #sync-status.ok { color: #8ff0ad; }
+  #sync-status.err { color: #ff9c9c; }
+  .pill { padding: 4px 10px; border-radius: 999px; border: 1px solid #35553f; font-size: 12px; color: #a9c6a9; background: #111812; }
+  .pill.ok { color: #8ff0ad; border-color: #46b377; }
+  .pill.err { color: #ff9c9c; border-color: #8b4747; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 1rem 0 .7rem; }
+  .tabs button { background: transparent; border-color: #2d4a36; color: #b9d1b9; }
+  .tabs button.active { background: #1d5d39; border-color: #46b377; color: #f0fff0; }
+  .view[hidden] { display: none; }
+  .split { display: grid; grid-template-columns: minmax(230px, 310px) minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+  .file-list { display: flex; flex-direction: column; gap: 3px; max-height: 72vh; overflow: auto; border: 1px solid #22382a; border-radius: 8px; padding: 6px; background: #0d130e; }
+  .file-list button { text-align: left; background: transparent; border-color: transparent; color: #b9d1b9; padding: 5px 7px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .file-list button.active { background: #1d5d39; border-color: #46b377; color: #f0fff0; }
+  .file-pane { min-width: 0; }
+  #file-content { white-space: pre; font-size: 12px; }
+  .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .item { border: 1px solid #22382a; background: #0d130e; border-radius: 8px; padding: 10px 12px; }
+  .item-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .item-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: .4rem 0; }
+  .meta { color: #7b937f; font-size: 12px; }
+  .like-btn { background: transparent; border-color: #35553f; color: #d6ead6; padding: 3px 8px; font-size: 12px; }
+  .like-btn.on { color: #ffb5c8; border-color: #a85a76; }
+  .comment { border-left: 2px solid #22382a; padding: 4px 0 4px 10px; margin-top: 8px; }
+  .comment .item-body { margin: .2rem 0; }
+  form.stack { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  form.stack > * { max-width: 100%; }
+  form.inline { display: flex; gap: 8px; margin-top: 8px; }
+  form.inline input { flex: 1 1 auto; }
+  .issue { margin-top: 12px; }
+  .checks { list-style: none; padding: 0; margin: .5rem 0 0; }
+  .checks li { padding: 2px 0; }
+  .empty { color: #8aa08a; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>freebuff2 self-hosted board</h1>
+    <p class="muted">Code, git, chat, issues, comments and likes on one static page. State stays in <code>localStorage</code>, can be shared in the URL fragment, and syncs through the relay when it is reachable.</p>
+  </div>
+  <div class="head-actions">
+    <span id="sync-pill" class="pill">local</span>
+    <button id="page-like" class="like-btn" type="button">♥ Like this page</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="row">
+    <label>Relay URL
+      <input id="relay" placeholder="https://…/relay or /relay" autocomplete="off">
+    </label>
+    <label>Room ID
+      <input id="room" placeholder="64-hex room id" autocomplete="off">
+    </label>
+    <label>Invite (optional, for custom rooms)
+      <input id="invite" placeholder="kzinvite code" autocomplete="off">
+    </label>
+    <label>Your name
+      <input id="name" maxlength="64" placeholder="guest" autocomplete="nickname">
+    </label>
+  </div>
+  <div class="actions">
+    <button id="sync-btn" type="button">Connect / sync</button>
+    <button id="share-btn" type="button" class="secondary">Copy share link</button>
+    <span id="sync-status" class="muted">Starting…</span>
+  </div>
+</section>
+
+<nav id="tabs" class="tabs" aria-label="Sections">
+  <button type="button" data-tab="code" class="active">Code</button>
+  <button type="button" data-tab="git">Git</button>
+  <button type="button" data-tab="chat">Chat</button>
+  <button type="button" data-tab="issues">Issues</button>
+  <button type="button" data-tab="comments">Comments</button>
+  <button type="button" data-tab="likes">Likes</button>
+</nav>
+
+<main>
+  <section id="view-code" class="view">
+    <input id="file-filter" placeholder="Filter files…" autocomplete="off">
+    <div class="split">
+      <div id="file-list" class="file-list"></div>
+      <div class="file-pane">
+        <div id="file-head" class="muted"></div>
+        <pre id="file-content"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-git" class="view" hidden>
+    <div id="git-view"></div>
+  </section>
+
+  <section id="view-chat" class="view" hidden>
+    <div id="chat-list" class="list"></div>
+    <form id="chat-form" class="inline" style="margin-top:10px">
+      <input id="chat-text" maxlength="4000" placeholder="Say something to the room" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+    <p class="muted">Chat lines use the shared Rust/WASM <code>kzchat</code> protocol, so this room also opens in the standalone <a href="./chat.html">chat client</a>.</p>
+  </section>
+
+  <section id="view-issues" class="view" hidden>
+    <form id="issue-form" class="card stack">
+      <h2>New issue</h2>
+      <input id="issue-title" maxlength="200" placeholder="Title" autocomplete="off" required>
+      <textarea id="issue-body" maxlength="5000" placeholder="Describe the issue…"></textarea>
+      <button type="submit">Open issue</button>
+    </form>
+    <div id="issues-list" class="list"></div>
+  </section>
+
+  <section id="view-comments" class="view" hidden>
+    <form id="comment-form" class="card stack">
+      <h2>Add a comment</h2>
+      <textarea id="comment-text" maxlength="3000" placeholder="Write a comment about this page…"></textarea>
+      <button type="submit">Post comment</button>
+    </form>
+    <div id="comments-list" class="list"></div>
+  </section>
+
+  <section id="view-likes" class="view" hidden>
+    <div id="likes-list" class="list"></div>
+  </section>
+</main>
+
+<script src="/selfhost.js"></script>
+</body>
+</html>
