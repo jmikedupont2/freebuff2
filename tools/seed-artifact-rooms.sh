@@ -20,15 +20,15 @@ BIN="${IPFS_PUBLIC_BIN:-$ROOT/target/release/ipfs-public}"
 seed_one() {
   local room="$1" sender="$2" message="$3" label="$4"
   local current count line response
-  current=$(curl -fsS -m 20 "$BASE/relay/room/$room?cursor=0")
+  current=$(curl -fsS --retry 4 --retry-all-errors --retry-delay 2 -m 30 "$BASE/relay/room/$room?cursor=0")
   count=$(printf '%s' "$current" | jq -r '(.lines // []) | length')
   if [ "$count" -gt 0 ]; then
     echo "room $label already has $count line(s): $room"
     return 0
   fi
   line=$("$BIN" encode "$room" "$sender" 1 "$message")
-  response=$(curl -sS -m 20 -X POST -H 'content-type: text/plain' --data "$line" \
-    "$BASE/relay/room/$room")
+  response=$(curl -sS --retry 2 --retry-all-errors --retry-delay 2 -m 30 -X POST \
+    -H 'content-type: text/plain' --data "$line" "$BASE/relay/room/$room")
   if ! printf '%s' "$response" | jq -e '.ok == true' >/dev/null; then
     echo "seed-rooms: POST failed for $label room $room: $response" >&2
     return 1
@@ -36,14 +36,26 @@ seed_one() {
   echo "seeded room $label: $room"
 }
 
+failures=0
+seed_or_warn() {
+  if ! seed_one "$@"; then
+    failures=$((failures + 1))
+    echo "seed-rooms: warning: seeding '$4' failed after retries; continuing" >&2
+  fi
+}
+
 central_room=$(jq -r '.chat.aggregator.room' "$MANIFEST")
-seed_one "$central_room" "registry" \
+seed_or_warn "$central_room" "registry" \
   "freebuff2 central aggregator — all binaries, Nix files, git files and chat rooms: $BASE/aggregator · registry: $BASE/artifacts.json" \
   "aggregator"
 
 while IFS=$'\t' read -r id kind room ipfs_url nix_url; do
   [ -n "${id:-}" ] || continue
-  seed_one "$room" "registry" \
+  seed_or_warn "$room" "registry" \
     "freebuff2 artifact $id ($kind) — IPFS: $ipfs_url · Nix: $nix_url · aggregator: $BASE/aggregator" \
     "$id"
 done < <(jq -r '.artifacts[] | [.id, .kind, .chat.room, .ipfs.url, .nix.url] | @tsv' "$MANIFEST")
+
+if [ "$failures" -gt 0 ]; then
+  echo "seed-rooms: $failures room(s) not seeded this run (relay timeout); already-published rooms stay usable" >&2
+fi
