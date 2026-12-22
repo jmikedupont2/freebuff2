@@ -1,39 +1,39 @@
 {
   "service": "freebuff2 artifact registry",
   "version": "0.1.0",
-  "generated_at": "2026-12-21T21:54:14Z",
+  "generated_at": "2026-12-22T00:04:14Z",
   "public_base": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev",
   "git": {
     "repo_url": "https://github.com/jmikedupont2/freebuff2",
-    "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-    "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+    "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+    "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
     "archive": {
       "id": "freebuff2-source",
       "name": "freebuff2-source",
       "kind": "git-archive",
-      "description": "Git archive of freebuff2 0.1.0 at commit e8f21ee4eb05 for development.",
+      "description": "Git archive of freebuff2 0.1.0 at commit 2068ad25ca00 for development.",
       "file": "freebuff2-0.1.0.tar.gz",
       "mime": "application/x-gzip",
-      "bytes": 149525,
-      "sha256": "a896769f0fae53e4258248ac218894fdf5ebb9309494d16708c387078ca979af",
-      "cid": "bafkreifisz3j6d5okpsclasivqqyrfh56xv3smeustiwocgdq4dyzklzv4",
+      "bytes": 166527,
+      "sha256": "8d284cf65de645965572ea123d14cdcad9855a53e42f629b0ba29db888f1cd51",
+      "cid": "bafkreienfbgpmxpgiwlfk4xkci6rjtok3gcvuu7ef5rjwc5ctw4ir4onke",
       "ipfs": {
-        "cid": "bafkreifisz3j6d5okpsclasivqqyrfh56xv3smeustiwocgdq4dyzklzv4",
-        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifisz3j6d5okpsclasivqqyrfh56xv3smeustiwocgdq4dyzklzv4"
+        "cid": "bafkreienfbgpmxpgiwlfk4xkci6rjtok3gcvuu7ef5rjwc5ctw4ir4onke",
+        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreienfbgpmxpgiwlfk4xkci6rjtok3gcvuu7ef5rjwc5ctw4ir4onke"
       },
       "nix": {
         "name": "freebuff2-source.nix",
         "path": "/nix/freebuff2-source.nix",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/freebuff2-source.nix",
-        "ipfs_cid": "bafkreifvveq6qgs5uhuvzygwyzlljvwpr4lpegbr3cuffd5n673wvtqqmq",
-        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifvveq6qgs5uhuvzygwyzlljvwpr4lpegbr3cuffd5n673wvtqqmq",
-        "sha256": "b5a921e81a5da1e95ce0d6c656b4d6cf8f16f21831d8a8528fadf7f76ace1064",
-        "hash": "sha256-takh6Bpdoelc4NbGVrTWz48W8hgx2KhSj63392rOEGQ="
+        "ipfs_cid": "bafkreibap7mdvsiperzdda7rsyaj3qb44sikspqhjnczeygmyhmfy3rnsu",
+        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreibap7mdvsiperzdda7rsyaj3qb44sikspqhjnczeygmyhmfy3rnsu",
+        "sha256": "207fd83ac90f24723183f196009dc03ce490a93e074b459260ccc1d85c6e2d95",
+        "hash": "sha256-IH/YOskPJHIxg/GWAJ3APOSQqT4HS0WSYMzB2FxuLZU="
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [
           "README.md",
           "Cargo.toml",
@@ -50,64 +50,63 @@
         "files": [
           {
             "path": "README.md",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/README.md",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/README.md"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/README.md",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/README.md"
           },
           {
             "path": "Cargo.toml",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.toml",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.toml"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.toml",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.toml"
           },
           {
             "path": "Cargo.lock",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.lock",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.lock"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.lock",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.lock"
           },
           {
             "path": "src/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/"
           },
           {
             "path": "crates/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/"
           },
           {
             "path": "assets/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/"
           },
           {
             "path": "cloudflare/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/cloudflare/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/cloudflare/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/cloudflare/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/cloudflare/"
           },
           {
             "path": "deploy/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/deploy/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/deploy/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/deploy/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/deploy/"
           },
           {
             "path": "docs/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/docs/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/docs/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/docs/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/docs/"
           },
           {
             "path": "nix/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/nix/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/nix/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/nix/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/nix/"
           },
           {
             "path": "tools/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/tools/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/tools/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/tools/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/tools/"
           }
         ]
       },
       "chat": {
         "name": "freebuff2 freebuff2-source",
-        "secret": "freebuff2:artifact:freebuff2-source",
         "room": "d5fc53dbf1d8ce9f550db1beab370ff2e508a54b7f36539574ad08e5a82a82d8",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=d5fc53dbf1d8ce9f550db1beab370ff2e508a54b7f36539574ad08e5a82a82d8"
       }
@@ -116,35 +115,34 @@
       "id": "freebuff2-git-bundle",
       "name": "freebuff2-git-bundle",
       "kind": "git-bundle",
-      "description": "Complete git bundle of freebuff2 at commit e8f21ee4eb05 (clone offline).",
-      "file": "freebuff2-0.1.0-e8f21ee4eb05.bundle",
+      "description": "Complete git bundle of freebuff2 at commit 2068ad25ca00 (clone offline).",
+      "file": "freebuff2-0.1.0-2068ad25ca00.bundle",
       "mime": "application/octet-stream",
-      "bytes": 182820,
-      "sha256": "a4b81a351e8feb23f0a52822a41bd7dd33473c92894048d4c833dae9cf47e6c0",
-      "cid": "bafkreifexandkhup5mr7bjjieksbxv65gndtzeujibenjsbt3lu46r7gya",
+      "bytes": 229936,
+      "sha256": "4d9e8d537275bcfa020a054b7cc82448ac36104846dc7535fbc533a4f4926730",
+      "cid": "bafkreicnt2gvg4tvxt5aecqfjn6mqjcivq3bascg3r2tl66fgospjethga",
       "ipfs": {
-        "cid": "bafkreifexandkhup5mr7bjjieksbxv65gndtzeujibenjsbt3lu46r7gya",
-        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifexandkhup5mr7bjjieksbxv65gndtzeujibenjsbt3lu46r7gya"
+        "cid": "bafkreicnt2gvg4tvxt5aecqfjn6mqjcivq3bascg3r2tl66fgospjethga",
+        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreicnt2gvg4tvxt5aecqfjn6mqjcivq3bascg3r2tl66fgospjethga"
       },
       "nix": {
         "name": "freebuff2-git-bundle.nix",
         "path": "/nix/freebuff2-git-bundle.nix",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/freebuff2-git-bundle.nix",
-        "ipfs_cid": "bafkreifwhnrv2f4gepp5tk7rddsmnbfemaqxyywejhwq6sxagfe67nbtiu",
-        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifwhnrv2f4gepp5tk7rddsmnbfemaqxyywejhwq6sxagfe67nbtiu",
-        "sha256": "b63b635d178623dfd9abf118e4c684a460217c62c449ed0f4ae03149efb43345",
-        "hash": "sha256-tjtjXReGI9/Zq/EY5MaEpGAhfGLESe0PSuAxSe+0M0U="
+        "ipfs_cid": "bafkreihzelqt2smd2ay6eb5umwyuaippeocfmesgtl2f46jers2jfuspai",
+        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreihzelqt2smd2ay6eb5umwyuaippeocfmesgtl2f46jers2jfuspai",
+        "sha256": "f922e13d4983d031e207b465b14021ef23845612469af45e79248cb492d24f02",
+        "hash": "sha256-+SLhPUmD0DHiB7RlsUAh7yOEVhJGmvReeSSMtJLSTwI="
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [],
         "files": []
       },
       "chat": {
         "name": "freebuff2 freebuff2-git-bundle",
-        "secret": "freebuff2:artifact:freebuff2-git-bundle",
         "room": "ed81627b451627fd8eedb0d9524890181a9956f5312a07dfdd135a53c880332a",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=ed81627b451627fd8eedb0d9524890181a9956f5312a07dfdd135a53c880332a"
       }
@@ -155,10 +153,10 @@
       "name": "flake.nix",
       "path": "/nix/flake.nix",
       "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/flake.nix",
-      "ipfs_cid": "bafkreiak55iwpmqikzp4gyf5wjybnlil4kygwbjxe55ud3dirwywhayq24",
-      "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreiak55iwpmqikzp4gyf5wjybnlil4kygwbjxe55ud3dirwywhayq24",
-      "sha256": "0aef5167b208565fc360bdb27016ad0be2b06b0537277b41ec688db1638310d7",
-      "hash": "sha256-Cu9RZ7IIVl/DYL2ycBatC+KwawU3J3tB7GiNsWODENc="
+      "ipfs_cid": "bafkreievn3oemw3pmissugymheljsgked6nxybz655kvltzznxysu6nl6y",
+      "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreievn3oemw3pmissugymheljsgked6nxybz655kvltzznxysu6nl6y",
+      "sha256": "956edc465b6f62252a1b0c39169919441f9b7c073eef5555cf396df12a79abf6",
+      "hash": "sha256-lW7cRltvYiUqGww5FpkZRB+bfAc+71VVzzlt8Sp5q/Y="
     },
     "files": [
       {
@@ -201,28 +199,28 @@
         "name": "freebuff2-source.nix",
         "path": "/nix/freebuff2-source.nix",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/freebuff2-source.nix",
-        "ipfs_cid": "bafkreifvveq6qgs5uhuvzygwyzlljvwpr4lpegbr3cuffd5n673wvtqqmq",
-        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifvveq6qgs5uhuvzygwyzlljvwpr4lpegbr3cuffd5n673wvtqqmq",
-        "sha256": "b5a921e81a5da1e95ce0d6c656b4d6cf8f16f21831d8a8528fadf7f76ace1064",
-        "hash": "sha256-takh6Bpdoelc4NbGVrTWz48W8hgx2KhSj63392rOEGQ="
+        "ipfs_cid": "bafkreibap7mdvsiperzdda7rsyaj3qb44sikspqhjnczeygmyhmfy3rnsu",
+        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreibap7mdvsiperzdda7rsyaj3qb44sikspqhjnczeygmyhmfy3rnsu",
+        "sha256": "207fd83ac90f24723183f196009dc03ce490a93e074b459260ccc1d85c6e2d95",
+        "hash": "sha256-IH/YOskPJHIxg/GWAJ3APOSQqT4HS0WSYMzB2FxuLZU="
       },
       {
         "name": "freebuff2-git-bundle.nix",
         "path": "/nix/freebuff2-git-bundle.nix",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/freebuff2-git-bundle.nix",
-        "ipfs_cid": "bafkreifwhnrv2f4gepp5tk7rddsmnbfemaqxyywejhwq6sxagfe67nbtiu",
-        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifwhnrv2f4gepp5tk7rddsmnbfemaqxyywejhwq6sxagfe67nbtiu",
-        "sha256": "b63b635d178623dfd9abf118e4c684a460217c62c449ed0f4ae03149efb43345",
-        "hash": "sha256-tjtjXReGI9/Zq/EY5MaEpGAhfGLESe0PSuAxSe+0M0U="
+        "ipfs_cid": "bafkreihzelqt2smd2ay6eb5umwyuaippeocfmesgtl2f46jers2jfuspai",
+        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreihzelqt2smd2ay6eb5umwyuaippeocfmesgtl2f46jers2jfuspai",
+        "sha256": "f922e13d4983d031e207b465b14021ef23845612469af45e79248cb492d24f02",
+        "hash": "sha256-+SLhPUmD0DHiB7RlsUAh7yOEVhJGmvReeSSMtJLSTwI="
       },
       {
         "name": "flake.nix",
         "path": "/nix/flake.nix",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/flake.nix",
-        "ipfs_cid": "bafkreiak55iwpmqikzp4gyf5wjybnlil4kygwbjxe55ud3dirwywhayq24",
-        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreiak55iwpmqikzp4gyf5wjybnlil4kygwbjxe55ud3dirwywhayq24",
-        "sha256": "0aef5167b208565fc360bdb27016ad0be2b06b0537277b41ec688db1638310d7",
-        "hash": "sha256-Cu9RZ7IIVl/DYL2ycBatC+KwawU3J3tB7GiNsWODENc="
+        "ipfs_cid": "bafkreievn3oemw3pmissugymheljsgked6nxybz655kvltzznxysu6nl6y",
+        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreievn3oemw3pmissugymheljsgked6nxybz655kvltzznxysu6nl6y",
+        "sha256": "956edc465b6f62252a1b0c39169919441f9b7c073eef5555cf396df12a79abf6",
+        "hash": "sha256-lW7cRltvYiUqGww5FpkZRB+bfAc+71VVzzlt8Sp5q/Y="
       }
     ]
   },
@@ -230,7 +228,6 @@
     "default_relay": "/relay",
     "aggregator": {
       "name": "freebuff2 central aggregator",
-      "secret": "freebuff2:aggregator",
       "room": "3f073bc5184191a16579f302e999e1a6934f09f534e2954307bb288a05b9dcc8",
       "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=3f073bc5184191a16579f302e999e1a6934f09f534e2954307bb288a05b9dcc8"
     }
@@ -267,8 +264,8 @@
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [
           "src/bin/ipfs-public.rs",
           "src/berths.rs",
@@ -279,34 +276,33 @@
         "files": [
           {
             "path": "src/bin/ipfs-public.rs",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/bin/ipfs-public.rs",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/bin/ipfs-public.rs"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/bin/ipfs-public.rs",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/bin/ipfs-public.rs"
           },
           {
             "path": "src/berths.rs",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/berths.rs",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/berths.rs"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/berths.rs",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/berths.rs"
           },
           {
             "path": "crates/ipfs-core/src/lib.rs",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/ipfs-core/src/lib.rs",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/ipfs-core/src/lib.rs"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/ipfs-core/src/lib.rs",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/ipfs-core/src/lib.rs"
           },
           {
             "path": "Cargo.toml",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.toml",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.toml"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.toml",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.toml"
           },
           {
             "path": "Cargo.lock",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.lock",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.lock"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.lock",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.lock"
           }
         ]
       },
       "chat": {
         "name": "freebuff2 ipfs-public",
-        "secret": "freebuff2:artifact:ipfs-public",
         "room": "3f133cc4e59f8da8f32176541586cc9bef9c473d69c2777254a188c36ace3065",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=3f133cc4e59f8da8f32176541586cc9bef9c473d69c2777254a188c36ace3065"
       }
@@ -336,8 +332,8 @@
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [
           "crates/ipfs-core/src/lib.rs",
           "assets/chat.js",
@@ -347,29 +343,28 @@
         "files": [
           {
             "path": "crates/ipfs-core/src/lib.rs",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/ipfs-core/src/lib.rs",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/ipfs-core/src/lib.rs"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/ipfs-core/src/lib.rs",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/ipfs-core/src/lib.rs"
           },
           {
             "path": "assets/chat.js",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.js",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.js"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.js",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.js"
           },
           {
             "path": "assets/chat.html",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.html",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.html"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.html",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.html"
           },
           {
             "path": "tools/build-wasm.sh",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/tools/build-wasm.sh",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/tools/build-wasm.sh"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/tools/build-wasm.sh",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/tools/build-wasm.sh"
           }
         ]
       },
       "chat": {
         "name": "freebuff2 ipfs-core-wasm",
-        "secret": "freebuff2:artifact:ipfs-core-wasm",
         "room": "48d7d08585602a6957c3a72cd677a24854a54cf14e1669f396b178c75896b02a",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=48d7d08585602a6957c3a72cd677a24854a54cf14e1669f396b178c75896b02a"
       }
@@ -399,8 +394,8 @@
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [
           "crates/zos-ipfs-public/src/lib.rs",
           "crates/zos-ipfs-public/Cargo.toml",
@@ -409,24 +404,23 @@
         "files": [
           {
             "path": "crates/zos-ipfs-public/src/lib.rs",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/zos-ipfs-public/src/lib.rs",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/zos-ipfs-public/src/lib.rs"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/zos-ipfs-public/src/lib.rs",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/zos-ipfs-public/src/lib.rs"
           },
           {
             "path": "crates/zos-ipfs-public/Cargo.toml",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/zos-ipfs-public/Cargo.toml",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/zos-ipfs-public/Cargo.toml"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/zos-ipfs-public/Cargo.toml",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/zos-ipfs-public/Cargo.toml"
           },
           {
             "path": "deploy/zos-ipfs-public.manifest.json",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/deploy/zos-ipfs-public.manifest.json",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/deploy/zos-ipfs-public.manifest.json"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/deploy/zos-ipfs-public.manifest.json",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/deploy/zos-ipfs-public.manifest.json"
           }
         ]
       },
       "chat": {
         "name": "freebuff2 zos-ipfs-public",
-        "secret": "freebuff2:artifact:zos-ipfs-public",
         "room": "d896fbca5ec9d7f5183c8626b7cebbf67935310374dc27bb2c69d249a7195664",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=d896fbca5ec9d7f5183c8626b7cebbf67935310374dc27bb2c69d249a7195664"
       }
@@ -456,8 +450,8 @@
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [
           "assets/chat.html",
           "assets/chat.js",
@@ -467,29 +461,28 @@
         "files": [
           {
             "path": "assets/chat.html",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.html",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.html"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.html",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.html"
           },
           {
             "path": "assets/chat.js",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.js",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/chat.js"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.js",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/chat.js"
           },
           {
             "path": "assets/ipfs-core.wasm",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/ipfs-core.wasm",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/ipfs-core.wasm"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/ipfs-core.wasm",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/ipfs-core.wasm"
           },
           {
             "path": "assets/door-client.js",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/door-client.js",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/door-client.js"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/door-client.js",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/door-client.js"
           }
         ]
       },
       "chat": {
         "name": "freebuff2 freebuff2-chat-client",
-        "secret": "freebuff2:artifact:freebuff2-chat-client",
         "room": "c3cdac567c6a4d7496d24af42e8e91fb9eabd0d42621141a480f3cb33005d061",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=c3cdac567c6a4d7496d24af42e8e91fb9eabd0d42621141a480f3cb33005d061"
       }
@@ -498,29 +491,29 @@
       "id": "freebuff2-source",
       "name": "freebuff2-source",
       "kind": "git-archive",
-      "description": "Git archive of freebuff2 0.1.0 at commit e8f21ee4eb05 for development.",
+      "description": "Git archive of freebuff2 0.1.0 at commit 2068ad25ca00 for development.",
       "file": "freebuff2-0.1.0.tar.gz",
       "mime": "application/x-gzip",
-      "bytes": 149525,
-      "sha256": "a896769f0fae53e4258248ac218894fdf5ebb9309494d16708c387078ca979af",
-      "cid": "bafkreifisz3j6d5okpsclasivqqyrfh56xv3smeustiwocgdq4dyzklzv4",
+      "bytes": 166527,
+      "sha256": "8d284cf65de645965572ea123d14cdcad9855a53e42f629b0ba29db888f1cd51",
+      "cid": "bafkreienfbgpmxpgiwlfk4xkci6rjtok3gcvuu7ef5rjwc5ctw4ir4onke",
       "ipfs": {
-        "cid": "bafkreifisz3j6d5okpsclasivqqyrfh56xv3smeustiwocgdq4dyzklzv4",
-        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifisz3j6d5okpsclasivqqyrfh56xv3smeustiwocgdq4dyzklzv4"
+        "cid": "bafkreienfbgpmxpgiwlfk4xkci6rjtok3gcvuu7ef5rjwc5ctw4ir4onke",
+        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreienfbgpmxpgiwlfk4xkci6rjtok3gcvuu7ef5rjwc5ctw4ir4onke"
       },
       "nix": {
         "name": "freebuff2-source.nix",
         "path": "/nix/freebuff2-source.nix",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/freebuff2-source.nix",
-        "ipfs_cid": "bafkreifvveq6qgs5uhuvzygwyzlljvwpr4lpegbr3cuffd5n673wvtqqmq",
-        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifvveq6qgs5uhuvzygwyzlljvwpr4lpegbr3cuffd5n673wvtqqmq",
-        "sha256": "b5a921e81a5da1e95ce0d6c656b4d6cf8f16f21831d8a8528fadf7f76ace1064",
-        "hash": "sha256-takh6Bpdoelc4NbGVrTWz48W8hgx2KhSj63392rOEGQ="
+        "ipfs_cid": "bafkreibap7mdvsiperzdda7rsyaj3qb44sikspqhjnczeygmyhmfy3rnsu",
+        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreibap7mdvsiperzdda7rsyaj3qb44sikspqhjnczeygmyhmfy3rnsu",
+        "sha256": "207fd83ac90f24723183f196009dc03ce490a93e074b459260ccc1d85c6e2d95",
+        "hash": "sha256-IH/YOskPJHIxg/GWAJ3APOSQqT4HS0WSYMzB2FxuLZU="
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [
           "README.md",
           "Cargo.toml",
@@ -537,64 +530,63 @@
         "files": [
           {
             "path": "README.md",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/README.md",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/README.md"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/README.md",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/README.md"
           },
           {
             "path": "Cargo.toml",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.toml",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.toml"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.toml",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.toml"
           },
           {
             "path": "Cargo.lock",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.lock",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/Cargo.lock"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/blob/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.lock",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/Cargo.lock"
           },
           {
             "path": "src/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/src/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/src/"
           },
           {
             "path": "crates/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/crates/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/crates/"
           },
           {
             "path": "assets/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/assets/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/assets/"
           },
           {
             "path": "cloudflare/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/cloudflare/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/cloudflare/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/cloudflare/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/cloudflare/"
           },
           {
             "path": "deploy/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/deploy/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/deploy/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/deploy/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/deploy/"
           },
           {
             "path": "docs/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/docs/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/docs/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/docs/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/docs/"
           },
           {
             "path": "nix/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/nix/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/nix/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/nix/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/nix/"
           },
           {
             "path": "tools/",
-            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/tools/",
-            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce/tools/"
+            "blob_url": "https://github.com/jmikedupont2/freebuff2/tree/2068ad25ca00a0851ee9e46685f5be40d1f43ced/tools/",
+            "raw_url": "https://github.com/jmikedupont2/freebuff2/raw/2068ad25ca00a0851ee9e46685f5be40d1f43ced/tools/"
           }
         ]
       },
       "chat": {
         "name": "freebuff2 freebuff2-source",
-        "secret": "freebuff2:artifact:freebuff2-source",
         "room": "d5fc53dbf1d8ce9f550db1beab370ff2e508a54b7f36539574ad08e5a82a82d8",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=d5fc53dbf1d8ce9f550db1beab370ff2e508a54b7f36539574ad08e5a82a82d8"
       }
@@ -603,35 +595,34 @@
       "id": "freebuff2-git-bundle",
       "name": "freebuff2-git-bundle",
       "kind": "git-bundle",
-      "description": "Complete git bundle of freebuff2 at commit e8f21ee4eb05 (clone offline).",
-      "file": "freebuff2-0.1.0-e8f21ee4eb05.bundle",
+      "description": "Complete git bundle of freebuff2 at commit 2068ad25ca00 (clone offline).",
+      "file": "freebuff2-0.1.0-2068ad25ca00.bundle",
       "mime": "application/octet-stream",
-      "bytes": 182820,
-      "sha256": "a4b81a351e8feb23f0a52822a41bd7dd33473c92894048d4c833dae9cf47e6c0",
-      "cid": "bafkreifexandkhup5mr7bjjieksbxv65gndtzeujibenjsbt3lu46r7gya",
+      "bytes": 229936,
+      "sha256": "4d9e8d537275bcfa020a054b7cc82448ac36104846dc7535fbc533a4f4926730",
+      "cid": "bafkreicnt2gvg4tvxt5aecqfjn6mqjcivq3bascg3r2tl66fgospjethga",
       "ipfs": {
-        "cid": "bafkreifexandkhup5mr7bjjieksbxv65gndtzeujibenjsbt3lu46r7gya",
-        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifexandkhup5mr7bjjieksbxv65gndtzeujibenjsbt3lu46r7gya"
+        "cid": "bafkreicnt2gvg4tvxt5aecqfjn6mqjcivq3bascg3r2tl66fgospjethga",
+        "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreicnt2gvg4tvxt5aecqfjn6mqjcivq3bascg3r2tl66fgospjethga"
       },
       "nix": {
         "name": "freebuff2-git-bundle.nix",
         "path": "/nix/freebuff2-git-bundle.nix",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/nix/freebuff2-git-bundle.nix",
-        "ipfs_cid": "bafkreifwhnrv2f4gepp5tk7rddsmnbfemaqxyywejhwq6sxagfe67nbtiu",
-        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifwhnrv2f4gepp5tk7rddsmnbfemaqxyywejhwq6sxagfe67nbtiu",
-        "sha256": "b63b635d178623dfd9abf118e4c684a460217c62c449ed0f4ae03149efb43345",
-        "hash": "sha256-tjtjXReGI9/Zq/EY5MaEpGAhfGLESe0PSuAxSe+0M0U="
+        "ipfs_cid": "bafkreihzelqt2smd2ay6eb5umwyuaippeocfmesgtl2f46jers2jfuspai",
+        "ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreihzelqt2smd2ay6eb5umwyuaippeocfmesgtl2f46jers2jfuspai",
+        "sha256": "f922e13d4983d031e207b465b14021ef23845612469af45e79248cb492d24f02",
+        "hash": "sha256-+SLhPUmD0DHiB7RlsUAh7yOEVhJGmvReeSSMtJLSTwI="
       },
       "git": {
         "repo_url": "https://github.com/jmikedupont2/freebuff2",
-        "commit": "e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
-        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/e8f21ee4eb05cda3b2a0357649fb98ef1a81f2ce",
+        "commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+        "commit_url": "https://github.com/jmikedupont2/freebuff2/commit/2068ad25ca00a0851ee9e46685f5be40d1f43ced",
         "paths": [],
         "files": []
       },
       "chat": {
         "name": "freebuff2 freebuff2-git-bundle",
-        "secret": "freebuff2:artifact:freebuff2-git-bundle",
         "room": "ed81627b451627fd8eedb0d9524890181a9956f5312a07dfdd135a53c880332a",
         "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=ed81627b451627fd8eedb0d9524890181a9956f5312a07dfdd135a53c880332a"
       }

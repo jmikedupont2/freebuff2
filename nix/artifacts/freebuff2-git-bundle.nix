@@ -5,8 +5,8 @@ pkgs.stdenv.mkDerivation {
   pname = "freebuff2-freebuff2-git-bundle";
   version = "0.1.0";
   src = pkgs.fetchurl {
-    url = "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifexandkhup5mr7bjjieksbxv65gndtzeujibenjsbt3lu46r7gya";
-    hash = "sha256-pLgaNR6P6yPwpSgipBvX3TNHPJKJQEjUyDPa6c9H5sA=";
+    url = "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreicnt2gvg4tvxt5aecqfjn6mqjcivq3bascg3r2tl66fgospjethga";
+    hash = "sha256-TZ6NU3J1vPoCCgVLfMgkSKw2EEhG3HU1+8UzpPSSZzA=";
   };
   dontUnpack = true;
   installPhase = ''
@@ -15,6 +15,6 @@ pkgs.stdenv.mkDerivation {
     runHook postInstall
   '';
   meta = {
-    description = "Complete git bundle of freebuff2 at commit e8f21ee4eb05 (clone offline).";
+    description = "Complete git bundle of freebuff2 at commit 2068ad25ca00 (clone offline).";
   };
 }

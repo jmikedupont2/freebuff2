@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T22:00:57Z",
-  "worker": "https://ipfs-public.jmikedupont2.workers.dev",
+  "generated_at": "2026-12-22T00:05:26Z",
+  "worker": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev",
   "bundle": {
     "cid": "bafkreifwikpmgcgeubdfr245ch7mbmycrn62vvmmoof2p6bgmy2fipu4ru",
     "url": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifwikpmgcgeubdfr245ch7mbmycrn62vvmmoof2p6bgmy2fipu4ru",
@@ -31,8 +31,8 @@
   },
   "wasm_core": {
     "name": "ipfs-core.wasm",
-    "bytes": 72482,
-    "sha256": "2eebf84b2af4b5e58317152d84b94f44eb1afa3695034fb5b8ffc48ca59bad8f",
+    "bytes": 70476,
+    "sha256": "a387b84554c08a03e9467fca15ea1b9ea0e373bd1d64807a919bdc24b914a885",
     "pages_url": "https://ipfs-public.pages.dev/ipfs-core.wasm",
     "exports": [
       "core_health",
@@ -43,7 +43,9 @@
       "core_parse_invite",
       "core_alloc",
       "core_free"
-    ]
+    ],
+    "worker_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifdq64ekvgarib6srt7zik6ug46udrxhpi5msahvem33qslsffiqu",
+    "cid": "bafkreifdq64ekvgarib6srt7zik6ug46udrxhpi5msahvem33qslsffiqu"
   },
   "chat_client": {
     "pages_url": "https://ipfs-public.pages.dev/chat",
@@ -88,10 +90,9 @@
     "deployed_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev",
     "deployed_account_id": "2c5da35f915a13c131bead97f3f7bc75",
     "deployed_workers_subdomain": "purple-fire-b881",
-    "deployed_version_id": "83be463e-14f8-4797-8a30-9b4351d8e2a9",
-    "deployed_deployment_id": "6ee9ffb0-2ad3-429a-8643-6f582a294ce7",
-    "deployed_at": "2026-12-21T21:54:29Z",
-    "deployed_run_id": 50908109625,
+    "deployed_version_id": "331d4b78-1801-4f44-9c38-f6adb1d20b89",
+    "deployed_at": "2026-12-22T00:04:39Z",
+    "deployed_run_id": 50931214650,
     "previous_deployment": {
       "url": "https://freebuff2-ipfs-public.jmikedupont2.workers.dev",
       "account_id": "0ceffbadd0a04623896f5317a1e40d94",
@@ -103,7 +104,7 @@
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID"
     ],
-    "deployment_note": "GitHub Actions run 50908109625 succeeded on the kant account, deployed the artifact registry, and seeded all 7 chat rooms. Verified live: root manifest 15 CIDs; /artifacts.json; /aggregator; 6 artifacts (ipfs-public, ipfs-core-wasm, zos-ipfs-public, freebuff2-chat-client, freebuff2-source, freebuff2-git-bundle) match registry bytes and SHA-256; 7 Nix files parse and match IPFS; central + per-artifact rooms contain seeded witness lines; all 15 deployed CIDs added to local kant-ipfs with matching raw CIDv1; /relay/health durable:true mode:mailbox."
+    "deployment_note": "GitHub Actions run 50931214650 deployed commit 2068ad2 with report live-check bytes fixed via X-Ipfs-Bytes (WASM is brotli-compressed on HEAD), Nix count 7, room secrets removed from report/artifacts.json, /relay/health returning commit string + commitPolicy, and static Pages site generator/artifact. Pages mirror deploy skipped until CLOUDFLARE_PAGES_API_TOKEN is configured."
   },
   "artifact_registry": {
     "aggregator_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/aggregator",
@@ -112,6 +113,13 @@
     "manifest_cids": 15,
     "central_room": "3f073bc5184191a16579f302e999e1a6934f09f534e2954307bb288a05b9dcc8",
     "central_chat_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/chat?room=3f073bc5184191a16579f302e999e1a6934f09f534e2954307bb288a05b9dcc8",
-    "flake_ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreiak55iwpmqikzp4gyf5wjybnlil4kygwbjxe55ud3dirwywhayq24"
-  }
+    "flake_ipfs_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreievn3oemw3pmissugymheljsgked6nxybz655kvltzznxysu6nl6y",
+    "report_url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/report",
+    "relay_commit": "2068ad25ca00a0851ee9e46685f5be40d1f43ced",
+    "relay_commit_policy": {
+      "every": 8,
+      "intervalMs": 2000
+    }
+  },
+  "pages_mirror_status": "static mirror not yet redeployed: current repository CLOUDFLARE_API_TOKEN lacks Cloudflare Pages permission; add CLOUDFLARE_PAGES_API_TOKEN and rerun the workflow"
 }

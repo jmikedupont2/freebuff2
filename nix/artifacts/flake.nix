@@ -1,5 +1,5 @@
 {
-  description = "freebuff2 0.1.0 published binaries and development files (e8f21ee4eb05)";
+  description = "freebuff2 0.1.0 published binaries and development files (2068ad25ca00)";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   outputs = { self, nixpkgs }:
     let

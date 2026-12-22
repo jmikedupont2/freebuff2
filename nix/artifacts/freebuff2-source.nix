@@ -5,8 +5,8 @@ pkgs.stdenv.mkDerivation {
   pname = "freebuff2-freebuff2-source";
   version = "0.1.0";
   src = pkgs.fetchurl {
-    url = "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreifisz3j6d5okpsclasivqqyrfh56xv3smeustiwocgdq4dyzklzv4";
-    hash = "sha256-qJZ2nw+uU+QlgkisIYiU/fXruTCUlNFnCMOHB4ypea8=";
+    url = "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/ipfs/bafkreienfbgpmxpgiwlfk4xkci6rjtok3gcvuu7ef5rjwc5ctw4ir4onke";
+    hash = "sha256-jShM9l3mRZZVcuoSPRTNytmFWlPkL2KbC6KduIjxzVE=";
   };
   phases = [ "unpackPhase" "installPhase" ];
   installPhase = ''
@@ -16,6 +16,6 @@ pkgs.stdenv.mkDerivation {
     runHook postInstall
   '';
   meta = {
-    description = "Git archive of freebuff2 0.1.0 at commit e8f21ee4eb05 for development.";
+    description = "Git archive of freebuff2 0.1.0 at commit 2068ad25ca00 for development.";
   };
 }
