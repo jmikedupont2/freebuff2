@@ -18,6 +18,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_PAGES_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
       CLOUDFLARE_WORKER_NAME: ${{ vars.CLOUDFLARE_WORKER_NAME || 'ipfs-public' }}
       PUBLIC_BASE: ${{ vars.ARTIFACT_GATEWAY_URL || 'https://freebuff2-ipfs-public.purple-fire-b881.workers.dev' }}
     steps:
@@ -134,6 +135,18 @@ jobs:
           jq -e '(.ok == true) and ((.commit | type) == "string") and ((.commit | length) > 0) and ((.commitPolicy | type) == "object") and ((.commitPolicy.every | type) == "number")' /tmp/freebuff2-relay-health.json >/dev/null
           echo "Verified $PUBLIC_BASE/report, /artifacts.json (no room secrets), and /relay/health (commit string + commitPolicy)"
 
+      - name: Deploy static Pages site
+        if: ${{ env.CLOUDFLARE_PAGES_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_PAGES_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'ipfs-public' }}
+        run: |
+          npx --yes wrangler@4.168.0 pages deploy publish/work/ipfs-public-pages-site \
+            --project-name="$CLOUDFLARE_PAGES_PROJECT" \
+            --branch=main \
+            --commit-dirty=true
+
       - name: Write workflow summary
         run: |
           {
@@ -150,5 +163,10 @@ jobs:
               echo "- Public deployment report: \`${PUBLIC_BASE}/report\` (live checks run in the browser)."
             else
               echo "- Cloudflare deploy skipped: add repository secrets \`CLOUDFLARE_API_TOKEN\` and \`CLOUDFLARE_ACCOUNT_ID\` to enable automatic deployment."
+            fi
+            if [ -n "$CLOUDFLARE_PAGES_API_TOKEN" ]; then
+              echo "- Cloudflare Pages mirror deployed from \`publish/work/ipfs-public-pages-site\`."
+            else
+              echo "- Cloudflare Pages deploy skipped: add repository secret \`CLOUDFLARE_PAGES_API_TOKEN\` with Pages Edit (optional vars \`CLOUDFLARE_PAGES_ACCOUNT_ID\`, \`CLOUDFLARE_PAGES_PROJECT\`)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

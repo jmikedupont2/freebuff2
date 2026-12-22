@@ -453,7 +453,14 @@ relay + WASM chat UI from `cloudflare/`.
    Worker → Run workflow**.
 6. If the two secrets are not set, the workflow still builds/tests and uploads
    the Rust/WASM artifacts; the Cloudflare deploy step is automatically skipped.
-7. After deploy, open:
+7. Optional: to also publish the static guide/chat mirror to Cloudflare Pages,
+   add a repository secret `CLOUDFLARE_PAGES_API_TOKEN` with **Cloudflare
+   Pages: Edit** permission. If the Pages project lives on a different account,
+   set the `CLOUDFLARE_PAGES_ACCOUNT_ID` and `CLOUDFLARE_PAGES_PROJECT`
+   repository variables (project defaults to `ipfs-public`). Without that
+   secret the workflow still uploads `freebuff2-pages-site` as an artifact and
+   skips the Pages deploy step.
+8. After deploy, open:
    - `https://<worker-name>.<your-subdomain>.workers.dev/` — gateway manifest
    - `https://<worker-name>.<your-subdomain>.workers.dev/relay/health` — relay
    - `https://<worker-name>.<your-subdomain>.workers.dev/chat` — WASM chat UI
@@ -465,7 +472,8 @@ relay + WASM chat UI from `cloudflare/`.
    - `https://<worker-name>.<your-subdomain>.workers.dev/report` — generated
      deployment report with public links and a browser-side live check panel;
      the same `report.html` is attached to the workflow run as the
-     `freebuff2-deployment-report` artifact.
+     `freebuff2-deployment-report` artifact; the generated Pages mirror is
+     attached as `freebuff2-pages-site`.
 
 The Worker name comes from the `CLOUDFLARE_WORKER_NAME` repository variable
 (default `ipfs-public`) and is applied to `cloudflare/wrangler.toml` during the
