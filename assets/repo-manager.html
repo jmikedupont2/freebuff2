@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>freebuff2 repo manager</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 980px; margin: 2rem auto; padding: 0 1rem 3rem; background: #0b0f0c; color: #d6ead6; }
+  h1 { font-size: 1.65rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+  a { color: #7fdcff; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #c8ffd0; word-break: break-word; }
+  pre { background: #060906; border: 1px solid #1c3525; border-radius: 6px; padding: 10px; overflow: auto; white-space: pre-wrap; }
+  .muted { color: #8aa08a; font-size: 13px; }
+  .card { border: 1px solid #22382a; background: #111812; padding: 14px 16px; border-radius: 10px; margin: 1rem 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0; }
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; background: #143d20; color: #9cf7ad; margin-right: 6px; }
+  ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid #1c3525; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { color: #8aa08a; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>freebuff2 repo manager</h1>
+<p class="muted">View repositories and branches, fetch remotes, measure sizes, prune large ignored files, and manage dirty branches and worktrees from one local board — also exposed as a ZOS plugin, Nora crate, Pipelight build, GitHub Action, and Cloudflare Pages site.</p>
+
+<div class="links">
+  <a href="/selfhost">Open the Repos tab</a>
+  <a href="https://jmikedupont2.github.io/freebuff2/">GitHub Pages board</a>
+  <a href="https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/selfhost">Worker board</a>
+  <a href="https://github.com/jmikedupont2/freebuff2">GitHub source</a>
+  <a href="/REPO_MANAGER.md">Docs</a>
+</div>
+
+<div class="card">
+  <h2>Run locally</h2>
+  <p>Repository mutations run only on the native server. Start it with one or more <code>--repos-dir</code> roots, then open the board and choose <strong>Repos</strong>.</p>
+  <pre>cargo build --release --bin ipfs-public
+./target/release/ipfs-public serve \
+  --assets-dir cloudflare/assets \
+  --repos-dir ~/projects
+# open http://127.0.0.1:8788/selfhost</pre>
+  <p class="muted">The static Pages/Worker board shows the same instructions when <code>/api/repos</code> is not available. Mutating API calls are same-origin only and tracked files are never deleted.</p>
+</div>
+
+<div class="card">
+  <h2>What it does</h2>
+  <ul>
+    <li><span class="pill">list</span> repositories, branches, remote branches, dirty paths, stashes, worktrees, working-tree size, and <code>.git</code> size.</li>
+    <li><span class="pill">fetch</span> <code>git fetch --all --prune</code> per repository.</li>
+    <li><span class="pill">branches</span> create, switch, and safely delete local branches; stash dirty changes before switching.</li>
+    <li><span class="pill">stash</span> push, pop, apply, and drop stashes.</li>
+    <li><span class="pill">scan / prune</span> ignored or untracked large files using glob patterns (<code>*</code>, <code>?</code>, <code>**</code>) and a minimum size; prune requires confirmation and removes only matching ignored files.</li>
+    <li><span class="pill">worktrees</span> add worktrees on existing or new branches under <code>--worktrees-dir</code>, remove clean worktrees, and prune stale metadata.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>ZOS plugin and Nora package</h2>
+  <p>The plugin shares the exact native implementation in <code>crates/zos-repo-manager/src/repo_manager.rs</code> and exports the standard <code>zos_plugin_*</code> ABI.</p>
+  <pre>cargo build --release --locked --manifest-path crates/zos-repo-manager/Cargo.toml
+zos invoke zos-repo-manager list '{"repos_dirs":["/home/me/projects"]}'
+zos invoke zos-repo-manager scan '{"repos_dirs":["/home/me/projects"],"repo":"myrepo","min_bytes":10485760}'
+
+# Nora
+cargo add zos-repo-manager --registry nora
+# or publish from a checkout
+./tools/publish-repo-manager.sh --publish</pre>
+  <p class="muted">Plugin manifest: <code>deploy/zos-repo-manager.manifest.json</code> · artifact: <code>libzos_repo_manager.so</code></p>
+</div>
+
+<div class="card">
+  <h2>Build pipeline and GitHub Action</h2>
+  <p><strong>Pipelight</strong> (<code>pipelight.toml</code>) runs tests, builds the native server and plugin, packages the Nora crate, and builds this page:</p>
+  <pre>pipelight run repo-manager
+pipelight run repo-manager-publish</pre>
+  <p><strong>GitHub Actions</strong> (<code>.github/workflows/repo-manager.yml</code>) builds/tests both crates, packages the Nora crate, uploads artifacts, optionally publishes to Nora with <code>NORA_TOKEN</code>, and deploys this page to Cloudflare Pages with <code>CLOUDFLARE_PAGES_API_TOKEN</code>. The main <code>cloudflare.yml</code> workflow also stages the plugin into the artifact registry and serves this page at Worker <code>/repo-manager</code>.</p>
+</div>
+
+<div class="card">
+  <h2>Plugin operations</h2>
+  <table>
+    <thead><tr><th>Operation</th><th>Input JSON</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>list</code></td><td><code>{"repos_dirs":["/path"]}</code></td><td>Repos, sizes, branches, stashes, worktrees</td></tr>
+      <tr><td><code>fetch</code></td><td><code>{"repo":"path-or-name"}</code></td><td>Fetch output and updated repo snapshot</td></tr>
+      <tr><td><code>branches</code></td><td><code>{"repo":"...","action":"create|switch|delete","branch":"name","stash":true}</code></td><td>Updated branch list</td></tr>
+      <tr><td><code>stash</code></td><td><code>{"repo":"...","action":"push|pop|apply|drop","index":0}</code></td><td>Updated stash list</td></tr>
+      <tr><td><code>scan</code></td><td><code>{"repo":"...","patterns":["target/**"],"min_bytes":10485760}</code></td><td>Matching ignored files and total bytes</td></tr>
+      <tr><td><code>prune</code></td><td><code>{"repo":"...","patterns":[...],"min_bytes":...,"confirm":true}</code></td><td>Removed paths and bytes freed</td></tr>
+      <tr><td><code>worktrees</code></td><td><code>{"repo":"...","action":"add|remove|prune","name":"wt","branch":"b","path":"/wt"}</code></td><td>Updated worktree list</td></tr>
+      <tr><td><code>about</code> / <code>status</code> / <code>tile</code></td><td><code>{}</code></td><td>Plugin metadata and operations</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="muted">Generated page source: <code>assets/repo-manager.html</code> · local API: <code>/api/repos/*</code> · plugin source: <code>crates/zos-repo-manager</code>.</p>
+</body>
+</html>
