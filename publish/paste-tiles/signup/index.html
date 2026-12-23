@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up — encrypted cookie with fingerprint lock</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0f14; --panel:#111923; --line:#213043; --ink:#d8e2ec; --dim:#8fa3b8; --acc:#6fd3ff; --ok:#7ee2a8; --warn:#ffd39b; --bad:#ff8f8f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:28px 20px 64px; }
+  header { border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:20px; }
+  .eyebrow { color:var(--dim); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+  h1 { margin:6px 0 6px; font-size:1.5rem; color:#eaf6ff; }
+  h2 { margin:0 0 10px; font-size:1.05rem; color:#cfeaff; }
+  p { color:#cdd9e5; }
+  a { color:var(--acc); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code { color:#ffd39b; background:#0d1520; padding:1px 4px; border-radius:3px; font-size:.9em; word-break:break-all; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:16px; margin:14px 0; }
+  .row { margin:12px 0; }
+  label { display:block; font-size:12px; color:var(--dim); margin-bottom:4px; text-transform:uppercase; letter-spacing:.06em; }
+  input[type=text], input[type=email], input[type=password] { width:100%; background:#0a1119; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:9px 10px; font:inherit; }
+  input:focus { outline:2px solid var(--acc); outline-offset:1px; }
+  button { background:#173149; color:#eaf6ff; border:1px solid #2c5375; border-radius:6px; padding:9px 14px; font:inherit; cursor:pointer; }
+  button:hover { background:#1d3f5d; }
+  button.ghost { background:transparent; color:var(--dim); border-color:var(--line); }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .status { border-left:3px solid var(--acc); padding:8px 12px; background:#0d1622; border-radius:0 6px 6px 0; font-size:13.5px; min-height:20px; }
+  .status.ok { border-color:var(--ok); color:var(--ok); }
+  .status.bad { border-color:var(--bad); color:var(--bad); }
+  .status.warn { border-color:var(--warn); color:var(--warn); }
+  .dim { color:var(--dim); font-size:12px; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .fp { word-break:break-all; }
+  .hidden { display:none; }
+  details { margin-top:10px; font-size:12.5px; color:var(--dim); }
+  summary { cursor:pointer; color:var(--acc); }
+  footer { margin-top:30px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">Kant tile · self-service sign-up</div>
+  <h1>Sign up with an encrypted cookie</h1>
+  <p>Your details are encrypted in this browser and kept in one cookie. The key comes from this browser's fingerprint and the sitekey. The cookie stays locked when the fingerprint or sitekey does not match.</p>
+</header>
+
+<div class="panel">
+  <h2>This browser</h2>
+  <div>Fingerprint id: <code id="fp-id" class="mono">computing...</code></div>
+  <div class="dim">A hash of canvas, user agent, platform, screen, language, timezone and CPU count. It does not leave the page except as key material.</div>
+  <div class="row">
+    <label for="sitekey">Sitekey</label>
+    <input id="sitekey" type="text" spellcheck="false" autocomplete="off" value="freebuff2-signup-v1">
+  </div>
+  <div class="actions">
+    <button id="apply-sitekey" type="button">Apply sitekey</button>
+    <button id="clear" type="button" class="ghost">Sign out and clear cookie</button>
+  </div>
+</div>
+
+<div id="locked" class="panel hidden">
+  <h2>Cookie is locked</h2>
+  <p class="dim">A sign-up cookie exists, but it cannot be unlocked with this fingerprint and sitekey. Enter the sitekey that was used, or sign in again below.</p>
+  <div class="actions">
+    <button id="unlock" type="button">Try to unlock</button>
+  </div>
+</div>
+
+<div id="signup" class="panel">
+  <h2>Create your account</h2>
+  <div class="row">
+    <label for="name">Display name</label>
+    <input id="name" type="text" autocomplete="name" maxlength="64" placeholder="e.g. Ada">
+  </div>
+  <div class="row">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com">
+  </div>
+  <div class="row">
+    <label for="credential">Credential (API key, token or password)</label>
+    <input id="credential" type="password" autocomplete="off" spellcheck="false" placeholder="stored only as ciphertext">
+  </div>
+  <div class="row">
+    <label for="note">Note (optional)</label>
+    <input id="note" type="text" maxlength="200" placeholder="what this credential is for">
+  </div>
+  <div class="actions">
+    <button id="save" type="button">Sign up and lock cookie</button>
+  </div>
+  <details>
+    <summary>How the lock works</summary>
+    <p>AES-256-GCM encrypts the JSON payload. The key is PBKDF2-SHA-256 (210000 rounds) over the browser fingerprint plus the sitekey, with a per-sitekey salt. The cookie <code>kz_signup</code> holds only <code>v1.&lt;iv&gt;.&lt;ciphertext&gt;</code> in base64url. Nothing is sent to a server. A different browser, a cleared canvas, or a wrong sitekey makes the cookie unreadable.</p>
+  </details>
+</div>
+
+<div id="account" class="panel hidden">
+  <h2>Signed in on this browser</h2>
+  <div id="account-body"></div>
+  <div class="actions">
+    <button id="reveal" type="button" class="ghost">Reveal credential</button>
+    <button id="edit" type="button" class="ghost">Edit sign-up</button>
+    <button id="clear2" type="button" class="ghost">Sign out and clear cookie</button>
+  </div>
+</div>
+
+<div id="status" class="status" role="status">Ready.</div>
+
+<footer>
+  <span class="mono">signup</span> · cookie holds encrypted data only · no network calls ·
+  <a href="https://jmikedupont2.github.io/freebuff2/tiles/signup/" rel="noopener noreferrer">github pages</a>
+</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const COOKIE = "kz_signup";
+  const VERSION = "v1";
+  const ITERATIONS = 210000;
+  const MAX_AGE_S = 31536000; // one year
+  const DEFAULT_SITEKEY = "freebuff2-signup-v1";
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  const $ = (id) => document.getElementById(id);
+  let fingerprint = null;   // raw fingerprint string (key material)
+  let fpId = "";            // short public id for display
+  let current = null;       // decrypted account object
+
+  function setStatus(text, cls) {
+    const box = $("status");
+    box.textContent = text;
+    box.className = "status" + (cls ? " " + cls : "");
+  }
+
+  function b64url(bytes) {
+    let s = "";
+    for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function unb64url(text) {
+    const pad = text.length % 4 ? "=".repeat(4 - (text.length % 4)) : "";
+    const s = atob(text.replace(/-/g, "+").replace(/_/g, "/") + pad);
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  function hex(bytes) {
+    return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function sha256(text) {
+    return new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(text)));
+  }
+
+  // Stable-ish browser fingerprint. Not perfect; it makes a copied cookie
+  // useless on a different browser or device.
+  function collectFingerprint() {
+    const parts = {
+      ua: navigator.userAgent || "",
+      platform: navigator.platform || "",
+      lang: (navigator.languages || [navigator.language || ""]).join(","),
+      tz: "",
+      screen: [screen.width, screen.height, screen.colorDepth, window.devicePixelRatio || 1].join("x"),
+      cores: navigator.hardwareConcurrency || 0,
+      mem: navigator.deviceMemory || 0,
+      touch: navigator.maxTouchPoints || 0,
+      canvas: "",
+    };
+    try { parts.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+    try {
+      const c = document.createElement("canvas");
+      c.width = 240; c.height = 60;
+      const g = c.getContext("2d");
+      if (g) {
+        g.fillStyle = "#101820";
+        g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = "#6fd3ff";
+        g.font = "16px system-ui, sans-serif";
+        g.fillText("freebuff2 signup lock", 8, 24);
+        g.strokeStyle = "#ffd39b";
+        g.beginPath();
+        g.arc(200, 30, 14, 0, Math.PI * 1.5);
+        g.stroke();
+        parts.canvas = c.toDataURL();
+      }
+    } catch {}
+    return JSON.stringify(parts);
+  }
+
+  async function deriveKey(sitekey, fpRaw) {
+    if (!crypto.subtle) throw new Error("WebCrypto is not available. Open this page on https or localhost.");
+    const salt = await sha256("freebuff2-signup-v1:" + sitekey);
+    const material = await crypto.subtle.importKey(
+      "raw", enc.encode(sitekey + "\u0000" + fpRaw), "PBKDF2", false, ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encryptAccount(sitekey, account) {
+    const key = await deriveKey(sitekey, fingerprint);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const plain = enc.encode(JSON.stringify(account));
+    const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
+    return VERSION + "." + b64url(iv) + "." + b64url(cipher);
+  }
+
+  async function decryptAccount(sitekey, token) {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3 || parts[0] !== VERSION) throw new Error("cookie format is not v1");
+    const key = await deriveKey(sitekey, fingerprint);
+    const plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: unb64url(parts[1]) }, key, unb64url(parts[2])
+    );
+    return JSON.parse(dec.decode(plain));
+  }
+
+  function readCookie() {
+    const m = document.cookie.match(/(?:^|;\s*)kz_signup=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+
+  function writeCookie(token) {
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = COOKIE + "=" + encodeURIComponent(token) +
+      "; path=/; max-age=" + MAX_AGE_S + "; SameSite=Lax" + secure;
+  }
+
+  function clearCookie() {
+    document.cookie = COOKIE + "=; path=/; max-age=0; SameSite=Lax";
+  }
+
+  function show(view) {
+    $("signup").classList.toggle("hidden", view !== "signup");
+    $("account").classList.toggle("hidden", view !== "account");
+    $("locked").classList.toggle("hidden", view !== "locked");
+  }
+
+  function renderAccount(account) {
+    const body = $("account-body");
+    body.textContent = "";
+    const rows = [
+      ["Name", account.name || ""],
+      ["Email", account.email || ""],
+      ["Note", account.note || ""],
+      ["Credential", account.revealed ? (account.credential || "") : "•••••••• (hidden)"],
+      ["Locked to", "fingerprint " + (account.fpId || fpId) + " · sitekey " + (account.sitekeyHint || "")],
+      ["Saved", account.t ? new Date(account.t).toISOString() : ""],
+    ];
+    for (const [label, value] of rows) {
+      if (!value) continue;
+      const line = document.createElement("div");
+      line.className = "row";
+      const l = document.createElement("span");
+      l.className = "dim";
+      l.textContent = label + ": ";
+      const v = document.createElement("code");
+      v.className = "mono";
+      v.textContent = String(value);
+      line.append(l, v);
+      body.append(line);
+    }
+    $("reveal").textContent = account.revealed ? "Hide credential" : "Reveal credential";
+  }
+
+  async function saveAccount() {
+    const name = $("name").value.trim();
+    const email = $("email").value.trim();
+    const credential = $("credential").value;
+    const note = $("note").value.trim();
+    const sitekey = $("sitekey").value.trim() || DEFAULT_SITEKEY;
+    if (!name) { setStatus("Enter a display name.", "bad"); return; }
+    if (!credential) { setStatus("Enter a credential to store.", "bad"); return; }
+    try {
+      const account = {
+        name, email, credential, note,
+        fpId, sitekeyHint: sitekey.slice(0, 4) + "…", t: Date.now(),
+      };
+      const token = await encryptAccount(sitekey, account);
+      if (token.length > 3900) { setStatus("Encrypted data is too large for one cookie. Use a shorter note.", "bad"); return; }
+      writeCookie(token);
+      current = { ...account, revealed: false };
+      renderAccount(current);
+      show("account");
+      try { await sha256(token); } catch {}
+      setStatus("Saved. The cookie holds " + token.length + " characters of ciphertext.", "ok");
+    } catch (err) {
+      setStatus("Could not save: " + (err && err.message ? err.message : String(err)), "bad");
+    }
+  }
+
+  async function tryUnlock(silent) {
+    const token = readCookie();
+    if (!token) {
+      if (!silent) setStatus("No sign-up cookie found. Use the form above.", "warn");
+      show("signup");
+      return false;
+    }
+    const sitekey = $("sitekey").value.trim() || DEFAULT_SITEKEY;
+    try {
+      const account = await decryptAccount(sitekey, token);
+      current = { ...account, revealed: false };
+      renderAccount(current);
+      show("account");
+      setStatus("Cookie unlocked with this browser fingerprint and sitekey.", "ok");
+      return true;
+    } catch (err) {
+      if (!silent) setStatus("Unlock failed: wrong fingerprint or sitekey, or damaged cookie.", "bad");
+      show("locked");
+      return false;
+    }
+  }
+
+  function clearAll() {
+    clearCookie();
+    current = null;
+    $("credential").value = "";
+    show("signup");
+    setStatus("Cookie cleared. The encrypted data is gone from this browser.", "warn");
+  }
+
+  async function init() {
+    try {
+      fingerprint = collectFingerprint();
+      fpId = hex(await sha256(fingerprint)).slice(0, 16);
+      $("fp-id").textContent = fpId;
+    } catch (err) {
+      fingerprint = "no-fingerprint";
+      fpId = "unavailable";
+      $("fp-id").textContent = fpId;
+      setStatus("Fingerprint failed: " + (err && err.message ? err.message : String(err)), "bad");
+      show("signup");
+      return;
+    }
+    const token = readCookie();
+    if (token) {
+      await tryUnlock(true);
+    } else {
+      show("signup");
+      setStatus("No sign-up cookie yet. Fill the form to create one.", "");
+    }
+  }
+
+  $("save").addEventListener("click", saveAccount);
+  $("unlock").addEventListener("click", () => tryUnlock(false));
+  $("apply-sitekey").addEventListener("click", () => tryUnlock(false));
+  $("clear").addEventListener("click", clearAll);
+  $("clear2").addEventListener("click", clearAll);
+  $("edit").addEventListener("click", () => {
+    if (current) {
+      $("name").value = current.name || "";
+      $("email").value = current.email || "";
+      $("note").value = current.note || "";
+    }
+    show("signup");
+    setStatus("Edit the fields and sign up again to replace the cookie.", "");
+  });
+  $("reveal").addEventListener("click", () => {
+    if (!current) return;
+    current.revealed = !current.revealed;
+    renderAccount(current);
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>

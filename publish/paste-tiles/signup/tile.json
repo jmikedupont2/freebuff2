@@ -1,0 +1,20 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "signup",
+  "title": "Sign up — encrypted cookie with fingerprint lock",
+  "version": "0.1.0",
+  "description": "Self-service sign-up page. Encrypts name, email and credential with AES-256-GCM in the browser and stores the ciphertext in the kz_signup cookie, keyed by browser fingerprint and a sitekey.",
+  "generated_at": "2026-12-23T00:00:00Z",
+  "local_tile": "http://127.0.0.1:8090/tile/signup",
+  "targets": {
+    "cloudflare": {
+      "staged": "cloudflare/assets/paste-tiles/signup",
+      "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/tile/signup"
+    },
+    "github": {
+      "staged": "publish/paste-tiles/signup",
+      "url": "https://jmikedupont2.github.io/freebuff2/tiles/signup/",
+      "pages_build": "tools/build-pages-site.py copies publish/paste-tiles/*/ to tiles/*/"
+    }
+  }
+}

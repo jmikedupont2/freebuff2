@@ -1,0 +1,25 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "signup",
+  "title": "Sign up — encrypted cookie with fingerprint lock",
+  "version": "0.1.0",
+  "description": "Self-service sign-up page: AES-GCM encrypted kz_signup cookie locked to the browser fingerprint and a sitekey.",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/signup-tile.py"
+    ],
+    "timeout_ms": 15000
+  },
+  "tags": [
+    "signup",
+    "cookie",
+    "encryption",
+    "fingerprint",
+    "sitekey",
+    "onboarding",
+    "tile"
+  ],
+  "source": "tools/signup-tile.py"
+}
