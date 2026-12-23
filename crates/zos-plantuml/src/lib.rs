@@ -1,8 +1,12 @@
-//! ZOS FFI plugin for PlantUML rendering on the Rust engine.
+//! ZOS FFI plugin for PlantUML rendering on Rust engines.
 //!
-//! The plugin wraps the `plantuml-core` crate. It renders PlantUML source to
-//! SVG without Java and without a JVM. C4 diagrams come from the bundled
-//! PlantUML stdlib.
+//! The plugin wraps two Rust renderers:
+//! - `core`   — the `plantuml-core` crate (default, MIT, small).
+//! - `little` — the `plantuml-little` crate (byte-parity goal with Java
+//!   PlantUML, broader diagram-family coverage).
+//!
+//! Both render PlantUML source to SVG without Java and without a JVM. C4
+//! diagrams come from the bundled PlantUML stdlib.
 //!
 //! Operations:
 //! - `render`        — render one PlantUML source (or file) to SVG.
@@ -10,6 +14,9 @@
 //!   Markdown (or a file) and render each block to SVG.
 //! - `blocks`        — extract the PlantUML blocks without rendering.
 //! - `config` / `about` / `status` / `tile` — metadata and engine info.
+//!
+//! Inputs accept an optional `"engine": "core" | "little"` field. The default
+//! engine is `core`.
 
 use std::env;
 use std::ffi::{CStr, CString};
@@ -20,9 +27,11 @@ use serde_json::{json, Map, Value};
 
 const NAME: &str = "zos-plantuml";
 const VERSION: &str = "0.1.0";
-const DESCRIPTION: &str = "zos-plantuml — Rust PlantUML renderer plugin: render C4, sequence, component and class diagrams to SVG with plantuml-core (no Java)";
+const DESCRIPTION: &str = "zos-plantuml — Rust PlantUML renderer plugin: render C4, sequence, component and class diagrams to SVG with plantuml-core or plantuml-little (no Java)";
 const ENGINE: &str = "plantuml-core";
 const ENGINE_VERSION: &str = "0.6.1";
+const LITTLE_ENGINE: &str = "plantuml-little";
+const LITTLE_VERSION: &str = "1.2026.2-4";
 const OPERATIONS: &[&str] = &[
     "status",
     "about",
@@ -65,11 +74,53 @@ fn config_value() -> Value {
     json!({
         "engine": ENGINE,
         "engine_version": ENGINE_VERSION,
+        "engines": [
+            {
+                "key": "core",
+                "name": ENGINE,
+                "version": ENGINE_VERSION,
+                "default": true,
+                "java_required": false,
+            },
+            {
+                "key": "little",
+                "name": LITTLE_ENGINE,
+                "version": LITTLE_VERSION,
+                "default": false,
+                "java_required": false,
+            },
+        ],
         "format": "svg",
         "java_required": false,
         "stdlib": "bundled",
         "max_source_bytes": MAX_SOURCE_BYTES,
     })
+}
+
+fn engine_key(raw: Option<&str>) -> Result<&'static str, String> {
+    match raw.unwrap_or("core").trim().to_ascii_lowercase().as_str() {
+        "" | "default" | "core" | "plantuml-core" => Ok("core"),
+        "little" | "plantuml-little" => Ok("little"),
+        other => Err(format!(
+            "unknown engine '{other}' (expected one of: core, little)"
+        )),
+    }
+}
+
+fn engine_name(key: &str) -> &'static str {
+    if key == "little" {
+        LITTLE_ENGINE
+    } else {
+        ENGINE
+    }
+}
+
+fn engine_version(key: &str) -> &'static str {
+    if key == "little" {
+        LITTLE_VERSION
+    } else {
+        ENGINE_VERSION
+    }
 }
 
 fn nonempty<'a>(map: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
@@ -169,20 +220,26 @@ pub fn extract_blocks(markdown: &str) -> Vec<PumlBlock> {
     blocks
 }
 
-fn render_one(src: &str) -> Result<String, String> {
-    plantuml_core::render(src).map_err(|e| format!("plantuml-core render failed: {e}"))
+fn render_one(engine: &str, src: &str) -> Result<String, String> {
+    if engine == "little" {
+        plantuml_little::convert(src)
+            .map_err(|e| format!("plantuml-little render failed: {e}"))
+    } else {
+        plantuml_core::render(src).map_err(|e| format!("plantuml-core render failed: {e}"))
+    }
 }
 
 fn operation_render(config: &PluginConfig, map: &Map<String, Value>) -> Result<Value, String> {
+    let engine = engine_key(nonempty(map, "engine"))?;
     let src = read_input_text(map, "source", "source_path", config.max_source_bytes)?;
     if src.trim().is_empty() {
         return Err("render requires a non-empty 'source'".to_string());
     }
-    let svg = render_one(&src)?;
+    let svg = render_one(engine, &src)?;
     Ok(json!({
         "ok": true,
-        "engine": ENGINE,
-        "engine_version": ENGINE_VERSION,
+        "engine": engine_name(engine),
+        "engine_version": engine_version(engine),
         "format": "svg",
         "bytes": svg.len(),
         "java_required": false,
@@ -214,13 +271,14 @@ fn operation_blocks(config: &PluginConfig, map: &Map<String, Value>) -> Result<V
 }
 
 fn operation_render_blocks(config: &PluginConfig, map: &Map<String, Value>) -> Result<Value, String> {
+    let engine = engine_key(nonempty(map, "engine"))?;
     let markdown = read_input_text(map, "markdown", "markdown_path", config.max_source_bytes)?;
     let blocks = extract_blocks(&markdown);
     let mut diagrams = Vec::with_capacity(blocks.len());
     let mut rendered = 0usize;
     let mut failed = 0usize;
     for (index, block) in blocks.iter().enumerate() {
-        match render_one(&block.src) {
+        match render_one(engine, &block.src) {
             Ok(svg) => {
                 rendered += 1;
                 diagrams.push(json!({
@@ -242,8 +300,8 @@ fn operation_render_blocks(config: &PluginConfig, map: &Map<String, Value>) -> R
     }
     Ok(json!({
         "ok": failed == 0,
-        "engine": ENGINE,
-        "engine_version": ENGINE_VERSION,
+        "engine": engine_name(engine),
+        "engine_version": engine_version(engine),
         "format": "svg",
         "java_required": false,
         "count": diagrams.len(),
@@ -298,7 +356,7 @@ fn run(config: &PluginConfig, operation: &str, input: &str) -> Result<Value, Str
 
 const NAME_C: &[u8] = b"zos-plantuml\0";
 const VERSION_C: &[u8] = b"0.1.0\0";
-const DESCRIPTION_C: &[u8] = b"zos-plantuml \xe2\x80\x94 Rust PlantUML renderer plugin: render C4, sequence, component and class diagrams to SVG with plantuml-core (no Java)\0";
+const DESCRIPTION_C: &[u8] = b"zos-plantuml \xe2\x80\x94 Rust PlantUML renderer plugin: render C4, sequence, component and class diagrams to SVG with plantuml-core or plantuml-little (no Java)\0";
 
 #[no_mangle]
 pub extern "C" fn zos_plugin_name() -> *const c_char {
@@ -428,6 +486,27 @@ pb --> shm : stores\n\
         assert_eq!(result["diagrams"][0]["title"], "C4_Level_1_Context");
         assert!(result["diagrams"][0]["svg"].as_str().unwrap().contains("<svg"));
         assert_eq!(result["diagrams"][1]["title"], "A");
+    }
+
+    #[test]
+    fn render_c4_with_little_engine() {
+        let cfg = PluginConfig::default();
+        let payload = json!({"source": C4, "engine": "little"}).to_string();
+        let result = run(&cfg, "render", &payload).unwrap();
+        assert_eq!(result["ok"], true);
+        assert_eq!(result["engine"], LITTLE_ENGINE);
+        assert_eq!(result["engine_version"], LITTLE_VERSION);
+        let svg = result["svg"].as_str().unwrap();
+        assert!(svg.contains("<svg"));
+        assert!(svg.len() > 500);
+    }
+
+    #[test]
+    fn unknown_engine_is_reported() {
+        let cfg = PluginConfig::default();
+        let payload = json!({"source": C4, "engine": "java"}).to_string();
+        let err = run(&cfg, "render", &payload).unwrap_err();
+        assert!(err.contains("unknown engine"));
     }
 
     #[test]

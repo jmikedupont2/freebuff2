@@ -1,7 +1,7 @@
 {
   "name": "zos-plantuml",
   "version": "0.1.0",
-  "description": "zos-plantuml — Rust PlantUML renderer plugin: render C4, sequence, component and class diagrams to SVG with plantuml-core (no Java)",
+  "description": "zos-plantuml — Rust PlantUML renderer plugin: render C4, sequence, component and class diagrams to SVG with plantuml-core or plantuml-little (no Java)",
   "type": "ffi",
   "crate-type": "cdylib",
   "binary": "/home/mdupont/projects/freebuff2/crates/zos-plantuml/target/release/libzos_plantuml.so",
@@ -27,12 +27,16 @@
     ]
   },
   "engine": {
-    "crate": "plantuml-core",
+    "default": "plantuml-core",
     "version": "0.6.1",
     "language": "rust",
     "java_required": false,
     "format": "svg",
-    "stdlib": "bundled"
+    "stdlib": "bundled",
+    "engines": [
+      {"key": "core", "crate": "plantuml-core", "version": "0.6.1", "default": true, "java_required": false},
+      {"key": "little", "crate": "plantuml-little", "version": "1.2026.2-4", "default": false, "java_required": false}
+    ]
   },
   "config": {
     "engine": "plantuml-core",
@@ -40,11 +44,13 @@
     "format": "svg",
     "java_required": false,
     "stdlib": "bundled",
-    "max_source_bytes": 1048576
+    "max_source_bytes": 1048576,
+    "engines": ["core", "little"]
   },
   "integration": {
     "pipelight": "pipelight run repo-manager",
     "native_cli": "zos invoke zos-plantuml render '{\"source\":\"@startuml\\nAlice -> Bob: hi\\n@enduml\"}'",
+    "little_cli": "zos invoke zos-plantuml render '{\"source\":\"@startuml\\nAlice -> Bob: hi\\n@enduml\",\"engine\":\"little\"}'",
     "blocks_cli": "zos invoke zos-plantuml blocks '{\"markdown_path\":\"publish/gui2proof-pipeline/design.md\"}'",
     "tile": "gui2proof-pipeline"
   },

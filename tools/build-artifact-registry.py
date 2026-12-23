@@ -205,7 +205,7 @@ SPECS = [
     {
         "id": "zos-plantuml",
         "kind": "zos-ffi-plugin",
-        "description": "ZOS FFI cdylib plugin for PlantUML rendering on the Rust plantuml-core engine (no Java): C4, sequence, component and class diagrams to SVG.",
+        "description": "ZOS FFI cdylib plugin for PlantUML rendering on two Rust engines (plantuml-core, plantuml-little; no Java): C4, sequence, component and class diagrams to SVG.",
         "path": "crates/zos-plantuml/target/release/libzos_plantuml.so",
         "mime": "application/octet-stream",
         "install": "plantuml-plugin",

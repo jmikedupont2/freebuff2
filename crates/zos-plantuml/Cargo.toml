@@ -3,7 +3,7 @@ name = "zos-plantuml"
 version = "0.1.0"
 edition = "2021"
 publish = ["nora"]
-description = "ZOS FFI cdylib plugin for Rust PlantUML rendering: render C4, sequence, component and class diagrams to SVG with plantuml-core (no Java)"
+description = "ZOS FFI cdylib plugin for Rust PlantUML rendering: render C4, sequence, component and class diagrams to SVG with plantuml-core or plantuml-little (no Java)"
 repository = "https://github.com/jmikedupont2/freebuff2"
 readme = "README.md"
 include = [
@@ -17,4 +17,5 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 plantuml-core = "0.6.1"
+plantuml-little = { version = "1.2026.2-4", default-features = false, features = ["metrics-ttf-parser"] }
 serde_json = "1"

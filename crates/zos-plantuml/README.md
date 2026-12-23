@@ -1,8 +1,14 @@
 # zos-plantuml
 
-ZOS FFI cdylib plugin for PlantUML rendering on the Rust `plantuml-core` engine.
-No Java, no JVM, no Graphviz process, no network. C4 diagrams render through the
-bundled PlantUML stdlib.
+ZOS FFI cdylib plugin for PlantUML rendering on two Rust engines. No Java, no
+JVM, no network. C4 diagrams render through the bundled PlantUML stdlib.
+
+| Engine key | Crate | Version | Notes |
+|---|---|---|---|
+| `core` (default) | `plantuml-core` | 0.6.1 | Small, MIT, renders all 4 C4 design blocks |
+| `little` | `plantuml-little` | 1.2026.2-4 | Byte-parity goal with Java PlantUML, broader diagram types, renders all 4 C4 design blocks |
+
+Pass `"engine": "little"` in the input to select the second engine.
 
 ## Operations
 
@@ -13,7 +19,7 @@ bundled PlantUML stdlib.
 | `blocks` | `{"markdown":"..."}` or `{"markdown_path":"design.md"}` | PlantUML block titles and sources |
 | `config` / `about` / `status` / `tile` | `{}` | Engine and plugin metadata |
 
-The engine is `plantuml-core` 0.6.1. Inline input is capped at 1 MiB.
+The default engine is `plantuml-core` 0.6.1. Inline input is capped at 1 MiB.
 
 ## Build
 
@@ -30,6 +36,7 @@ Manifest: `deploy/zos-plantuml.manifest.json`
 ```bash
 zos invoke zos-plantuml about '{}'
 zos invoke zos-plantuml render '{"source":"@startuml\nAlice -> Bob: hi\n@enduml"}'
+zos invoke zos-plantuml render '{"source":"@startuml\nAlice -> Bob: hi\n@enduml","engine":"little"}'
 zos invoke zos-plantuml blocks '{"markdown_path":"publish/gui2proof-pipeline/design.md"}'
 zos invoke zos-plantuml render_blocks '{"markdown_path":"publish/gui2proof-pipeline/design.md"}'
 ```
