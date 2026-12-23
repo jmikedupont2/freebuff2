@@ -134,3 +134,10 @@ Note: the three `puml` repos resolved to the same existing worktree
 `/mnt/data1/time-2026/09-september/15/puml` because the onboarding script reuses
 a worktree by repo name. Their separate mirrors exist under
 `~/git/github.com/<owner>/puml.git`.
+
+## Repo demos
+
+Headless demos for all 27 onboarded repos live in `demos/plantuml-repos/` and
+run with `python3 demos/plantuml-repos/run-demos.py`. Measured result: 18 demos
+ok (20 repos), 7 skipped with a recorded reason, 0 failed. The per-repo demo
+commands, artifacts and skip reasons are in `docs/PLANTUML_REPO_DEMOS.md`.

@@ -1,0 +1,14 @@
+@startuml
+title Demo sequence
+actor User
+participant "Dashboard" as UI
+participant "Pipeline API" as API
+database "Postgres" as DB
+
+User -> UI: open the pipeline
+UI -> API: GET /pipelines
+API -> DB: select runs
+DB --> API: rows
+API --> UI: JSON
+UI --> User: render the view
+@enduml

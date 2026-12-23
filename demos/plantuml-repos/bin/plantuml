@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""plantuml shim backed by the zos-plantuml FFI plugin (no Java).
+
+The onboarded tools (mdbook-puml, mdbook-plantuml, typst-plantuml, PlanTUI)
+expect a `plantuml` command. This shim accepts the PlantUML CLI flags those
+tools use, renders with `zos invoke zos-plantuml render`, and writes SVG bytes
+to the place the caller expects.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main(argv):
+    args = argv[1:]
+    output_dir = None
+    fmt = "svg"
+    input_file = None
+
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("-o", "-output") and i + 1 < len(args):
+            output_dir = args[i + 1]
+            i += 2
+            continue
+        if a == "--format" and i + 1 < len(args):
+            fmt = args[i + 1]
+            i += 2
+            continue
+        if a.startswith("-t") and len(a) > 2:
+            fmt = a[2:]
+            i += 1
+            continue
+        if a.startswith("-"):
+            i += 1
+            continue
+        if os.path.isfile(a) and input_file is None:
+            input_file = a
+        i += 1
+
+    if any(a in ("-version", "--version") for a in args):
+        # mdbook-plantuml checks the first stdout line as a version banner.
+        sys.stdout.write("PlantUML version 1.2026.2 (zos-plantuml shim, no Java)\n")
+        return 0
+
+    if input_file is not None:
+        source = Path(input_file).read_text(encoding="utf-8", errors="replace")
+        stem = Path(input_file).stem
+    else:
+        source = sys.stdin.read()
+        stem = "stdin"
+
+    proc = subprocess.run(
+        ["zos", "invoke", "zos-plantuml", "render",
+         json.dumps({"source": source})],
+        capture_output=True, text=True, timeout=60,
+    )
+    try:
+        result = json.loads(proc.stdout)
+    except Exception:
+        sys.stderr.write(proc.stderr or proc.stdout or "zos-plantuml render failed\n")
+        return 1
+    if not result.get("ok") or not result.get("svg"):
+        sys.stderr.write("zos-plantuml render failed: %s\n" % result.get("error", proc.stderr))
+        return 1
+    svg = result["svg"]
+
+    if output_dir is not None:
+        out = Path(output_dir) / ("%s.%s" % (stem, fmt))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(svg, encoding="utf-8")
+    else:
+        sys.stdout.write(svg)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

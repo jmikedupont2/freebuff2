@@ -1,0 +1,17 @@
+@startuml
+title Demo class
+class Job {
+  +id: String
+  +status: String
+  +run()
+}
+class Step {
+  +name: String
+  +seconds: Int
+}
+class Runner {
+  +start(job: Job)
+}
+Job "1" *-- "many" Step : has
+Runner --> Job : runs
+@enduml
