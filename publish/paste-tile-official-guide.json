@@ -18,5 +18,10 @@
       "pages_build": "tools/build-pages-site.py copies publish/paste-tiles/*/ to tiles/*/"
     }
   },
-  "published": false
+  "published": true,
+  "public_tweet_paste": {
+    "id": "20261223_133059_official_guide_boot_the_nix_iso_deploy_a_cloudfl_get3ajmb63by",
+    "cid": "bafkreiget3ajmb63byg3sbz6epj44f7b3i3vkmmvgda6hc6qkje24vx2sm",
+    "url": "https://solana.solfunmeme.com/pastebin/paste/20261223_133059_official_guide_boot_the_nix_iso_deploy_a_cloudfl_get3ajmb63by"
+  }
 }
