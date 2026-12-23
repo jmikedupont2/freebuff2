@@ -78,6 +78,59 @@ export default {
       h.set("Cache-Control", "no-cache");
       return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
     }
+    if (url.pathname === "/tiles" || url.pathname === "/tiles/" || url.pathname === "/tiles.html") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/paste-tiles/index.html", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("paste tile index missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "text/html; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    const pasteTile = url.pathname.match(/^\/(?:tile|tiles)\/([a-z0-9][a-z0-9-]{0,62})(?:\/(index\.html|tile\.json|report\.md))?\/?$/);
+    if (pasteTile) {
+      const slug = pasteTile[1];
+      const file = pasteTile[2] || "index.html";
+      const res = await env.ASSETS.fetch(new Request(new URL(`/paste-tiles/${slug}/${file}`, url.origin).toString()));
+      if (!res.ok) {
+        return new Response("paste tile not found\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", file.endsWith(".json") ? "application/json; charset=utf-8" : file.endsWith(".md") ? "text/markdown; charset=utf-8" : "text/html; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname === "/paste-tiles.json") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/paste-tiles.json", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("paste tile index missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "application/json; charset=utf-8");
+      h.set("Cache-Control", "no-store");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname === "/repo-manager" || url.pathname === "/repo-manager/" || url.pathname === "/repo-manager.html") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/repo-manager.html", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("repo manager page missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "text/html; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname === "/REPO_MANAGER.md") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/REPO_MANAGER.md", url.origin).toString()));
+      if (!res.ok) {
+        return new Response("repo manager docs missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set("Content-Type", "text/markdown; charset=utf-8");
+      h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
     if (url.pathname === "/selfhost" || url.pathname === "/selfhost.html" || url.pathname === "/app") {
       const res = await env.ASSETS.fetch(new Request(new URL("/selfhost.html", url.origin).toString()));
       if (!res.ok) {

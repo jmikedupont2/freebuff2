@@ -42,7 +42,24 @@ PAGES="$ROOT/publish/work/ipfs-public-pages-site"
 cp "$PAGES/index.html" "$ROOT/cloudflare/assets/selfhost.html"
 cp "$PAGES/selfhost.js" "$ROOT/cloudflare/assets/selfhost.js"
 cp "$PAGES/selfhost-data.json" "$ROOT/cloudflare/assets/selfhost-data.json"
+cp "$PAGES/repo-manager.html" "$ROOT/cloudflare/assets/repo-manager.html"
+cp "$PAGES/REPO_MANAGER.md" "$ROOT/cloudflare/assets/REPO_MANAGER.md"
 rm -rf "$ROOT/cloudflare/assets/selfhost-files"
 cp -R "$PAGES/selfhost-files" "$ROOT/cloudflare/assets/selfhost-files"
 
-echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + selfhost board + artifact registry + report.html; refreshed publish/work/ipfs-public-pages-site" >&2
+rm -rf "$ROOT/cloudflare/assets/paste-tiles" "$ROOT/cloudflare/assets/paste-tiles.json"
+if [ -d "$ROOT/publish/paste-tiles" ]; then
+  mkdir -p "$ROOT/cloudflare/assets/paste-tiles"
+  for tile_dir in "$ROOT"/publish/paste-tiles/*/; do
+    [ -f "$tile_dir/index.html" ] || continue
+    slug=$(basename "$tile_dir")
+    mkdir -p "$ROOT/cloudflare/assets/paste-tiles/$slug"
+    for name in index.html report.md tile.json; do
+      [ -f "$tile_dir/$name" ] && cp "$tile_dir/$name" "$ROOT/cloudflare/assets/paste-tiles/$slug/$name"
+    done
+  done
+  [ -f "$PAGES/tiles.json" ] && cp "$PAGES/tiles.json" "$ROOT/cloudflare/assets/paste-tiles.json"
+  [ -f "$PAGES/tiles/index.html" ] && cp "$PAGES/tiles/index.html" "$ROOT/cloudflare/assets/paste-tiles/index.html"
+fi
+
+echo "staged cloudflare/assets/: chat.html chat.js ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes) + selfhost board + repo-manager page + artifact registry + report.html + paste tiles; refreshed publish/work/ipfs-public-pages-site" >&2
