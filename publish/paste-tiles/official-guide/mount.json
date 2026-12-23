@@ -1,0 +1,30 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "official-guide",
+  "title": "Official guide: boot the Nix ISO, deploy a Cloudflare site, and share packages and rooms",
+  "version": "0.1.0",
+  "description": "End-to-end freebuff2 guide: Nix ISO boot, Cloudflare Worker deploy, public and private packages, public and private static rooms, relay pool and plugins",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/paste-tile.py",
+      "--title",
+      "Official guide: boot the Nix ISO, deploy a Cloudflare site, and share packages and rooms",
+      "--paste",
+      "20261223_131952_official_guide_boot_the_nix_iso_deploy_a_cloudfl_cubf5dgkrjdd"
+    ],
+    "timeout_ms": 15000
+  },
+  "tags": [
+    "freebuff2",
+    "nix",
+    "iso",
+    "cloudflare",
+    "ipfs",
+    "rooms",
+    "relay",
+    "guide"
+  ],
+  "source": "paste:20261223_131952_official_guide_boot_the_nix_iso_deploy_a_cloudfl_cubf5dgkrjdd"
+}

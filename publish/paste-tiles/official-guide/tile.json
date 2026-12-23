@@ -1,0 +1,23 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "official-guide",
+  "title": "Official guide: boot the Nix ISO, deploy a Cloudflare site, and share packages and rooms",
+  "version": "0.1.0",
+  "description": "End-to-end freebuff2 guide: Nix ISO boot, Cloudflare Worker deploy, public and private packages, public and private static rooms, relay pool and plugins",
+  "source_paste": "20261223_131952_official_guide_boot_the_nix_iso_deploy_a_cloudfl_cubf5dgkrjdd",
+  "paste_url": "http://127.0.0.1:8090/paste/20261223_131952_official_guide_boot_the_nix_iso_deploy_a_cloudfl_cubf5dgkrjdd",
+  "paste_cid": "bafkreicubf5dgkrjdd4h6nzrid5kb4iggmaifu4lfxpxqvs5ydx6rahy4u",
+  "generated_at": "2026-12-23T13:24:11Z",
+  "local_tile": "http://127.0.0.1:8090/tile/official-guide",
+  "targets": {
+    "cloudflare": {
+      "staged": "cloudflare/assets/paste-tiles/official-guide",
+      "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/tile/official-guide"
+    },
+    "github": {
+      "staged": "publish/paste-tiles/official-guide",
+      "url": "https://jmikedupont2.github.io/freebuff2/tiles/official-guide/",
+      "pages_build": "tools/build-pages-site.py copies publish/paste-tiles/*/ to tiles/*/"
+    }
+  }
+}

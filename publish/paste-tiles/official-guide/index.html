@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Official guide: boot the Nix ISO, deploy a Cloudflare site, and share packages and rooms</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0f14; --panel:#111923; --line:#213043; --ink:#d8e2ec; --dim:#8fa3b8; --acc:#6fd3ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.62 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 64px; }
+  header { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px; }
+  .eyebrow { color:var(--dim); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+  h1 { margin:6px 0 8px; font-size:1.65rem; line-height:1.25; color:#eaf6ff; }
+  h2 { margin:30px 0 10px; font-size:1.2rem; color:#cfeaff; border-bottom:1px solid var(--line); padding-bottom:5px; }
+  h3 { margin:22px 0 8px; font-size:1.02rem; color:#cfeaff; }
+  p, li { color:#cdd9e5; }
+  a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+  code { color:#ffd39b; background:#0d1520; padding:1px 4px; border-radius:3px; font-size:.9em; }
+  pre { background:#0a1119; border:1px solid var(--line); border-radius:7px; padding:12px; overflow:auto; }
+  pre code { background:none; padding:0; color:#b9e7c8; }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:13.5px; display:block; overflow-x:auto; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  blockquote { margin:12px 0; padding:8px 12px; border-left:3px solid var(--acc); background:var(--panel); }
+  hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--dim); font-size:12px; }
+  .links { display:flex; flex-wrap:wrap; gap:8px 14px; margin-top:10px; font-size:12.5px; }
+  footer { margin-top:34px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">Kant paste · tile</div>
+  <h1>Official guide: boot the Nix ISO, deploy a Cloudflare site, and share packages and rooms</h1>
+  <div class="meta"><span>paste <a href="/pastebin/paste/20261223_131952_official_guide_boot_the_nix_iso_deploy_a_cloudfl_cubf5dgkrjdd"><code>20261223_131952_official_guide_boot_the_nix_iso_deploy_a_cloudfl_cubf5dgkrjdd</code></a></span><span>cid <code>bafkreicubf5dgkrjdd4h6nzrid5kb4iggmaifu4lfxpxqvs5ydx6rahy4u</code></span><span>rendered 2026-12-23T13:24:11Z</span></div>
+  <div class="links"><a href="/pastebin/raw/20261223_131952_official_guide_boot_the_nix_iso_deploy_a_cloudfl_cubf5dgkrjdd" rel="noopener noreferrer">raw paste</a><a href="https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/tile/official-guide" rel="noopener noreferrer">cloudflare tile</a><a href="https://jmikedupont2.github.io/freebuff2/tiles/official-guide/" rel="noopener noreferrer">github pages tile</a></div>
+</header>
+<article>
+<h1>Official guide: boot the Nix ISO, deploy a Cloudflare site, and share packages and rooms</h1>
+<p>Date: 2026-12-23 Status: current Applies to: <code>freebuff2-distribution</code> live ISO, <code>ipfs-public</code> Cloudflare Worker, Kant relay rooms, loader, and encrypted bootstrap packages.</p>
+<p>This guide shows one path from start to finish:</p>
+<ol>
+<li>Get the Nix live ISO and boot it.</li>
+<li>Deploy a Cloudflare site from the ISO or from GitHub Actions.</li>
+<li>Publish a public package and a private package.</li>
+<li>Share files and chat in a public room and a private room.</li>
+<li>Use the &quot;static&quot; room form with no relay, and add relays or plugins</li>
+</ol>
+<p>through the invite or the relay pool.</p>
+<p>All commands use only tools that are in the repo or on the ISO. Do not put a token, an invite link, or an age private key in git or in a paste.</p>
+<h2>What is on the ISO</h2>
+<p><code>freebuff2-distribution-0.1.0.iso</code> is a BIOS/El Torito live disk. It has:</p>
+<ul>
+<li><code>/boot/vmlinuz</code>, <code>/boot/initrd.img</code>, <code>/boot/isolinux/</code></li>
+<li><code>/tools.squashfs</code> — the live tool layer. It mounts at <code>/run/tools</code> and is</li>
+</ul>
+<p>linked into <code>/usr/bin</code>.</p>
+<ul>
+<li><code>/develop/</code> — the repo tree: <code>docs/</code>, <code>tools/</code>, <code>src/</code>, <code>assets/</code>, <code>nix/</code>,</li>
+</ul>
+<p><code>publish/</code> manifests.</p>
+<ul>
+<li><code>/src/*.tar.*</code> — bootstrap source packages.</li>
+<li><code>/bootstrap/</code> — chroot bootstrap and verify scripts.</li>
+</ul>
+<p>Tools that are available after boot: <code>curl</code>, <code>jq</code>, <code>git</code>, <code>python3</code>, <code>age</code>, <code>sops</code>, <code>wrangler</code> + <code>node</code>/<code>npm</code>, <code>cloudflared</code>, <code>tofu</code>, <code>ssh</code>, <code>scp</code>, <code>rsync</code>, <code>openssl</code>, PostgreSQL 18 + pgvector, and <code>zos-pgvector</code>.</p>
+<p>Limits:</p>
+<ul>
+<li>BIOS boot only. UEFI is not included.</li>
+<li>Use 2 GB RAM or more (the initramfs is about 270 MB).</li>
+<li>Rust is not on the ISO. The repo ships a built <code>assets/ipfs-core.wasm</code>.</li>
+<li>The ISO has no <code>nix</code> binary. Build a new ISO or new packages on a Nix host.</li>
+</ul>
+<h2>1. Get the ISO</h2>
+<h3>Option A: use the published ISO (age-encrypted)</h3>
+<p>The live ISO is published as age ciphertext in 12 chunks on the <code>ipfs-public</code> Worker. The plaintext manifest is public:</p>
+<pre><code>https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifkncetecf7i2htuijpkwxg5nnq3jwmxymespdjen6zfo6vx4bqee</code></pre>
+<p>SHA-256 of that manifest: <code>aa68893208bf468f3a212f55ae6eb5b0da6ccbe18493c69237d92bbd5bf03021</code> (7,424 bytes).</p>
+<p>The manifest lists each chunk with <code>cid</code>, <code>bytes</code>, <code>sha256</code> and <code>url</code>. It also lists the age recipient (<code>age1qauw7...</code>) and the plaintext ISO SHA-256 (<code>981a8547...</code>).</p>
+<p>Reassemble and decrypt on the machine that has the matching age key:</p>
+<pre><code class="language-sh"># Download every chunk in index order from the manifest.
+# Keep the chunk files in one directory, for example ./chunks.
+cat chunks/*.part-* &gt; freebuff2-distribution-0.1.0.iso.age
+
+# Check the ciphertext digest against manifest.ciphertext.sha256.
+sha256sum freebuff2-distribution-0.1.0.iso.age
+
+age -d -i ~/.config/sops/age/keys.txt \
+  freebuff2-distribution-0.1.0.iso.age \
+  &gt; freebuff2-distribution-0.1.0.iso
+
+# Check the plaintext digest against manifest.iso.sha256.
+sha256sum freebuff2-distribution-0.1.0.iso</code></pre>
+<p>The ciphertext is public. Only the holder of the age private key can decrypt it. To give the ISO to a partner, send them the manifest URL and their own age private key (or re-encrypt the ISO to their recipient).</p>
+<h3>Option B: build your own ISO with Nix</h3>
+<p>Do this on a host with Nix:</p>
+<pre><code class="language-sh">nix build --impure --no-link --print-out-paths \
+  -f nix/bootstrap.nix --argstr version 0.1.0 --argstr mode iso</code></pre>
+<p>The result is a plain ISO file. To also verify its contents and El Torito boot record:</p>
+<pre><code class="language-sh">XORRISO=$(nix eval --raw nixpkgs#xorriso.outPath)/bin/xorriso
+$XORRISO -indev result -find / -maxdepth 3 -type f
+$XORRISO -indev result -report_el_torito plain</code></pre>
+<p>To publish that ISO again with encryption and chunks:</p>
+<pre><code class="language-sh">tools/publish-iso.sh</code></pre>
+<p>The script needs <code>curl</code>, <code>jq</code>, <code>python3</code>, <code>sha256sum</code>, <code>git</code>, <code>nix</code>, <code>age</code>, <code>age-keygen</code>, <code>split</code>, <code>sops</code> and <code>wrangler</code>. It writes the release record to <code>publish/iso-latest.json</code>.</p>
+<h2>2. Boot the ISO</h2>
+<h3>In QEMU (BIOS, serial console)</h3>
+<pre><code class="language-sh">qemu-system-x86_64 -m 2048 \
+  -cdrom freebuff2-distribution-0.1.0.iso \
+  -boot d -nographic \
+  -netdev user,id=n0 -device virtio-net-pci,netdev=n0</code></pre>
+<h3>On a real machine</h3>
+<p>Write the ISO to a USB stick and boot from it in BIOS/legacy mode.</p>
+<h3>First checks inside the live system</h3>
+<p>The init starts interactive shells on <code>/dev/tty1</code> and <code>/dev/ttyS0</code> (the serial console in the QEMU command). It loads NIC modules and starts DHCP on the first non-loopback interface. Then run:</p>
+<pre><code class="language-sh">/bootstrap/verify.sh
+/bootstrap/bootstrap.sh all
+curl -fsS https://ipfs-public.jmikedupont2.workers.dev/ | head</code></pre>
+<p><code>/develop</code> has the repo docs and tools. The network uses DHCP, so the live system can reach Cloudflare, GitHub, and the IPFS worker.</p>
+<h2>3. Deploy a Cloudflare site</h2>
+<p>The site is the <code>ipfs-public</code> Worker. It is one Worker that serves:</p>
+<table><thead><tr>
+<th>Route</th>
+<th>Purpose</th>
+</tr></thead><tbody>
+<tr><td><code>/</code> and <code>/api/list</code></td><td>List of published CIDs (the asset manifest)</td></tr>
+<tr><td><code>/ipfs/&lt;cid&gt;</code></td><td>File bytes from the asset manifest</td></tr>
+<tr><td><code>/relay/*</code></td><td>Kant room relay (Durable Object <code>Room</code>, SQLite-backed)</td></tr>
+<tr><td><code>/loader</code></td><td>Loader room page (invite in the URL fragment)</td></tr>
+<tr><td><code>/chat</code></td><td>Rust/WASM chat page (<code>assets/chat.js</code> + <code>ipfs-core.wasm</code>)</td></tr>
+<tr><td><code>/selfhost</code></td><td>Self-hosted board: code, git, chat, issues, comments, likes</td></tr>
+<tr><td><code>/aggregator</code>, <code>/artifacts.json</code>, <code>/report</code></td><td>Artifact registry and deployment report</td></tr>
+<tr><td><code>/tile/&lt;slug&gt;</code>, <code>/tiles</code></td><td>Published paste tiles</td></tr>
+</tbody></table>
+<p>You need a Cloudflare account with Workers enabled. If you keep the relay, your plan must also allow Durable Objects.</p>
+<h3>Option A: deploy from GitHub Actions (no local build)</h3>
+<ol>
+<li>Fork or clone <code>https://github.com/jmikedupont2/freebuff2</code> on GitHub.</li>
+<li>Create an API token: Cloudflare dashboard → My Profile → API Tokens →</li>
+</ol>
+<p>Create Token → <strong>Edit Cloudflare Workers</strong> template.</p>
+<ol>
+<li>In the GitHub repo, open Settings → Secrets and variables → Actions and add:</li>
+</ol>
+<ul>
+<li><code>CLOUDFLARE_API_TOKEN</code> — the token</li>
+<li><code>CLOUDFLARE_ACCOUNT_ID</code> — your account ID</li>
+</ul>
+<ol>
+<li>Optional, under Variables:</li>
+</ol>
+<ul>
+<li><code>CLOUDFLARE_WORKER_NAME</code> — default <code>ipfs-public</code>. Set a new name, for</li>
+</ul>
+<p>example <code>freebuff2-ipfs-public</code>, so you do not overwrite an existing Worker and its manifest.</p>
+<ol>
+<li>Push to <code>main</code>, or run the workflow manually:</li>
+</ol>
+<p>Actions → <strong>Build Rust/WASM and deploy Cloudflare Worker</strong> → Run workflow.</p>
+<p>The workflow builds <code>ipfs-core.wasm</code>, the native server, and the zos plugin. It runs the tests, stages <code>cloudflare/assets/</code>, deploys the Worker, and publishes a static mirror to GitHub Pages. If the two Cloudflare secrets are not set, the build and tests still run, and the deploy step is skipped.</p>
+<p>Verify after deploy (replace <code>&lt;worker&gt;</code> with your Worker host):</p>
+<pre><code class="language-sh">WORKER=&quot;https://&lt;worker&gt;.&lt;your-subdomain&gt;.workers.dev&quot;
+curl -fsS &quot;$WORKER/&quot; | jq .
+curl -fsS &quot;$WORKER/relay/health&quot; | jq .</code></pre>
+<p>A fresh install with an empty manifest returns:</p>
+<pre><code class="language-json">{&quot;service&quot;:&quot;zos ipfs public&quot;,&quot;count&quot;:0,&quot;cids&quot;:[]}</code></pre>
+<p><code>/relay/health</code> returns <code>ok: true</code>.</p>
+<h3>Option B: deploy from the booted ISO</h3>
+<p>The ISO has <code>git</code>, <code>node</code>, <code>npm</code>, <code>wrangler</code>, <code>python3</code>, <code>age</code> and <code>sops</code>. The repo has a tracked, prebuilt <code>assets/ipfs-core.wasm</code>, so you do not need Rust on the live system.</p>
+<pre><code class="language-sh">git clone https://github.com/jmikedupont2/freebuff2.git
+cd freebuff2
+
+# Stage the assets. This copies the built WASM core and the board assets
+# into cloudflare/assets/ and regenerates the artifact registry and report.
+tools/stage-cloudflare.sh
+
+# Authenticate. Use a token, not a login prompt, on the live system.
+export CLOUDFLARE_API_TOKEN=&quot;&lt;your Workers token&gt;&quot;
+export CLOUDFLARE_ACCOUNT_ID=&quot;&lt;your account id&gt;&quot;
+
+cd cloudflare
+wrangler deploy --config wrangler.toml</code></pre>
+<p>Change <code>name</code> in <code>cloudflare/wrangler.toml</code> first if you do not want the name <code>ipfs-public</code>. Do not commit the token.</p>
+<p>Check the site:</p>
+<pre><code class="language-sh">WORKER=&quot;https://&lt;worker&gt;.&lt;your-subdomain&gt;.workers.dev&quot;
+curl -fsS &quot;$WORKER/&quot; | jq .
+curl -fsS &quot;$WORKER/relay/health&quot; | jq .
+curl -fsS -o /dev/null -w &#x27;%{http_code}\n&#x27; &quot;$WORKER/chat&quot;
+curl -fsS -o /dev/null -w &#x27;%{http_code}\n&#x27; &quot;$WORKER/loader&quot;
+curl -fsS -o /dev/null -w &#x27;%{http_code}\n&#x27; &quot;$WORKER/selfhost&quot;</code></pre>
+<h3>Deploy without the relay (no Durable Objects)</h3>
+<p>If you only need the IPFS gateway:</p>
+<ul>
+<li>In <code>cloudflare/worker.js</code>, remove the <code>handleRelay</code>/<code>Room</code> import,</li>
+</ul>
+<p><code>export { Room };</code>, and the <code>/relay</code> routing branch.</p>
+<ul>
+<li>In <code>cloudflare/wrangler.toml</code>, remove the <code>[[durable_objects.bindings]]</code> and</li>
+</ul>
+<p><code>[[migrations]]</code> blocks.</p>
+<p>Then run <code>wrangler deploy --config wrangler.toml</code> again.</p>
+<h3>Put your own file at <code>/ipfs/&lt;cid&gt;</code></h3>
+<p>The Worker serves only CIDs that are in <code>assets/manifest.json</code> and present in <code>assets/files/&lt;cid&gt;</code>. To add one file yourself on a non-Nix host:</p>
+<pre><code class="language-sh"># 1. Compute the CID with any IPFS tool or the repo&#x27;s native helper.
+#    With a local IPFS API:
+curl -fsS -X POST --data-binary @myfile http://127.0.0.1:8094/api/ipfs/add
+# {&quot;cid&quot;:&quot;bafkrei...&quot;}
+
+# 2. Add the bytes and the manifest entry.
+CID=&quot;bafkrei...&quot;
+install -m 644 myfile &quot;cloudflare/assets/files/$CID&quot;
+python3 - &quot;$CID&quot; myfile application/octet-stream &lt;&lt;&#x27;PY&#x27;
+import hashlib, json, os, sys
+cid, path, mime = sys.argv[1:4]
+data = open(path, &quot;rb&quot;).read()
+p = &quot;cloudflare/assets/manifest.json&quot;
+m = json.load(open(p, encoding=&quot;utf-8&quot;))
+m[cid] = {&quot;bytes&quot;: len(data), &quot;sha256&quot;: hashlib.sha256(data).hexdigest(), &quot;type&quot;: mime}
+tmp = p + &quot;.tmp&quot;
+json.dump(m, open(tmp, &quot;w&quot;, encoding=&quot;utf-8&quot;), separators=(&quot;,&quot;, &quot;:&quot;), sort_keys=True)
+os.replace(tmp, p)
+PY
+
+# 3. Redeploy and verify the bytes.
+wrangler deploy --config cloudflare/wrangler.toml
+curl -fsS &quot;https://&lt;worker&gt;/ipfs/$CID&quot; -o /tmp/got.bin
+sha256sum myfile /tmp/got.bin</code></pre>
+<p>On the reference host, <code>tools/publish-public.sh</code> does these steps together with <code>kant-ipfs</code> and SOPS credentials. For the full standalone deploy instructions, see <code>docs/DEPLOY_IPFS_GATEWAY_CF.md</code>.</p>
+<h2>4. Publish packages: public and private</h2>
+<p>There are two kinds of packages:</p>
+<ul>
+<li><strong>Public package</strong>: bytes are readable by anyone.</li>
+<li><strong>Private package</strong>: the manifest is public, the bytes are age ciphertext,</li>
+</ul>
+<p>and only the holder of the age private key can decrypt.</p>
+<h3>4.1 Public package (source archive and crate)</h3>
+<p>On a host with Nix and the repo tools:</p>
+<pre><code class="language-sh"># Runs: git archive HEAD -&gt; IPFS add -&gt; Worker assets + manifest -&gt; deploy
+#       -&gt; cargo publish to Nora -&gt; crate download -&gt; IPFS + Worker
+tools/publish-public.sh</code></pre>
+<p>This writes <code>publish/latest.json</code>. A public package entry has <code>cid</code>, <code>bytes</code>, <code>sha256</code> and <code>url</code>.</p>
+<p>The current reference source archive is:</p>
+<pre><code>https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreicmls2psfcgh2ic7kjkr7zeramnfl2ey3a2zffxxmi25j67bwhune</code></pre>
+<p>The freebuff2 Worker also serves a machine-readable registry:</p>
+<pre><code>https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/artifacts.json</code></pre>
+<p>Each entry has the artifact CID, a <code>/ipfs/&lt;cid&gt;</code> URL, a Nix expression under <code>/nix/&lt;name&gt;.nix</code>, and git links pinned to the commit.</p>
+<p>Share a public package with a partner by sending one line:</p>
+<pre><code>File:  &lt;name&gt;
+URL:   https://&lt;worker&gt;/ipfs/&lt;cid&gt;
+SHA:   &lt;sha256&gt;
+Fetch: curl -fsS &lt;url&gt; -o &lt;name&gt; &amp;&amp; sha256sum &lt;name&gt;</code></pre>
+<h3>4.2 Private packages (age-encrypted, per-package)</h3>
+<p>The bootstrap package set encrypts each source, binary and support package to one age recipient. The manifest stays public metadata.</p>
+<pre><code class="language-sh"># Build the Nix package set, age-encrypt every package, split large
+# ciphertexts to 20 MiB chunks, publish all chunks and one package index
+# manifest to IPFS + the Worker, deploy, and verify a decrypt roundtrip.
+tools/publish-bootstrap-packages.sh</code></pre>
+<p>The current package index manifest is:</p>
+<pre><code>https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreicrqgtb3xgklolulw55oi6rzmkeo3t2ahfganccnddwdup3reikf4</code></pre>
+<p>It lists 24 packages and 29 chunks. Package kinds:</p>
+<ul>
+<li><code>source</code> — one archive per dependency (GNU Mes, TinyCC, coreutils, bash,</li>
+</ul>
+<p>make, musl, binutils, glibc, gcc, and other userland).</p>
+<ul>
+<li><code>binary</code> — Nix-built seed closures: static busybox, static bash, TinyCC,</li>
+</ul>
+<p>GNU make.</p>
+<ul>
+<li><code>support</code> — chroot scripts (<code>/bootstrap/{bootstrap.sh,verify.sh,env.sh,README}</code>).</li>
+</ul>
+<p>Each package entry has <code>plaintext</code> and <code>ciphertext</code> (sha256 and bytes), and an ordered <code>chunks</code> list with <code>cid</code> and <code>url</code>.</p>
+<p>The full chroot bundle is one encrypted archive:</p>
+<pre><code>https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreihr5mkxpcmh3piub4g345wdkijve47dctlh6a7a43tpgqs4rznv24</code></pre>
+<p>The encrypted ISO is the other full bundle (section 1).</p>
+<p>Publish a private package set to your own recipient:</p>
+<pre><code class="language-sh">SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt \
+AGE_RECIPIENT=&quot;&lt;your age public key&gt;&quot; \
+tools/publish-bootstrap-packages.sh</code></pre>
+<p>Use <code>AGE_RECIPIENT</code> to encrypt to a partner. Keep the private key off the Worker and off git.</p>
+<h3>4.3 Fetch and decrypt one private package (partner side)</h3>
+<pre><code class="language-sh">MANIFEST_URL=&quot;https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreicrqgtb3xgklolulw55oi6rzmkeo3t2ahfganccnddwdup3reikf4&quot;
+curl -fsS &quot;$MANIFEST_URL&quot; -o packages.manifest.json
+
+# Show the package names.
+jq -r &#x27;.packages[] | &quot;\(.kind)\t\(.name)\t\(.chunks|length) chunk(s)&quot;&#x27; packages.manifest.json
+
+# Select one package by name and download its chunks in order.
+PKG=&quot;gcc-14.4.0.tar.xz&quot;
+jq -r --arg n &quot;$PKG&quot; &#x27;.packages[] | select(.name==$n) | .chunks[] | .url&#x27; \
+  packages.manifest.json &gt; urls.txt
+
+: &gt; &quot;$PKG.age&quot;
+while read -r u; do curl -fsS &quot;$u&quot; &gt;&gt; &quot;$PKG.age&quot;; done &lt; urls.txt
+sha256sum &quot;$PKG.age&quot;
+jq -r --arg n &quot;$PKG&quot; &#x27;.packages[] | select(.name==$n) | .ciphertext.sha256&#x27; \
+  packages.manifest.json
+
+age -d -i partner-age-key.txt &quot;$PKG.age&quot; &gt; &quot;$PKG&quot;
+jq -r --arg n &quot;$PKG&quot; &#x27;.packages[] | select(.name==$n) | .plaintext.sha256&#x27; \
+  packages.manifest.json
+sha256sum &quot;$PKG&quot;</code></pre>
+<p>For the full stack:</p>
+<pre><code class="language-sh">cat bootstrap-chunks/*.part-* &gt; freebuff2-bootstrap.tar.zst.age
+age -d -i partner-age-key.txt freebuff2-bootstrap.tar.zst.age \
+  | zstd -dc | tar -xf - -C rootfs
+chroot rootfs /bin/sh /bootstrap/bootstrap.sh all
+chroot rootfs /bin/sh /bootstrap/verify.sh</code></pre>
+<p>Every payload is ciphertext on the Worker. The manifest is plaintext metadata. Only the age private key opens the package.</p>
+<p>See <code>docs/BOOTSTRAP.md</code> and <code>docs/ISO.md</code> for the build and roundtrip details.</p>
+<h2>5. Share in rooms: public and private, live or static</h2>
+<p>A Kant room is derived from a 32-byte secret: <code>room = witness(secret)</code>. The room has two forms:</p>
+<ul>
+<li><strong>Live relay room</strong> — chat and file shares go through the relay</li>
+</ul>
+<p>(<code>/relay/room/&lt;room&gt;</code>). Files are encrypted with a per-file key and posted as a <code>KZPUB1</code> line. The loader decrypts in the browser.</p>
+<ul>
+<li><strong>Static room</strong> — one HTML page holds everything. You open it from the</li>
+</ul>
+<p>gateway CID. There is no relay and no chat. There are two privacy modes: public and private.</p>
+<p>The invite link is a bearer secret. Do not print it in a paste, a commit, or a log.</p>
+<h3>5.1 Live public room</h3>
+<p>Use the public relay on the Worker. Anyone with the invite can read and post.</p>
+<p>Create a room and share the invite with <code>zos</code> (or use the loader page):</p>
+<pre><code class="language-sh"># Create/join a room from an invite link.
+zos chat join &#x27;https://ipfs-public.jmikedupont2.workers.dev/loader#&lt;kzinvite-code&gt;&#x27; \
+  --as alice
+
+# Read the room.
+zos chat read --limit 20
+
+# Post a line.
+zos chat say &quot;hello from the public room&quot; --as alice</code></pre>
+<p>In a browser, open the invite link:</p>
+<pre><code>https://ipfs-public.jmikedupont2.workers.dev/loader#&lt;kzinvite-code&gt;</code></pre>
+<p>The page is chat-first. It shows the chat, a file list, and the room site view. It polls <code>{relay}/room/{room}</code>.</p>
+<h3>5.2 Live private room</h3>
+<p>Use one of these:</p>
+<ul>
+<li><strong>Public relay + private secret</strong>: the same Worker <code>/relay</code>, but the room</li>
+</ul>
+<p>secret is only in the invite fragment. Only people with the invite can derive the room id and read it.</p>
+<ul>
+<li><strong>Private relay</strong>: point the invite at your own relay origin. For example,</li>
+</ul>
+<p>the Rust relay from <code>docs/DEPLOY_IPFS_GATEWAY_CF.md</code> section 9.3 listens on <code>127.0.0.1:8787</code> behind TLS. The reference private relay is <code>https://solana.solfunmeme.com/relay</code>.</p>
+<p>The invite has this shape:</p>
+<pre><code>kzinvite:&lt;relay&gt;:&lt;secret&gt;:&lt;peer&gt;</code></pre>
+<p>Encoded in a link, the fields are hex-encoded and joined with <code>:</code>:</p>
+<pre><code>https://&lt;loader-host&gt;/loader#&lt;hex(&quot;kzinvite&quot;)&gt;:&lt;hex(relay)&gt;:&lt;hex(secret)&gt;:&lt;hex(peer)&gt;</code></pre>
+<p>To pin the relay when a client must not change it, omit the pool fields (below) and give only this invite.</p>
+<h3>5.3 Optional relays: add to the invite or to a relay pool</h3>
+<p>The loader reads more than one relay. You can add relays in two ways:</p>
+<ol>
+<li><strong>In the invite</strong>: add extra colon fields after the peer. Each extra field</li>
+</ol>
+<p>is a hex-encoded relay URL:</p>
+<pre><code>   kzinvite:&lt;relay&gt;:&lt;secret&gt;:&lt;peer&gt;:&lt;hex(relay-2)&gt;:&lt;hex(relay-3)&gt;</code></pre>
+<ol>
+<li><strong>In the page URL</strong>: add a <code>relays=</code> query parameter with a comma-separated</li>
+</ol>
+<p>list:</p>
+<pre><code>   https://&lt;loader-host&gt;/loader?relays=https://relay-a.example,https://relay-b.example#&lt;kzinvite-code&gt;</code></pre>
+<p>The loader keeps the first relay as the default and puts all relays in a selector. A user can switch relay when one is slow or rate-limited. Dedupe is automatic, and each relay must be <code>http://</code> or <code>https://</code>.</p>
+<p>This is the relay pool: one room secret, many relay edges. The same room can be carried on Cloudflare, a VPS, or a self-hosted relay.</p>
+<h3>5.4 Static room: public</h3>
+<p>A static room is one self-contained page on the gateway. The page has no network call after load and no relay. You build it once and publish the HTML as a file:</p>
+<ol>
+<li>Put the public files (or links to their <code>/ipfs/&lt;cid&gt;</code> URLs) in the page.</li>
+<li>Add the page to the Worker assets and manifest (section 3).</li>
+<li>Share the CID URL:</li>
+</ol>
+<pre><code>https://ipfs-public.jmikedupont2.workers.dev/ipfs/&lt;page-cid&gt;</code></pre>
+<p>Anyone with the CID can open the page and read the files. This is the public static room.</p>
+<h3>5.5 Static room: private</h3>
+<p>A private static room is the same page, but:</p>
+<ul>
+<li>The ciphertexts of the files are embedded in the page (base64).</li>
+<li>The decryption keys are in the URL fragment:</li>
+</ul>
+<p><code>#kzstatic1:&lt;base64url(JSON)&gt;</code>.</p>
+<ul>
+<li>The page and the ciphertexts are public. The fragment never goes to a</li>
+</ul>
+<p>server. Only a person with the full link can decrypt.</p>
+<p>The reference builder is <code>~/projects/fast/deploy/bin/week-review-release</code> (see <code>~/DOCS/2026-12-21-week-review-plugins-static-invite.md</code>). Its <code>invite</code> step runs these rules:</p>
+<ol>
+<li>For each file: encrypt the plaintext with a fresh key (KZC1:</li>
+</ol>
+<p>XChaCha20-Poly1305), compute <code>plaintext_sha256</code> and <code>cipher_sha256</code>.</p>
+<ol>
+<li>Embed the ciphertexts in the HTML as base64.</li>
+<li>Put the key and digests in a JSON object, base64url-encode it, and set the</li>
+</ol>
+<p>fragment to <code>#kzstatic1:&lt;payload&gt;</code>.</p>
+<ol>
+<li>Write the full link to a mode-0600 file. Do not commit it or paste it.</li>
+<li>Publish only the HTML page CID.</li>
+</ol>
+<p>The page checks the ciphertext SHA-256, decrypts, checks the plaintext SHA-256, then offers a download button per file. A wrong key or changed byte is refused.</p>
+<p>An example from the week-review work is the public page CID <code>bafkreifrqf7fhi437jfaq7s37xular5tajnw3onfpmezabbprk46c6mkmi</code> (<code>week-review-invite.html</code>, 3,505,902 bytes). The link with the key was kept private.</p>
+<p>When to use each room form:</p>
+<table><thead><tr>
+<th>Need</th>
+<th>Room form</th>
+</tr></thead><tbody>
+<tr><td>Public files, no chat, one link</td><td>Public static room</td></tr>
+<tr><td>Private files, no chat, one link, no relay</td><td>Private static room</td></tr>
+<tr><td>Public chat + live file shares</td><td>Live public room</td></tr>
+<tr><td>Private chat + live file shares</td><td>Live private room (invite or private relay)</td></tr>
+<tr><td>Serve chat across several relays</td><td>Live room with relay pool</td></tr>
+</tbody></table>
+<h3>5.6 Optional plugins in a room</h3>
+<p>The loader can run a <code>.wasm</code> file that is shared in the room, with no server code. The loader decodes the file from its <code>KZPUB1</code> record, decrypts it, and then runs it in the browser:</p>
+<ul>
+<li><strong>ZOS plugin ABI</strong>: the loader calls <code>zos_plugin_init</code> and</li>
+</ul>
+<p><code>zos_plugin_invoke</code> for <code>detect</code>, <code>meta</code>, <code>content</code>, and <code>html</code>. Each result shows in the page. HTML answers open in a sandboxed iframe.</p>
+<ul>
+<li><strong>Data-accessor modules</strong> (<code>html_ptr</code>, <code>meta_ptr</code>, <code>post_ptr</code>) are read.</li>
+<li><strong>Kant kernel modules</strong> (<code>fnv_offset</code>, <code>fnv1a_step</code>, <code>u64_byte</code>, <code>hex_hi</code>,</li>
+</ul>
+<p><code>hex_lo</code>) recompute the room witness to check the invite.</p>
+<ul>
+<li><strong>Anything else</strong> runs and shows its output in the file row.</li>
+</ul>
+<p>To add a plugin to a room:</p>
+<ol>
+<li>Publish the plugin as a <code>.wasm</code> file. Encrypt it with the room file share</li>
+</ol>
+<p>and post the <code>KZPUB1</code> line (same flow as any private file share).</p>
+<ol>
+<li>Open the invite link. On first open of the file row, the loader decrypts</li>
+</ol>
+<p>and runs the module.</p>
+<ol>
+<li>The plaintext module never stays on a server. It is handled in the browser</li>
+</ol>
+<p>only.</p>
+<p>A plugin is optional. A room works without one.</p>
+<h2>6. Checks and troubleshooting</h2>
+<table><thead><tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr><td><code>404 {&quot;error&quot;:&quot;cid is not published here&quot;}</code></td><td>CID is not in <code>assets/manifest.json</code>, or you did not redeploy after adding it.</td></tr>
+<tr><td><code>500 {&quot;error&quot;:&quot;published but file missing in assets&quot;}</code></td><td>Manifest has the CID, but <code>assets/files/&lt;cid&gt;</code> is missing.</td></tr>
+<tr><td><code>405 method not allowed</code></td><td>IPFS routes accept only GET/HEAD/OPTIONS. POST is for <code>/relay/room/...</code> only.</td></tr>
+<tr><td>HTTP 429 on <code>*.workers.dev</code></td><td>Edge rate limit for that host and client IP. Retry later or use a custom domain.</td></tr>
+<tr><td><code>/loader</code> calls an old host</td><td>Set <code>CF_BASE</code> in <code>assets/loader.js</code> to your Worker URL and redeploy.</td></tr>
+<tr><td>Deploy fails on Durable Objects</td><td>The account or plan does not allow Durable Objects, or the migration tag conflicts. Remove the relay and DO blocks if you do not need rooms.</td></tr>
+<tr><td>Invite opens but no chat</td><td>Check the relay in the invite with <code>/relay/health</code>. If it answers 500 quota, wait for reset or add a second relay in the pool.</td></tr>
+<tr><td><code>age: no identity matched</code></td><td>The private key does not match the recipient in the manifest. Use the right key or re-encrypt to your recipient.</td></tr>
+<tr><td><code>sha256sum</code> mismatch on a chunk</td><td>The download is incomplete or changed. Download the chunk again from its <code>url</code> in the manifest.</td></tr>
+<tr><td>Room chat is empty after a long pause</td><td>Rooms on the relay expire after 6 hours of silence. Republish the key shares.</td></tr>
+</tbody></table>
+<h2>7. Reference</h2>
+<p>Live endpoints on the reference account:</p>
+<table><thead><tr>
+<th>URL</th>
+<th>What it is</th>
+</tr></thead><tbody>
+<tr><td><code>https://ipfs-public.jmikedupont2.workers.dev/</code></td><td>Gateway CID list</td></tr>
+<tr><td><code>https://ipfs-public.jmikedupont2.workers.dev/ipfs/&lt;cid&gt;</code></td><td>Published file</td></tr>
+<tr><td><code>https://ipfs-public.jmikedupont2.workers.dev/relay/health</code></td><td>Relay health</td></tr>
+<tr><td><code>https://ipfs-public.jmikedupont2.workers.dev/loader</code></td><td>Loader room page</td></tr>
+<tr><td><code>https://ipfs-public.jmikedupont2.workers.dev/chat</code></td><td>WASM chat page</td></tr>
+<tr><td><code>https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/artifacts.json</code></td><td>Freebuff2 artifact registry</td></tr>
+<tr><td><code>https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/selfhost</code></td><td>Self-hosted board</td></tr>
+<tr><td><code>https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/report</code></td><td>Deployment report</td></tr>
+<tr><td><code>https://ipfs-public.pages.dev/</code></td><td>Static deploy guide mirror</td></tr>
+</tbody></table>
+<p>Published CIDs used in this guide:</p>
+<table><thead><tr>
+<th>Item</th>
+<th>CID</th>
+</tr></thead><tbody>
+<tr><td>ISO manifest</td><td><code>bafkreifkncetecf7i2htuijpkwxg5nnq3jwmxymespdjen6zfo6vx4bqee</code></td></tr>
+<tr><td>Package index manifest</td><td><code>bafkreicrqgtb3xgklolulw55oi6rzmkeo3t2ahfganccnddwdup3reikf4</code></td></tr>
+<tr><td>Full bootstrap bundle manifest</td><td><code>bafkreihr5mkxpcmh3piub4g345wdkijve47dctlh6a7a43tpgqs4rznv24</code></td></tr>
+<tr><td>Source archive</td><td><code>bafkreicmls2psfcgh2ic7kjkr7zeramnfl2ey3a2zffxxmi25j67bwhune</code></td></tr>
+<tr><td>Static invite example</td><td><code>bafkreifrqf7fhi437jfaq7s37xular5tajnw3onfpmezabbprk46c6mkmi</code></td></tr>
+</tbody></table>
+<p>Repo files:</p>
+<table><thead><tr>
+<th>File</th>
+<th>Purpose</th>
+</tr></thead><tbody>
+<tr><td><code>docs/ISO.md</code></td><td>ISO layout, build, boot, and encrypted publish flow</td></tr>
+<tr><td><code>docs/BOOTSTRAP.md</code></td><td>Bootstrap bundle and per-package publish flow</td></tr>
+<tr><td><code>docs/DEPLOY_IPFS_GATEWAY_CF.md</code></td><td>Deploy the Worker on your own account, Rust relay, WASM chat, zos plugin</td></tr>
+<tr><td><code>docs/DEPLOYMENTS.md</code></td><td>Measured deployment inventory</td></tr>
+<tr><td><code>docs/SERVERS.md</code></td><td>Server inventory and add-a-server checklist</td></tr>
+<tr><td><code>docs/PASTE_TILE_PUBLISH.md</code></td><td>Publish a paste as a tile</td></tr>
+<tr><td><code>tools/publish-iso.sh</code></td><td>Build, encrypt, publish the ISO</td></tr>
+<tr><td><code>tools/publish-bootstrap.sh</code></td><td>Build, encrypt, publish the full bundle</td></tr>
+<tr><td><code>tools/publish-bootstrap-packages.sh</code></td><td>Build, encrypt, publish per-package set</td></tr>
+<tr><td><code>tools/publish-public.sh</code></td><td>Publish source archive and crate</td></tr>
+<tr><td><code>tools/stage-cloudflare.sh</code></td><td>Stage Worker assets</td></tr>
+<tr><td><code>cloudflare/worker.js</code>, <code>cloudflare/relay.js</code>, <code>cloudflare/store.js</code></td><td>Worker, relay, room store</td></tr>
+<tr><td><code>cloudflare/wrangler.toml</code></td><td>Worker name, Durable Object binding, assets</td></tr>
+<tr><td><code>assets/selfhost.html</code>, <code>assets/selfhost.js</code></td><td>Self-hosted board</td></tr>
+<tr><td><code>assets/chat.html</code>, <code>assets/chat.js</code></td><td>WASM chat client</td></tr>
+</tbody></table>
+<p>Related docs in <code>~/DOCS</code>:</p>
+<ul>
+<li><code>2026-12-19-ipfs-loader-private-channel.md</code> — loader, invite, <code>KZPUB1</code>,</li>
+</ul>
+<p>relay peering, chat bot.</p>
+<ul>
+<li><code>2026-12-20-publish-cloudflare-room-share.md</code> — public and private file</li>
+</ul>
+<p>publish, <code>KZPUB1</code> share.</p>
+<ul>
+<li><code>2026-12-21-week-review-plugins-static-invite.md</code> — static invite</li>
+</ul>
+<p>(<code>kzstatic1</code>) page and plugin release.</p>
+<ul>
+<li><code>2026-12-20-sm-cf-ipfs-nora-pipeline.md</code> — Nix → Nora → IPFS → Cloudflare</li>
+</ul>
+<p>pipeline.</p>
+</article>
+<footer>
+  Rendered from a Kant paste by <code>tools/paste-tile.py</code>.
+  The static tile is publishable to Cloudflare, GitHub Pages, and Docker Hub.
+</footer>
+</main>
+</body>
+</html>
