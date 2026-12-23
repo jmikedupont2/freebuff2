@@ -1,0 +1,20 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "gui2proof-pipeline",
+  "title": "gui2proof pipeline \u2014 C4 system design",
+  "version": "0.1.0",
+  "description": "C4/PlantUML design of the gui2proof trace+recording service.",
+  "source_paste": "20261223_165456_gui2proof_pipeline_c4_system_design_rev_2_enqzssyhpklh",
+  "paste_url": "http://127.0.0.1:8090/paste/20261223_165456_gui2proof_pipeline_c4_system_design_rev_2_enqzssyhpklh",
+  "paste_cid": "bafkreienqzssyhpklh5x5cdkttl5j6l7pdjfl4hs6qnfitiuh2bthb7hxy",
+  "generated_at": "2026-12-23T16:51:52Z",
+  "local_tile": "http://127.0.0.1:8090/tile/gui2proof-pipeline",
+  "live_paste": {
+    "id": "20261223_165152_gui2proof_pipeline_c4_system_design_live_tile_cqpv3h3qahkz",
+    "cid": "bafkreicqpv3h3qahkzcgokoedvzryvyzua4dgdh4z436gepzvbpdd5stfe",
+    "url": "http://127.0.0.1:8090/paste/20261223_165152_gui2proof_pipeline_c4_system_design_live_tile_cqpv3h3qahkz"
+  },
+  "original_paste": "20261223_165121_gui2proof_pipeline_c4_system_design_cn2vrfmermhz",
+  "revision": 2,
+  "updated_at": "2026-12-23T16:55:15Z"
+}

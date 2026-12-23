@@ -1,0 +1,41 @@
+{
+  "schema": "gui2proof-pipeline/1",
+  "updated_at": "2026-12-23T16:55:15Z",
+  "post_id": "20261223_165456_gui2proof_pipeline_c4_system_design_rev_2_enqzssyhpklh",
+  "post_cid": "bafkreienqzssyhpklh5x5cdkttl5j6l7pdjfl4hs6qnfitiuh2bthb7hxy",
+  "live_paste": {
+    "id": "20261223_165152_gui2proof_pipeline_c4_system_design_live_tile_cqpv3h3qahkz",
+    "cid": "bafkreicqpv3h3qahkzcgokoedvzryvyzua4dgdh4z436gepzvbpdd5stfe",
+    "url": "http://127.0.0.1:8090/paste/20261223_165152_gui2proof_pipeline_c4_system_design_live_tile_cqpv3h3qahkz"
+  },
+  "tile": "gui2proof-pipeline",
+  "tile_url": "http://127.0.0.1:8090/tile/gui2proof-pipeline",
+  "sources": [
+    "cf-wrangler",
+    "cf-runtime-compare",
+    "cf-client",
+    "pastebin",
+    "tile2proof",
+    "delegated",
+    "url"
+  ],
+  "storage": [
+    "local",
+    "pastebin",
+    "ipfs",
+    "nora",
+    "shmem"
+  ],
+  "graph_prefix": "content/nt/",
+  "graph_block": "content/nt/gui2proof-pipeline.nt",
+  "recording": {
+    "id": "cf-wrangler-zkperf-2026-12-23",
+    "source": "cf-wrangler",
+    "events": 7,
+    "bijection": true,
+    "capture_ok": true
+  },
+  "original_post_id": "20261223_165121_gui2proof_pipeline_c4_system_design_cn2vrfmermhz",
+  "original_post_cid": "bafkreicn2vrfmermhzzzvzbilztdh2kifqaqrtmc3lfujgcyvlzbqssaly",
+  "revision": 2
+}

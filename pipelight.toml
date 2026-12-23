@@ -1,0 +1,54 @@
+# Pipelight pipelines for the freebuff2 repo manager (ZOS plugin + Nora crate).
+# Run from the repository root:
+#   pipelight run repo-manager
+#   pipelight run repo-manager-publish
+
+[[pipelines]]
+name = "repo-manager"
+
+[[pipelines.steps]]
+name = "test"
+commands = [
+  "cargo test --locked --bin ipfs-public",
+  "cargo test --locked --manifest-path crates/zos-repo-manager/Cargo.toml",
+  "cargo test --locked --manifest-path crates/zos-nora/Cargo.toml",
+  "cargo test --locked --manifest-path crates/zos-pipelight/Cargo.toml",
+  "cargo test --locked --manifest-path crates/zos-bootstrap/Cargo.toml",
+  "cargo test --locked --manifest-path crates/zos-diagonalize/Cargo.toml",
+  "cargo test --locked --manifest-path crates/zos-pgvector/Cargo.toml",
+  "cargo test --locked --manifest-path crates/zos-plantuml/Cargo.toml",
+]
+
+[[pipelines.steps]]
+name = "build"
+commands = [
+  "cargo build --release --locked --bin ipfs-public",
+  "cargo build --release --locked --manifest-path crates/zos-repo-manager/Cargo.toml",
+  "cargo build --release --locked --manifest-path crates/zos-nora/Cargo.toml",
+  "cargo build --release --locked --manifest-path crates/zos-pipelight/Cargo.toml",
+  "cargo build --release --locked --manifest-path crates/zos-bootstrap/Cargo.toml",
+  "cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml",
+  "cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml",
+  "cargo build --release --locked --manifest-path crates/zos-plantuml/Cargo.toml",
+]
+
+[[pipelines.steps]]
+name = "nora-package"
+commands = [
+  "./tools/publish-repo-manager.sh",
+]
+
+[[pipelines.steps]]
+name = "pages-site"
+commands = [
+  "./tools/build-repo-manager-site.sh",
+]
+
+[[pipelines]]
+name = "repo-manager-publish"
+
+[[pipelines.steps]]
+name = "nora-publish"
+commands = [
+  "./tools/publish-repo-manager.sh --publish",
+]

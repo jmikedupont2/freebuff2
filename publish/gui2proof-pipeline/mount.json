@@ -1,0 +1,30 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "gui2proof-pipeline",
+  "title": "gui2proof pipeline \u2014 C4 system design (live)",
+  "version": "0.1.0",
+  "description": "Renders the C4/PlantUML design post with the zos-plantuml Rust plugin (no Java) and reads pipeline metadata from the pastes shmem pool.",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/gui2proof-pipeline-tile.py",
+      "--paste",
+      "20261223_165456_gui2proof_pipeline_c4_system_design_rev_2_enqzssyhpklh",
+      "--shmem",
+      "gui2proof/pipeline/design"
+    ],
+    "timeout_ms": 120000
+  },
+  "tags": [
+    "gui2proof",
+    "c4",
+    "plantuml",
+    "pipeline",
+    "trace",
+    "recording",
+    "shmem",
+    "graph"
+  ],
+  "source": "paste:20261223_165456_gui2proof_pipeline_c4_system_design_rev_2_enqzssyhpklh"
+}
