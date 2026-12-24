@@ -10,6 +10,7 @@
         ipfs-public = import ./ipfs-public.nix { inherit pkgs; };
         ipfs-core-wasm = import ./ipfs-core-wasm.nix { inherit pkgs; };
         zos-ipfs-public = import ./zos-ipfs-public.nix { inherit pkgs; };
+        zos-ipfs-public-wasm = import ./zos-ipfs-public-wasm.nix { inherit pkgs; };
         freebuff2-chat-client = import ./freebuff2-chat-client.nix { inherit pkgs; };
         freebuff2-source = import ./freebuff2-source.nix { inherit pkgs; };
         freebuff2-git-bundle = import ./freebuff2-git-bundle.nix { inherit pkgs; };
