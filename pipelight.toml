@@ -50,7 +50,7 @@ name = "nix-release"
 [[pipelines.steps]]
 name = "nix-build"
 commands = [
-  "nix build --no-link --print-out-paths .#freebuff2-iso .#freebuff2-chroot .#freebuff2-wasm .#freebuff2-site-data .#freebuff2-zos-plugins .#freebuff2-site-assets .#zos-nora .#zos-ipfs-public .#zos-bootstrap .#zos-pipelight .#zos-diagonalize .#zos-plantuml .#zos-repo-manager .#ipfs-core .#zos-pgvector",
+  "nix build --no-link --print-out-paths .#freebuff2-iso .#freebuff2-chroot .#freebuff2-wasm .#freebuff2-site-data .#freebuff2-zos-plugins .#freebuff2-site-assets .#zos-nora .#zos-ipfs-public .#zos-bootstrap .#zos-pipelight .#zos-diagonalize .#zos-plantuml .#zos-repo-manager .#ipfs-core .#zos-pgvector .#cf-deploy .#cf-deploy-wasm",
 ]
 
 [[pipelines.steps]]

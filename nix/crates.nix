@@ -13,6 +13,7 @@ let
     { dir = "crates/zos-repo-manager";     lib = "libzos_repo_manager.so"; }
     { dir = "crates/ipfs-core";            lib = "libipfs_core.so"; }
     { dir = "crates/zos-pgvector";         lib = "libzos_pgvector.so"; }
+    { dir = "crates/cf-deploy";            lib = "libcf_deploy.so"; features = "--features cli"; }
   ];
 
   crateName = c: (builtins.elemAt (builtins.split "/" c.dir) (builtins.length (builtins.split "/" c.dir) - 1));
@@ -51,20 +52,23 @@ let
       cargoLock = { lockFile = "${src}/${c.dir}/Cargo.lock"; };
       nativeBuildInputs = [ git ];
       buildPhase = ''
-        cargo build --release --locked --manifest-path ${c.dir}/Cargo.toml
+        cargo build --release --locked ${c.features or ""} --manifest-path ${c.dir}/Cargo.toml
       '';
       checkPhase = ''
         cd ${c.dir}
         export LD_LIBRARY_PATH="${runtimeLibs}:''${LD_LIBRARY_PATH:-}"
-        cargo test --offline --release
+        cargo test --offline --release ${c.features or ""}
       '';
       installPhase = ''
-        mkdir -p $out/lib
+        mkdir -p $out/lib $out/bin
         if [ -f target/release/${c.lib} ]; then
           cp target/release/${c.lib} $out/lib/
         else
           echo "crate ${pname}: expected ${c.lib} not found in target/release" >&2
           exit 1
+        fi
+        if [ -x target/release/${pname} ]; then
+          cp target/release/${pname} $out/bin/
         fi
       '';
     } // lib.optionalAttrs needsGraphviz {
@@ -82,6 +86,7 @@ let
     { dir = "crates/zos-plantuml";      wasm = "zos_plantuml.wasm"; }
     { dir = "crates/zos-repo-manager";  wasm = "zos_repo_manager.wasm"; }
     { dir = "crates/ipfs-core";         wasm = "ipfs_core.wasm"; }
+    { dir = "crates/cf-deploy";         wasm = "cf_deploy.wasm"; }
   ];
 
   mkWasm = c:

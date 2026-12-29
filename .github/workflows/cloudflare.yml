@@ -51,6 +51,14 @@ jobs:
           cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml
           cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml
 
+      - name: Build Rust cf-deploy (native and wasm)
+        run: |
+          cargo build --release --locked --features cli --manifest-path crates/cf-deploy/Cargo.toml
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER=wasm-ld cargo build --release --locked --lib \
+            --target wasm32-unknown-unknown --manifest-path crates/cf-deploy/Cargo.toml
+          crates/cf-deploy/target/release/cf-deploy selftest
+          crates/cf-deploy/target/release/cf-deploy deploy --config cloudflare/wrangler.toml --dry-run
+
       - name: Test Rust core, native server, and zos plugins
         run: |
           cargo test --locked --manifest-path crates/ipfs-core/Cargo.toml
@@ -81,6 +89,8 @@ jobs:
             crates/zos-bootstrap/target/release/zos-bootstrap
             crates/zos-diagonalize/target/release/libzos_diagonalize.so
             crates/zos-pgvector/target/release/libzos_pgvector.so
+            crates/cf-deploy/target/release/cf-deploy
+            crates/cf-deploy/target/wasm32-unknown-unknown/release/cf_deploy.wasm
             deploy/zos-repo-manager.manifest.json
             deploy/zos-nora.manifest.json
             deploy/zos-pipelight.manifest.json
@@ -136,7 +146,7 @@ jobs:
           if ! grep -q '^\[vars\]' wrangler.toml; then
             printf '\n[vars]\nKANT_COMMIT = "%s"\n' "${GITHUB_SHA:-unknown}" >> wrangler.toml
           fi
-          npx --yes wrangler@4.168.0 deploy --config wrangler.toml
+          "$GITHUB_WORKSPACE/crates/cf-deploy/target/release/cf-deploy" deploy --config wrangler.toml
 
       - name: Seed artifact chat rooms
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
@@ -175,10 +185,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_PAGES_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'ipfs-public' }}
         run: |
-          npx --yes wrangler@4.168.0 pages deploy publish/work/ipfs-public-pages-site \
-            --project-name="$CLOUDFLARE_PAGES_PROJECT" \
-            --branch=main \
-            --commit-dirty=true
+          python3 tools/cloudflare-pages-direct-deploy.py \
+            --site publish/work/ipfs-public-pages-site \
+            --project "$CLOUDFLARE_PAGES_PROJECT"
 
       - name: Write workflow summary
         run: |

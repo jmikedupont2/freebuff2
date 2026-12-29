@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/native dist/wasm dist/chroot
-          pkgs="freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-pgvector"
+          pkgs="freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-pgvector cf-deploy cf-deploy-wasm"
           : > dist/paths.txt
           for p in $pkgs; do
             out=$(nix build --no-link --print-out-paths ".#$p")
@@ -49,6 +49,9 @@ jobs:
                 cp -rL "$out" "dist/$p" ;;
               *-wasm)
                 cp -L "$out/share/freebuff2/wasm/"*.wasm dist/wasm/ ;;
+              cf-deploy)
+                cp -L "$out/lib/"*.so dist/native/
+                if [ -x "$out/bin/cf-deploy" ]; then cp -L "$out/bin/cf-deploy" dist/native/; fi ;;
               *)
                 cp -L "$out/lib/"*.so dist/native/ ;;
             esac

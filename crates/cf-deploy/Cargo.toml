@@ -1,0 +1,32 @@
+[package]
+name = "cf-deploy"
+version = "0.1.0"
+edition = "2021"
+publish = ["nora"]
+description = "Rust Cloudflare deployer: builds natively and as wasm; deploys Workers and static assets with the REST API"
+repository = "https://github.com/jmikedupont2/freebuff2"
+readme = "README.md"
+include = [
+    "src/**",
+    "Cargo.toml",
+    "README.md",
+]
+
+[lib]
+name = "cf_deploy"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "cf-deploy"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = []
+cli = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = "0.8"
