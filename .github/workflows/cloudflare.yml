@@ -50,6 +50,7 @@ jobs:
           cargo build --release --locked --manifest-path crates/zos-bootstrap/Cargo.toml
           cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml
           cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml
+          cargo build --release --locked --manifest-path crates/zos-plantuml/Cargo.toml
 
       - name: Build Rust cf-deploy (native and wasm)
         run: |
@@ -70,6 +71,7 @@ jobs:
           cargo test --locked --manifest-path crates/zos-bootstrap/Cargo.toml
           cargo test --locked --manifest-path crates/zos-diagonalize/Cargo.toml
           cargo test --locked --manifest-path crates/zos-pgvector/Cargo.toml
+          cargo test --locked --manifest-path crates/zos-plantuml/Cargo.toml
 
       - name: Stage Cloudflare Worker assets
         run: ./tools/stage-cloudflare.sh
@@ -89,6 +91,7 @@ jobs:
             crates/zos-bootstrap/target/release/zos-bootstrap
             crates/zos-diagonalize/target/release/libzos_diagonalize.so
             crates/zos-pgvector/target/release/libzos_pgvector.so
+            crates/zos-plantuml/target/release/libzos_plantuml.so
             crates/cf-deploy/target/release/cf-deploy
             crates/cf-deploy/target/wasm32-unknown-unknown/release/cf_deploy.wasm
             deploy/zos-repo-manager.manifest.json
@@ -97,6 +100,7 @@ jobs:
             deploy/zos-bootstrap.manifest.json
             deploy/zos-diagonalize.manifest.json
             deploy/zos-pgvector.manifest.json
+            deploy/zos-plantuml.manifest.json
             assets/chat.html
             assets/repo-manager.html
             assets/chat.js
@@ -196,7 +200,7 @@ jobs:
             echo ""
             echo "- Native relay/server/CLI: \`target/release/ipfs-public\`"
             echo "- Shared WASM core: \`assets/ipfs-core.wasm\`"
-            echo "- zos FFI plugins: \`crates/zos-ipfs-public/target/release/libzos_ipfs_public.so\`, \`crates/zos-repo-manager/target/release/libzos_repo_manager.so\`, \`crates/zos-nora/target/release/libzos_nora.so\`, \`crates/zos-pipelight/target/release/libzos_pipelight.so\`, \`crates/zos-bootstrap/target/release/libzos_bootstrap.so\`, \`crates/zos-diagonalize/target/release/libzos_diagonalize.so\`, \`crates/zos-pgvector/target/release/libzos_pgvector.so\`"
+            echo "- zos FFI plugins: \`crates/zos-ipfs-public/target/release/libzos_ipfs_public.so\`, \`crates/zos-repo-manager/target/release/libzos_repo_manager.so\`, \`crates/zos-nora/target/release/libzos_nora.so\`, \`crates/zos-pipelight/target/release/libzos_pipelight.so\`, \`crates/zos-bootstrap/target/release/libzos_bootstrap.so\`, \`crates/zos-diagonalize/target/release/libzos_diagonalize.so\`, \`crates/zos-pgvector/target/release/libzos_pgvector.so\`, \`crates/zos-plantuml/target/release/libzos_plantuml.so\`"
             echo "- Recursive bootstrap target: \`crates/zos-bootstrap/target/release/zos-bootstrap\` + \`deploy/zos-bootstrap.manifest.json\`"
             echo "- Repo manager page: \`$PUBLIC_BASE/repo-manager\` (also \`assets/repo-manager.html\` in Pages)"
             echo "- Deployment report: \`cloudflare/assets/report.html\` (artifact \`freebuff2-deployment-report\`)"
