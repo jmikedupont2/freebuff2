@@ -45,10 +45,74 @@ commands = [
 ]
 
 [[pipelines]]
+name = "nix-release"
+
+[[pipelines.steps]]
+name = "nix-build"
+commands = [
+  "nix build --no-link --print-out-paths .#freebuff2-iso .#freebuff2-chroot .#freebuff2-wasm .#freebuff2-site-data .#freebuff2-zos-plugins .#freebuff2-site-assets .#zos-nora .#zos-ipfs-public .#zos-bootstrap .#zos-pipelight .#zos-diagonalize .#zos-plantuml .#zos-repo-manager .#ipfs-core .#zos-pgvector",
+]
+
+[[pipelines.steps]]
+name = "nora-publish"
+commands = [
+  "./tools/publish-repo-manager.sh --publish",
+]
+
+[[pipelines.steps]]
+name = "static-wasm-cf"
+commands = [
+  "nix build --no-link --print-out-paths .#freebuff2-wasm",
+  "python3 tools/cloudflare-pages-direct-deploy.py --site $(nix build --no-link --print-out-paths .#freebuff2-wasm)/share/freebuff2/wasm --project freebuff2-static-wasm",
+]
+
+[[pipelines.steps]]
+name = "iso-publish"
+commands = [
+  "./tools/publish-iso.sh",
+]
+
+[[pipelines]]
 name = "repo-manager-publish"
 
 [[pipelines.steps]]
 name = "nora-publish"
 commands = [
   "./tools/publish-repo-manager.sh --publish",
+]
+
+[[pipelines]]
+name = "nora-wasm"
+
+[[pipelines.steps]]
+name = "dedupe-dry-run"
+commands = [
+  "python3 tools/dedupe-nora-crates.py",
+]
+
+[[pipelines.steps]]
+name = "wasm-build"
+commands = [
+  "bash tools/build-zos-wasm.sh",
+]
+
+[[pipelines.steps]]
+name = "tile-view"
+commands = [
+  "echo '{\"mount\":\"nora-wasm\"}' | python3 tools/nora-wasm-tile.py >/dev/null",
+]
+
+[[pipelines]]
+name = "package-pipeline"
+
+[[pipelines.steps]]
+name = "worker"
+commands = [
+  "bash tools/package-pipeline-worker.sh",
+]
+
+[[pipelines.steps]]
+name = "tile-view"
+commands = [
+  "echo '{}' | python3 tools/package-pipeline-tile.py >/dev/null",
 ]

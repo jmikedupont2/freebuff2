@@ -1,0 +1,62 @@
+{
+  "name": "zos-diagonalize",
+  "version": "0.1.0",
+  "description": "zos-diagonalize — align an old project template against new local/GitHub code, enrich goals, and reconstruct from the best parts",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/home/mdupont/projects/freebuff2/crates/zos-diagonalize/target/release/libzos_diagonalize.so",
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-diagonalize/src/lib.rs",
+  "build": "cd /home/mdupont/projects/freebuff2 && cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "status",
+      "about",
+      "tile",
+      "config",
+      "goals",
+      "enrich",
+      "diagonalize",
+      "reconstruct",
+      "inspect"
+    ]
+  },
+  "enrich_defaults": {
+    "modes": ["associated", "affine", "similar", "vector"],
+    "weights": {"associated": 0.3, "affine": 0.2, "similar": 0.25, "vector": 0.25},
+    "vector_dim": 64,
+    "limit": 10,
+    "planner": "sparql-cost"
+  },
+  "config": {
+    "root": ".",
+    "template": ".",
+    "template_rev": null,
+    "sources": [],
+    "out_dir": "publish/diagonalize",
+    "min_score": 0.22,
+    "strategy": "mosaic",
+    "include_new_files": false,
+    "alignment_lines": 600
+  },
+  "output_layout": {
+    "tree": "tree/",
+    "report": "report.json",
+    "goals": "GOALS.enriched.md",
+    "source_cache": ".sources/"
+  },
+  "integration": {
+    "pipelight": "pipelight run repo-manager",
+    "native_cli": "zos invoke zos-diagonalize diagonalize '{\"template_rev\":\"HEAD~5\",\"source\":\"owner/repo\",\"out_dir\":\"publish/work/diagonalize\"}'",
+    "reconstruct_cli": "zos invoke zos-diagonalize reconstruct '{\"source\":\"/path/to/new-code\",\"out_dir\":\"publish/work/diagonalize\"}'",
+    "inspect_cli": "zos invoke zos-diagonalize inspect '{\"out_dir\":\"publish/work/diagonalize\"}'"
+  },
+  "documentation": "docs/ZOS_DIAGONALIZE.md"
+}

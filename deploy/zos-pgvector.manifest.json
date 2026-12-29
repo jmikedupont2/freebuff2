@@ -1,0 +1,87 @@
+{
+  "name": "zos-pgvector",
+  "version": "0.1.0",
+  "description": "zos-pgvector — Postgres/pgvector plugin: embed, init, upsert, vector search, EXPLAIN planner costs, plugin/mount/parquet table page/speed estimates, plocate/inode chroot tables, and ZOS plugin introspection/realtime refresh",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/home/mdupont/projects/freebuff2/crates/zos-pgvector/target/release/libzos_pgvector.so",
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-pgvector/src/lib.rs",
+  "build": "cd /home/mdupont/projects/freebuff2 && cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "status",
+      "about",
+      "tile",
+      "config",
+      "health",
+      "init",
+      "embed",
+      "upsert",
+      "search",
+      "plan",
+      "estimate",
+      "mount",
+      "plocate",
+      "inodes",
+      "introspect",
+      "refresh",
+      "realtime"
+    ]
+  },
+  "config": {
+    "psql": "psql",
+    "dsn": null,
+    "table": "zos_objects",
+    "dim": 64,
+    "index": "hnsw",
+    "limit": 10,
+    "catalog_table": "zos_plugin_tables",
+    "zos": "zos",
+    "mount_paths": [
+      "~/tools",
+      "~/git",
+      "/mnt/data1/forgejo/repos"
+    ],
+    "parquet_roots": [
+      "~/git",
+      "~/.local/state/zos",
+      "~/.local/share/toolchain-analysis"
+    ],
+    "scan_max_duration_ms": 5000,
+    "scan_max_entries": 100000,
+    "locate_parquet": true,
+    "plocate_dbs": [
+      "/mnt/data3/locate/plocate.db",
+      "/mnt/data3/mlocate/plocate-home.db"
+    ],
+    "plocate_table": "zos_plocate_paths",
+    "chroot_dir": "/mnt/data3/chroot",
+    "chroot_table": "zos_chroots",
+    "inode_table": "zos_inodes",
+    "inode_max_entries": 2000000,
+    "inode_max_duration_ms": 60000
+  },
+  "integration": {
+    "pipelight": "pipelight run repo-manager",
+    "native_cli": "zos invoke zos-pgvector search '{\"query\":\"vector search\",\"limit\":10}'",
+    "plan_cli": "zos invoke zos-pgvector plan '{\"query\":\"vector search\",\"limit\":10}'",
+    "estimate_cli": "zos invoke zos-pgvector estimate '{\"limit\":10}'",
+    "catalog_plan_cli": "zos invoke zos-pgvector plan '{\"plugin_catalog\":true,\"order\":\"pages\",\"limit\":10}'",
+    "mount_cli": "zos invoke zos-pgvector mount '{\"limit\":10}'",
+    "plocate_cli": "zos invoke zos-pgvector plocate '{}'",
+    "inodes_cli": "zos invoke zos-pgvector inodes '{}'",
+    "introspect_cli": "zos invoke zos-pgvector introspect '{\"dry_run\":true}'",
+    "refresh_cli": "zos invoke zos-pgvector refresh '{}'",
+    "realtime_cli": "zos invoke zos-pgvector realtime '{\"polls\":10,\"interval_ms\":2000}'",
+    "enrich_cli": "zos invoke zos-diagonalize enrich '{\"query\":\"vector search\",\"pgvector_matches\":[],\"postgres_plan\":{\"total_cost\":12.5,\"plan_rows\":10}}'"
+  },
+  "documentation": "docs/ZOS_PGVECTOR.md"
+}

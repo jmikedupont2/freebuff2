@@ -28,6 +28,7 @@ from pathlib import Path
 
 DEFAULT_BASE = "http://127.0.0.1:8090"
 PLUGIN_CANDIDATES = [
+    "/opt/gui2proof/libzos_plantuml.so",
     "/home/mdupont/zos-server/plugins/zos-plantuml/libzos_plantuml.so",
     "/home/mdupont/projects/freebuff2/crates/zos-plantuml/target/release/libzos_plantuml.so",
     "/mnt/data3/kant/pastebin-cidrefs/tiles/zos-plantuml/libzos_plantuml.so",

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run package-pipeline worker every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=package-pipeline-worker.service
+
+[Install]
+WantedBy=timers.target

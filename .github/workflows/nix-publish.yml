@@ -1,0 +1,162 @@
+name: Nix build, ISO, Cloudflare Pages, Nora, archive.org
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-publish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nix-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build native crates, wasm, chroot, and ISO with the flake
+        run: |
+          set -euo pipefail
+          mkdir -p dist/native dist/wasm dist/chroot
+          pkgs="freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-pgvector"
+          : > dist/paths.txt
+          for p in $pkgs; do
+            out=$(nix build --no-link --print-out-paths ".#$p")
+            echo "$p=$out" >> dist/paths.txt
+          done
+          while IFS='=' read -r p out; do
+            case "$p" in
+              freebuff2-iso)
+                cp "$out" dist/freebuff2-distribution.iso ;;
+              freebuff2-wasm)
+                cp -L "$out/share/freebuff2/wasm/"*.wasm dist/wasm/
+                cp "$out/share/freebuff2/wasm/index.html" dist/wasm/
+                [ -f assets/nora-wasm-status.html ] && cp assets/nora-wasm-status.html dist/wasm/ || true ;;
+              freebuff2-chroot)
+                cp -rL "$out/." dist/chroot/ ;;
+              freebuff2-site-data|freebuff2-zos-plugins|freebuff2-site-assets)
+                cp -rL "$out" "dist/$p" ;;
+              *-wasm)
+                cp -L "$out/share/freebuff2/wasm/"*.wasm dist/wasm/ ;;
+              *)
+                cp -L "$out/lib/"*.so dist/native/ ;;
+            esac
+          done < dist/paths.txt
+          sha256sum dist/freebuff2-distribution.iso dist/native/*.so dist/wasm/*.wasm > dist/SHA256SUMS
+          ls -lh dist dist/native dist/wasm dist/chroot | head -80
+
+      - name: Upload Nix build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff2-nix-dist
+          path: dist/
+          if-no-files-found: error
+
+  iso-develop-build:
+    name: Mount ISO and build from its /develop tree
+    needs: nix-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download Nix build outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: freebuff2-nix-dist
+          path: dist
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Mount the ISO and build the native server from /develop
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/freebuff2-iso
+          sudo mount -o loop,ro dist/freebuff2-distribution.iso /mnt/freebuff2-iso
+          test -f /mnt/freebuff2-iso/develop/Cargo.toml
+          test -f /mnt/freebuff2-iso/develop/Cargo.lock
+          test -d /mnt/freebuff2-iso/develop/src
+          cp -a /mnt/freebuff2-iso/develop ./develop-from-iso
+          sudo umount /mnt/freebuff2-iso
+          cd develop-from-iso
+          cargo build --release --locked --bin ipfs-public
+          cargo test --locked --bin ipfs-public
+
+  publish:
+    name: Publish static wasm, Nora crate, and ISO
+    needs: [nix-build, iso-develop-build]
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+      NORA_TOKEN: ${{ secrets.NORA_TOKEN }}
+      NORA_URL: ${{ vars.NORA_URL || 'https://solana.solfunmeme.com/nora' }}
+      NORA_PUBLIC_URL: ${{ vars.NORA_PUBLIC_URL || 'https://solana.solfunmeme.com/nora' }}
+      IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+      IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download Nix build outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: freebuff2-nix-dist
+          path: dist
+
+      - name: Deploy static wasm site to Cloudflare Pages (REST API)
+        if: ${{ env.CLOUDFLARE_ACCOUNT_ID != '' && env.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          python3 tools/cloudflare-pages-direct-deploy.py \
+            --site dist/wasm \
+            --project freebuff2-static-wasm
+
+      - name: Install Rust toolchain for Nora publish
+        if: ${{ env.NORA_TOKEN != '' }}
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Publish source and zos-repo-manager crate to Nora
+        if: ${{ env.NORA_TOKEN != '' }}
+        run: ./tools/publish-repo-manager.sh --publish
+
+      - name: Publish ISO to archive.org
+        if: ${{ env.IA_ACCESS_KEY != '' && env.IA_SECRET_KEY != '' }}
+        run: ./tools/publish-archive-org.sh dist/freebuff2-distribution.iso freebuff2-distribution
+
+      - name: Write workflow summary
+        run: |
+          {
+            echo "## freebuff2 Nix pipeline"
+            echo ""
+            echo "- Native crates: \`dist/native/\`"
+            echo "- WASM plugins: \`dist/wasm/\`"
+            echo "- Chroot rootfs: \`dist/chroot/\`"
+            echo "- ISO: \`dist/freebuff2-distribution.iso\` (\`dist/SHA256SUMS\`)"
+            if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+              echo "- Cloudflare Pages static wasm: \`https://freebuff2-static-wasm.pages.dev/\` (REST API, no wrangler)"
+            else
+              echo "- Cloudflare Pages deploy skipped: set \`CLOUDFLARE_API_TOKEN\` / \`CLOUDFLARE_ACCOUNT_ID\` secrets."
+            fi
+            if [ -n "$NORA_TOKEN" ]; then
+              echo "- Nora publish ran for \`zos-repo-manager\`."
+            else
+              echo "- Nora publish skipped: set \`NORA_TOKEN\` secret."
+            fi
+            if [ -n "$IA_ACCESS_KEY" ] && [ -n "$IA_SECRET_KEY" ]; then
+              echo "- ISO upload attempted on archive.org item \`freebuff2-distribution\`."
+            else
+              echo "- archive.org upload skipped: set \`IA_ACCESS_KEY\` and \`IA_SECRET_KEY\` secrets."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

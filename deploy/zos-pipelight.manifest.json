@@ -1,0 +1,43 @@
+{
+  "name": "zos-pipelight",
+  "version": "0.1.0",
+  "description": "zos-pipelight — Pipelight pipeline plugin: parse pipelight.toml and list/show/validate/run pipelines",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/home/mdupont/projects/freebuff2/crates/zos-pipelight/target/release/libzos_pipelight.so",
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-pipelight/src/lib.rs",
+  "build": "cd /home/mdupont/projects/freebuff2 && cargo build --release --locked --manifest-path crates/zos-pipelight/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "status",
+      "about",
+      "tile",
+      "config",
+      "pipelines",
+      "list",
+      "show",
+      "validate",
+      "run"
+    ]
+  },
+  "config": {
+    "root": ".",
+    "config_path": "pipelight.toml",
+    "shell": "/bin/sh"
+  },
+  "integration": {
+    "config": "pipelight.toml",
+    "cli": "pipelight run <pipeline>",
+    "nora": "cargo add zos-pipelight --registry nora",
+    "native_cli": "zos invoke zos-pipelight <operation> <json>"
+  },
+  "documentation": "docs/NORA_PIPELIGHT.md"
+}

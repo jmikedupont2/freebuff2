@@ -1,0 +1,29 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "nora-wasm",
+  "title": "Nora registry dedupe + WASM ZOS plugins",
+  "version": "0.1.0",
+  "description": "Read-only status for the Nora cargo registry dedupe plan and WASM builds of freebuff2 ZOS plugins.",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/paste-tile.py",
+      "--title",
+      "Nora registry dedupe + WASM ZOS plugins",
+      "--paste",
+      "20261223_214236_nora_registry_dedupe_wasm_zos_plugins_heopapgfewnt"
+    ],
+    "timeout_ms": 15000
+  },
+  "tags": [
+    "nora",
+    "wasm",
+    "zos",
+    "plugin",
+    "dedupe",
+    "vendormod",
+    "tile"
+  ],
+  "source": "paste:20261223_214236_nora_registry_dedupe_wasm_zos_plugins_heopapgfewnt"
+}

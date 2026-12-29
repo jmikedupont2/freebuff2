@@ -1,0 +1,57 @@
+{
+  "name": "zos-bootstrap",
+  "version": "0.1.0",
+  "description": "zos-bootstrap — recursive zoospore bootstrap target: launch a zoospore at a target and self-bootstrap recursively",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/home/mdupont/projects/freebuff2/crates/zos-bootstrap/target/release/libzos_bootstrap.so",
+  "spore_binary": "/home/mdupont/projects/freebuff2/crates/zos-bootstrap/target/release/zos-bootstrap",
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-bootstrap/src/lib.rs",
+  "main": "/home/mdupont/projects/freebuff2/crates/zos-bootstrap/src/main.rs",
+  "build": "cd /home/mdupont/projects/freebuff2 && cargo build --release --locked --manifest-path crates/zos-bootstrap/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "status",
+      "about",
+      "tile",
+      "config",
+      "bootstrap",
+      "inspect"
+    ]
+  },
+  "config": {
+    "root": ".",
+    "spore_binary": "crates/zos-bootstrap/target/release/zos-bootstrap",
+    "max_depth": 2,
+    "branching": 1,
+    "recursive": true,
+    "wait": true
+  },
+  "target_layout": {
+    "spore_binary": "bin/zos-bootstrap",
+    "bootstrap_script": "bootstrap.sh",
+    "state": "spore.json",
+    "child_target": "zoospore-<depth>-<index>"
+  },
+  "limits": {
+    "max_depth_cap": 8,
+    "branching_cap": 8,
+    "total_spores_cap": 256
+  },
+  "integration": {
+    "pipelight": "pipelight run repo-manager",
+    "native_cli": "zos invoke zos-bootstrap bootstrap '{\"target\":\"/path/to/target\",\"max_depth\":2,\"branching\":1}'",
+    "inspect_cli": "zos invoke zos-bootstrap inspect '{\"target\":\"/path/to/target\"}'",
+    "spore_cli": "crates/zos-bootstrap/target/release/zos-bootstrap spore --root <target> --depth 0 --max-depth 2 --branching 1",
+    "bootstrap_cli": "crates/zos-bootstrap/target/release/zos-bootstrap bootstrap --target <target> --max-depth 2 --branching 1"
+  },
+  "documentation": "docs/ZOS_BOOTSTRAP.md"
+}

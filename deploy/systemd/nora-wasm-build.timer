@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Nora WASM build pipeline daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=300
+Persistent=true
+Unit=nora-wasm-build.service
+
+[Install]
+WantedBy=timers.target

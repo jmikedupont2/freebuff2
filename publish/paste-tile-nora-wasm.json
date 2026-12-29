@@ -1,0 +1,34 @@
+{
+  "name": "nora-wasm",
+  "title": "Nora registry dedupe + WASM ZOS plugins",
+  "source_paste": "20261223_214236_nora_registry_dedupe_wasm_zos_plugins_heopapgfewnt",
+  "paste_url": "http://127.0.0.1:8090/paste/20261223_214236_nora_registry_dedupe_wasm_zos_plugins_heopapgfewnt",
+  "paste_cid": "bafkreiheopapgfewntxeddo5ur5xofaejicgtau43u3lxdipkuonbfxw2a",
+  "tile_dir": "/home/mdupont/projects/freebuff2/publish/paste-tiles/nora-wasm",
+  "local_tile": "http://127.0.0.1:8090/tile/nora-wasm",
+  "live_paste": {
+    "id": "20261223_214238_nora_registry_dedupe_wasm_zos_plugins_live_tile_ddbr2s4nqedk",
+    "cid": "bafkreiddbr2s4nqedk7vfsbtrbboy27gpydxt34gzry3bqrtpc4m7igzgq",
+    "url": "http://127.0.0.1:8090/paste/20261223_214238_nora_registry_dedupe_wasm_zos_plugins_live_tile_ddbr2s4nqedk",
+    "permalink": "/paste/20261223_214238_nora_registry_dedupe_wasm_zos_plugins_live_tile_ddbr2s4nqedk",
+    "tile_url": "http://127.0.0.1:8090/tile/nora-wasm"
+  },
+  "targets": {
+    "cloudflare": {
+      "staged": "cloudflare/assets/paste-tiles/nora-wasm",
+      "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/tile/nora-wasm"
+    },
+    "github": {
+      "staged": "publish/paste-tiles/nora-wasm",
+      "url": "https://jmikedupont2.github.io/freebuff2/tiles/nora-wasm/",
+      "pages_build": "tools/build-pages-site.py copies publish/paste-tiles/*/ to tiles/*/"
+    },
+    "dockerhub": {
+      "dockerfile": "Dockerfile",
+      "tag": "nora-wasm",
+      "oci": "publish/paste-tiles/nora-wasm/oci",
+      "busybox": "/nix/store/m137xp1jq20r7s52z0jjmk2xm0yazszp-busybox-static-x86_64-unknown-linux-musl-1.37.0/bin/busybox"
+    }
+  },
+  "published": false
+}

@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>Nora WASM distribution</title>
+<style>
+body{font-family:ui-monospace,monospace;background:#0b0d10;color:#d7dde5;padding:20px}
+h1,h2{color:#f2c14e} table{border-collapse:collapse;width:100%;margin:8px 0}
+td,th{border:1px solid #2a2f3a;padding:4px 8px;font-size:12px}
+.dim{color:#8a93a3} code{color:#ff8a5c}
+</style></head><body>
+<h1>Nora registry + WASM ZOS plugins</h1>
+<p class="dim">Read-only status tile. No registry data is changed here.</p>
+
+<h2>Nora registry dedupe</h2>
+<p>storage: <code>/mnt/data1/nora/storage</code></p>
+<p>crates: 1704 | crates with duplicate versions: 676 |
+extra versions: 1977</p>
+<table><tr><th>crate</th><th>versions</th></tr><tr><td>float-cmp</td><td>0.10.0, 0.9.0</td></tr><tr><td>async-global-executor</td><td>2.4.1, 3.1.0</td></tr><tr><td>alloc-stdlib</td><td>0.2.2, 0.2.4</td></tr><tr><td>bzip2</td><td>0.4.4, 0.5.2, 0.6.1</td></tr><tr><td>litrs</td><td>0.2.3, 0.4.1, 0.4.2, 1.0.0, 1.0.1</td></tr><tr><td>base16ct</td><td>0.2.0, 1.0.0</td></tr><tr><td>find-msvc-tools</td><td>0.1.10, 0.1.12, 0.1.15, 0.1.2, 0.1.8, 0.1.9</td></tr><tr><td>num-bigint</td><td>0.4.6, 0.4.8, 0.5.1</td></tr></table>
+<p class="dim">Dry-run report: <code>python3 tools/dedupe-nora-crates.py</code> (add --apply to move extras to a dated backup).</p>
+
+<h2>WASM ZOS plugin builds</h2>
+<p>report: <code>/tmp/zos-wasm-build-report.json</code> available</p>
+<p>ok: 7 / 8 (generated 2026-12-23T21:17:51Z)</p>
+<table><tr><th>crate</th><th>result</th><th>bytes</th></tr><tr><td>zos-bootstrap</td><td>ok</td><td>219874</td></tr><tr><td>zos-diagonalize</td><td>ok</td><td>466317</td></tr><tr><td>zos-ipfs-public</td><td>ok</td><td>189247</td></tr><tr><td>zos-nora</td><td>ok</td><td>191717</td></tr><tr><td>zos-pgvector</td><td>fail</td><td>0</td></tr><tr><td>zos-pipelight</td><td>ok</td><td>165207</td></tr><tr><td>zos-plantuml</td><td>ok</td><td>19580630</td></tr><tr><td>zos-repo-manager</td><td>ok</td><td>324010</td></tr></table>
+
+<h2>Vendormod</h2>
+<p>crate roots: 30461 | cursor: 6240 / 30461 |
+batches: 156 | done: False</p>
+<p class="dim">Controller: 127.0.0.1:8890. Run <code>zos vendormod index</code> to rebuild the crate index.</p>
+
+<h2>Commands</h2>
+<pre>python3 tools/dedupe-nora-crates.py
+tools/build-zos-wasm.sh
+python3 tools/nora-wasm-tile.py &lt; /dev/null</pre>
+</body></html>

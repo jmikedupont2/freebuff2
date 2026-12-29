@@ -1,0 +1,14 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "package-blinkenlights",
+  "title": "package blinkenlights · live progress",
+  "version": "0.1.0",
+  "description": "Live blinkenlights for the package pipeline: one colored light per crate per stage (git, native, nix, wasm, nora, ipfs, github).",
+  "provider": {
+    "kind": "exec",
+    "command": ["/usr/bin/python3", "/home/mdupont/projects/freebuff2/tools/package-blinkenlights-tile.py"],
+    "timeout_ms": 30000
+  },
+  "tags": ["pipeline", "package", "blinkenlights", "noc", "live"],
+  "source": "/home/mdupont/projects/freebuff2/tools/package-blinkenlights-tile.py"
+}

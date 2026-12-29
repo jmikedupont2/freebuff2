@@ -1,0 +1,34 @@
+{
+  "name": "iso-pgvector-report",
+  "title": "ISO report \u2014 PostgreSQL + pgvector + zos-pgvector",
+  "source_paste": "20261222_175206_iso_report_postgresql_pgvector_zos_pgvector_e7uzobssuycr",
+  "paste_url": "http://127.0.0.1:8090/paste/20261222_175206_iso_report_postgresql_pgvector_zos_pgvector_e7uzobssuycr",
+  "paste_cid": "bafkreie7uzobssuycric2v7y5hdfq5stmxn4bmbkyc6ibowlpufsgglnl4",
+  "tile_dir": "/home/mdupont/projects/freebuff2/publish/paste-tiles/iso-pgvector-report",
+  "local_tile": "http://127.0.0.1:8090/tile/iso-pgvector-report",
+  "live_paste": {
+    "id": "20261222_180126_iso_report_postgresql_pgvector_zos_pgvector_live_ghtoposlyvxk",
+    "cid": "bafkreightoposlyvxkqjidrvjp233etmdhngiff437n344v2s66mchwnp4",
+    "url": "http://127.0.0.1:8090/paste/20261222_180126_iso_report_postgresql_pgvector_zos_pgvector_live_ghtoposlyvxk",
+    "permalink": "/paste/20261222_180126_iso_report_postgresql_pgvector_zos_pgvector_live_ghtoposlyvxk",
+    "tile_url": "http://127.0.0.1:8090/tile/iso-pgvector-report"
+  },
+  "targets": {
+    "cloudflare": {
+      "staged": "cloudflare/assets/paste-tiles/iso-pgvector-report",
+      "url": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/tile/iso-pgvector-report"
+    },
+    "github": {
+      "staged": "publish/paste-tiles/iso-pgvector-report",
+      "url": "https://jmikedupont2.github.io/freebuff2/tiles/iso-pgvector-report/",
+      "pages_build": "tools/build-pages-site.py copies publish/paste-tiles/*/ to tiles/*/"
+    },
+    "dockerhub": {
+      "dockerfile": "Dockerfile",
+      "tag": "iso-pgvector-report",
+      "oci": "publish/paste-tiles/iso-pgvector-report/oci",
+      "busybox": "/nix/store/m137xp1jq20r7s52z0jjmk2xm0yazszp-busybox-static-x86_64-unknown-linux-musl-1.37.0/bin/busybox"
+    }
+  },
+  "published": false
+}

@@ -24,6 +24,8 @@ use serde_json::{json, Value};
 
 #[path = "../../crates/ipfs-core/src/lib.rs"]
 mod ipfs_core;
+#[path = "../../crates/zos-repo-manager/src/repo_manager.rs"]
+mod repo_manager;
 use ipfs_core::PassCode;
 
 const MAX_LINE: usize = 262_144;
@@ -44,6 +46,8 @@ struct Config {
     mode: Mode,
     assets_dir: PathBuf,
     state_dir: Option<PathBuf>,
+    repos_dirs: Vec<PathBuf>,
+    worktrees_dir: PathBuf,
 }
 
 struct AppState {
@@ -619,6 +623,7 @@ fn reason_phrase(status: u16) -> &'static str {
         204 => "No Content",
         400 => "Bad Request",
         401 => "Unauthorized",
+        403 => "Forbidden",
         404 => "Not Found",
         405 => "Method Not Allowed",
         413 => "Payload Too Large",
@@ -666,6 +671,11 @@ fn handle_request(state: &AppState, req: &Request) -> Response {
     let query = parse_query(raw_query);
     if req.method == "OPTIONS" {
         return Response::new(204).with_cors();
+    }
+    if state.config.mode == Mode::Serve
+        && (raw_path == "/api/repos" || raw_path.starts_with("/api/repos/"))
+    {
+        return repo_manager::handle(&state.config, req, raw_path, &query);
     }
     if raw_path == "/tile/ipfs-public"
         || raw_path == "/tile/ipfs-public/"
@@ -1220,6 +1230,7 @@ fn usage() -> &'static str {
      \n\
      Usage:\n\
        ipfs-public serve [--bind 127.0.0.1:8788] [--assets-dir DIR] [--state-dir DIR | --memory]\n\
+                        [--repos-dir DIR]... [--worktrees-dir DIR]\n\
        ipfs-public relay [--bind 0.0.0.0:8787] [--state-dir DIR | --memory]\n\
        ipfs-public witness <text>\n\
        ipfs-public room <32-byte-secret-hex>\n\
@@ -1229,6 +1240,7 @@ fn usage() -> &'static str {
      \n\
      serve   gateway routes (/, /api/list, /ipfs/<cid>, /loader, /ipfs-core.wasm)\n\
              + /relay/* + /chat + /tile/ipfs-public\n\
+             + local /api/repos (list, fetch, branches, stash, scan/prune, worktrees)\n\
      relay   standalone relay (/, /health, /room/<room>, /stats/<room>, /chat)\n\
      \n\
      --state-dir defaults to ./relay-state; --memory disables room persistence.\n"
@@ -1317,6 +1329,8 @@ fn main() {
     let mut bind = default_bind.to_string();
     let mut assets_dir = PathBuf::from("assets");
     let mut state_dir: Option<PathBuf> = None;
+    let mut repos_dirs: Vec<PathBuf> = Vec::new();
+    let mut worktrees_dir: Option<PathBuf> = None;
     let mut memory = false;
     let mut i = 1;
     while i < args.len() {
@@ -1336,6 +1350,22 @@ fn main() {
                     std::process::exit(2);
                 };
                 assets_dir = PathBuf::from(value);
+            }
+            "--repos-dir" => {
+                i += 1;
+                let Some(value) = args.get(i) else {
+                    eprintln!("--repos-dir needs a value");
+                    std::process::exit(2);
+                };
+                repos_dirs.push(PathBuf::from(value));
+            }
+            "--worktrees-dir" => {
+                i += 1;
+                let Some(value) = args.get(i) else {
+                    eprintln!("--worktrees-dir needs a value");
+                    std::process::exit(2);
+                };
+                worktrees_dir = Some(PathBuf::from(value));
             }
             "--state-dir" => {
                 i += 1;
@@ -1364,10 +1394,37 @@ fn main() {
     if !memory && state_dir.is_none() {
         state_dir = Some(PathBuf::from("relay-state"));
     }
+    if repos_dirs.is_empty() {
+        let cwd = env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        repos_dirs.push(cwd.clone());
+        if cwd.join(".git").exists() {
+            if let Some(parent) = cwd.parent() {
+                repos_dirs.push(parent.to_path_buf());
+            }
+        }
+    }
+    let worktrees_dir = worktrees_dir.unwrap_or_else(|| {
+        let first = repos_dirs
+            .first()
+            .cloned()
+            .unwrap_or_else(|| PathBuf::from("."));
+        let first = fs::canonicalize(&first).unwrap_or(first);
+        let base = if first.join(".git").exists() {
+            first
+                .parent()
+                .map(|p| p.to_path_buf())
+                .unwrap_or_else(|| first.clone())
+        } else {
+            first.clone()
+        };
+        base.join("freebuff2-worktrees")
+    });
     let config = Config {
         mode,
         assets_dir,
         state_dir: if memory { None } else { state_dir },
+        repos_dirs,
+        worktrees_dir,
     };
     let state = Arc::new(AppState {
         relay: RelayStore::new(config.state_dir.clone()),
@@ -1400,6 +1457,11 @@ fn main() {
                 .as_ref()
                 .map(|dir| dir.display().to_string())
                 .unwrap_or_else(|| "memory".to_string())
+        );
+        println!(
+            "  repos:   {} dir(s), worktrees: {}",
+            state.config.repos_dirs.len(),
+            state.config.worktrees_dir.display()
         );
     } else {
         println!("freebuff2 relay listening on http://{effective_bind}");
@@ -1497,6 +1559,8 @@ mod tests {
                 mode: Mode::Serve,
                 assets_dir,
                 state_dir: None,
+                repos_dirs: Vec::new(),
+                worktrees_dir: std::env::temp_dir().join("freebuff2-test-worktrees"),
             },
             relay: RelayStore::new(None),
             manifest: Mutex::new(ManifestCache::default()),
@@ -1570,6 +1634,13 @@ mod tests {
         assert_eq!(bad.status, 404);
         let missing = handle_request(&state, &get_request("/selfhost-missing"));
         assert_eq!(missing.status, 404);
+
+        let repos = handle_request(&state, &get_request("/api/repos"));
+        assert_eq!(repos.status, 200);
+        assert_eq!(header_value(&repos, "access-control-allow-origin"), None);
+        let repos_json: Value = serde_json::from_slice(&repos.body).unwrap();
+        assert_eq!(repos_json["ok"], true);
+        assert!(repos_json["repos"].as_array().unwrap().is_empty());
 
         let _ = fs::remove_dir_all(&dir);
     }

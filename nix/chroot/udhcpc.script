@@ -1,0 +1,22 @@
+#!/bin/sh
+# udhcpc.script — minimal busybox DHCP client hook for the live ISO.
+# Busybox passes ip/subnet/router/dns/interface as environment variables.
+case "$1" in
+  deconfig)
+    ifconfig "$interface" 0.0.0.0 2>/dev/null || true
+    ;;
+  bound|renew)
+    ifconfig "$interface" "${ip:-0.0.0.0}" netmask "${subnet:-255.255.255.0}" up 2>/dev/null || true
+    if [ -n "${router:-}" ]; then
+      while route del default 2>/dev/null; do :; done
+      for r in $router; do
+        route add default gw "$r" dev "$interface" 2>/dev/null && break
+      done
+    fi
+    : > /etc/resolv.conf
+    for d in ${dns:-}; do
+      printf 'nameserver %s\n' "$d" >> /etc/resolv.conf
+    done
+    ;;
+esac
+exit 0

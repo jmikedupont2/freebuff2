@@ -1,0 +1,24 @@
+[package]
+name = "zos-bootstrap"
+version = "0.1.0"
+edition = "2021"
+publish = ["nora"]
+description = "ZOS FFI cdylib plugin and recursive zoospore bootstrap target: launch a zoospore at a target and self-bootstrap recursively"
+repository = "https://github.com/jmikedupont2/freebuff2"
+readme = "README.md"
+include = [
+    "src/**",
+    "Cargo.toml",
+    "README.md",
+]
+
+[lib]
+name = "zos_bootstrap"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "zos-bootstrap"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"

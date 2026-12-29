@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nora registry dedupe + WASM ZOS plugins</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0f14; --panel:#111923; --line:#213043; --ink:#d8e2ec; --dim:#8fa3b8; --acc:#6fd3ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.62 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 64px; }
+  header { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px; }
+  .eyebrow { color:var(--dim); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+  h1 { margin:6px 0 8px; font-size:1.65rem; line-height:1.25; color:#eaf6ff; }
+  h2 { margin:30px 0 10px; font-size:1.2rem; color:#cfeaff; border-bottom:1px solid var(--line); padding-bottom:5px; }
+  h3 { margin:22px 0 8px; font-size:1.02rem; color:#cfeaff; }
+  p, li { color:#cdd9e5; }
+  a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+  code { color:#ffd39b; background:#0d1520; padding:1px 4px; border-radius:3px; font-size:.9em; }
+  pre { background:#0a1119; border:1px solid var(--line); border-radius:7px; padding:12px; overflow:auto; }
+  pre code { background:none; padding:0; color:#b9e7c8; }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:13.5px; display:block; overflow-x:auto; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  blockquote { margin:12px 0; padding:8px 12px; border-left:3px solid var(--acc); background:var(--panel); }
+  hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--dim); font-size:12px; }
+  .links { display:flex; flex-wrap:wrap; gap:8px 14px; margin-top:10px; font-size:12.5px; }
+  footer { margin-top:34px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">Kant paste · tile</div>
+  <h1>Nora registry dedupe + WASM ZOS plugins</h1>
+  <div class="meta"><span>paste <a href="/pastebin/paste/20261223_214236_nora_registry_dedupe_wasm_zos_plugins_heopapgfewnt"><code>20261223_214236_nora_registry_dedupe_wasm_zos_plugins_heopapgfewnt</code></a></span><span>cid <code>bafkreiheopapgfewntxeddo5ur5xofaejicgtau43u3lxdipkuonbfxw2a</code></span><span>rendered 2026-12-23T21:42:36Z</span></div>
+  <div class="links"><a href="/pastebin/raw/20261223_214236_nora_registry_dedupe_wasm_zos_plugins_heopapgfewnt" rel="noopener noreferrer">raw paste</a><a href="https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/tile/nora-wasm" rel="noopener noreferrer">cloudflare tile</a><a href="https://jmikedupont2.github.io/freebuff2/tiles/nora-wasm/" rel="noopener noreferrer">github pages tile</a></div>
+</header>
+<article>
+<h1>Nora WASM distribution plan</h1>
+<p>This document plans the full distribution work requested for the Nora registry and the freebuff2 ZOS plugins: dedupe the registry, compile the libraries to WebAssembly, expose them as WASM ZOS plugins, and add freebuff2 tiles to control and view the work. The pipeline runs semi-automatically through <code>vendormod</code> (the collected Rust module scanner and its systemd timer).</p>
+<h2>Goal</h2>
+<ul>
+<li>Update the running Nora cargo registry (<code>http://127.0.0.1:4000</code>,</li>
+</ul>
+<p>storage <code>/mnt/data1/nora/storage</code>).</p>
+<ul>
+<li>Remove duplicate crate versions from that storage, keeping one version per</li>
+</ul>
+<p>crate name.</p>
+<ul>
+<li>Compile the resulting libraries to <code>wasm32-unknown-unknown</code>.</li>
+<li>Make those libraries available as ZOS plugins that run in WebAssembly.</li>
+<li>Add freebuff2 tiles (<code>deploy/*.tile.mount.json</code> + <code>tools/*-tile.py</code>) to</li>
+</ul>
+<p>control and view the work.</p>
+<ul>
+<li>Drive the work in small batches through <code>vendormod</code> (controller on</li>
+</ul>
+<p><code>127.0.0.1:8890</code>, timer <code>vendormod-batch.timer</code>).</p>
+<h2>Current state (measured 2026-12-23)</h2>
+<ul>
+<li>Nora registry storage: <code>1,704</code> crate directories, <code>676</code> of them hold more</li>
+</ul>
+<p>than one version, <code>1,977</code> extra versions in total.</p>
+<ul>
+<li>Vendormod index: <code>30,461</code> crate roots from <code>/mnt/data1/nix/index/allrs.txt</code>.</li>
+<li>freebuff2 ZOS plugins: 8 crates under <code>crates/zos-*</code>, all <code>cdylib</code> + <code>rlib</code>,</li>
+</ul>
+<p>each depending on <code>serde_json</code> (and <code>plantuml-*</code> for <code>zos-plantuml</code>).</p>
+<ul>
+<li>Only <code>crates/ipfs-core</code> currently builds to <code>wasm32-unknown-unknown</code></li>
+</ul>
+<p>(<code>assets/ipfs-core.wasm</code>).</p>
+<h2>Step 1 - Dedupe the Nora registry (safe, reversible)</h2>
+<p>Tool: <code>tools/dedupe-nora-crates.py</code>.</p>
+<ol>
+<li>Run the dry run first:</li>
+</ol>
+<p><code>python3 tools/dedupe-nora-crates.py</code></p>
+<ol>
+<li>Review <code>/tmp/nora-dedupe-report.json</code>. It lists every crate with more than</li>
+</ol>
+<p>one version, the version kept (newest by semver), and the versions to move.</p>
+<ol>
+<li>Apply only after review:</li>
+</ol>
+<p><code>python3 tools/dedupe-nora-crates.py --apply</code> Extra versions move into a dated backup directory <code>/mnt/data1/nora/storage/.dedupe-backup-&lt;timestamp&gt;/</code>. Nothing is deleted, so a bad call can be reverted by moving the folders back.</p>
+<ol>
+<li>Restart or let the Nora service pick up the new storage layout. Verify with</li>
+</ol>
+<p><code>curl http://127.0.0.1:4000/health</code>.</p>
+<p>The script refuses to apply without write access to the storage root, so run it as the <code>nora</code> user or with <code>sudo</code> for the apply step.</p>
+<h2>Step 2 - Build the ZOS plugins to WebAssembly</h2>
+<p>Tool: <code>tools/build-zos-wasm.sh</code>.</p>
+<ol>
+<li>Run <code>tools/build-zos-wasm.sh</code>. It builds every <code>crates/zos-*</code> crate for</li>
+</ol>
+<p><code>wasm32-unknown-unknown</code> and writes the result to <code>/tmp/zos-wasm-build-report.json</code>.</p>
+<ol>
+<li>Successful builds are copied to <code>assets/zos-&lt;name&gt;.wasm</code>.</li>
+<li>Crates that use <code>std::process</code> or <code>std::fs</code> (bootstrap, diagonalize,</li>
+</ol>
+<p>nora, pgvector, pipelight, repo-manager) will not be useful in wasm as they are. For those, split the pure logic into a wasm-safe core crate (like <code>crates/ipfs-core</code>) and keep the host-only operations in the native cdylib. <code>zos-plantuml</code> and <code>zos-ipfs-public</code> are the first candidates because their cores are already described as wasm-compatible.</p>
+<h2>Step 3 - Expose the libraries as WASM ZOS plugins</h2>
+<ol>
+<li>Add a <code>wasm</code> plugin type to the ZOS manifest schema and to <code>zos-cli</code></li>
+</ol>
+<p>(currently only <code>ffi</code> cdylib plugins are loaded through <code>libloading</code>). A wasm plugin needs a small runtime (wasmtime or wasmer) in <code>zos-cli</code>, or a browser-side loader using the existing <code>assets/*.wasm</code> pattern.</p>
+<ol>
+<li>Each wasm plugin manifest points at <code>assets/zos-&lt;name&gt;.wasm</code> and lists its</li>
+</ol>
+<p>operations. The <code>tile</code> operation stays the same so the pastebin driver can mount it.</p>
+<ol>
+<li>Publish the wasm artifacts to Nora/IPFS through the existing</li>
+</ol>
+<p><code>zos-nora</code> / <code>publish-public.sh</code> path so other hosts can fetch them.</p>
+<h2>Step 4 - freebuff2 tiles for control and view</h2>
+<p>Tool: <code>tools/nora-wasm-tile.py</code>, mount: <code>deploy/nora-wasm.tile.mount.json</code>.</p>
+<ol>
+<li>The tile reports Nora dedupe counts, WASM build results, and vendormod</li>
+</ol>
+<p>progress. It is read-only and changes no registry data.</p>
+<ol>
+<li>Add more tiles as the pipeline grows:</li>
+</ol>
+<ul>
+<li>one tile per ZOS plugin showing build status and wasm size;</li>
+<li>one tile to trigger a dedupe dry run or a wasm rebuild through the</li>
+</ul>
+<p>vendormod controller.</p>
+<h2>Step 5 - Semi-automation through vendormod</h2>
+<ol>
+<li>Use <code>zos vendormod index</code> to rebuild the crate root index when the</li>
+</ol>
+<p>collected <code>.rs</code> list changes.</p>
+<ol>
+<li>Use <code>zos vendormod scan</code> and the batch timer to push crate metadata into</li>
+</ol>
+<p>IPLD shmem (<code>@ipld_car_shmem_data3_repos</code>).</p>
+<ol>
+<li>Add a new vendormod stage that runs <code>tools/dedupe-nora-crates.py</code> (dry run</li>
+</ol>
+<p>only by default) and <code>tools/build-zos-wasm.sh</code>, recording results in shmem so the tiles can show them.</p>
+<ol>
+<li>Control the pace through the existing controller at <code>127.0.0.1:8890</code></li>
+</ol>
+<p>(pause, resume, batch size, interval, run now, reset).</p>
+<h2>Safety and rollback</h2>
+<ul>
+<li>Dedupe never deletes: extra versions move to a dated backup directory.</li>
+<li>WASM builds do not touch the registry.</li>
+<li>Tiles are read-only.</li>
+<li>All apply steps require explicit flags (<code>--apply</code>) and write access.</li>
+</ul>
+<h2>Scheduling</h2>
+<ul>
+<li>Pipelight pipeline: <code>pipelight run nora-wasm</code> (defined in <code>pipelight.toml</code>).</li>
+</ul>
+<p>Steps: dedupe dry run, wasm build, tile view.</p>
+<ul>
+<li>Optional daily timer: <code>deploy/systemd/nora-wasm-build.timer</code> and</li>
+</ul>
+<p><code>deploy/systemd/nora-wasm-build.service</code>. These files are templates; enable them only after review (<code>systemctl --user enable --now nora-wasm-build.timer</code>).</p>
+<ul>
+<li>The build script skips crates whose wasm asset is already fresh, so repeated</li>
+</ul>
+<p>runs stay cheap.</p>
+<h2>Status</h2>
+<table><thead><tr>
+<th>Item</th>
+<th>State</th>
+</tr></thead><tbody>
+<tr><td>Dedupe tool (dry run)</td><td>implemented: <code>tools/dedupe-nora-crates.py</code></td></tr>
+<tr><td>Dedupe apply</td><td>implemented behind <code>--apply</code></td></tr>
+<tr><td>WASM build script</td><td>implemented: <code>tools/build-zos-wasm.sh</code> (7 of 8 crates build; zos-pgvector fails on host-only <code>Metadata::ctime</code>/<code>dev</code>)</td></tr>
+<tr><td>Status tile</td><td>implemented: <code>tools/nora-wasm-tile.py</code></td></tr>
+<tr><td>Tile mount</td><td>implemented: <code>deploy/nora-wasm.tile.mount.json</code></td></tr>
+<tr><td>ZOS wasm plugin type</td><td>planned</td></tr>
+<tr><td>Semi-automated vendormod stage</td><td>planned</td></tr>
+</tbody></table>
+</article>
+<footer>
+  Rendered from a Kant paste by <code>tools/paste-tile.py</code>.
+  The static tile is publishable to Cloudflare, GitHub Pages, and Docker Hub.
+</footer>
+</main>
+</body>
+</html>

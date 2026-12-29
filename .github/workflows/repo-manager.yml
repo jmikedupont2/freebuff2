@@ -1,0 +1,161 @@
+name: Build repo manager plugin, Nora package, and Pages site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/repo-manager.html"
+      - "crates/zos-repo-manager/**"
+      - "crates/zos-nora/**"
+      - "crates/zos-pipelight/**"
+      - "crates/zos-bootstrap/**"
+      - "crates/zos-diagonalize/**"
+      - "crates/zos-pgvector/**"
+      - "deploy/zos-repo-manager.manifest.json"
+      - "deploy/zos-nora.manifest.json"
+      - "deploy/zos-pipelight.manifest.json"
+      - "deploy/zos-bootstrap.manifest.json"
+      - "deploy/zos-diagonalize.manifest.json"
+      - "deploy/zos-pgvector.manifest.json"
+      - "docs/REPO_MANAGER.md"
+      - "docs/NORA_PIPELIGHT.md"
+      - "docs/ZOS_BOOTSTRAP.md"
+      - "docs/ZOS_DIAGONALIZE.md"
+      - "docs/ZOS_PGVECTOR.md"
+      - "pipelight.toml"
+      - "src/bin/ipfs-public.rs"
+      - "tools/build-repo-manager-site.sh"
+      - "tools/publish-repo-manager.sh"
+      - ".github/workflows/repo-manager.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-manager-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NORA_TOKEN: ${{ secrets.NORA_TOKEN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test native server and zos repo manager plugin
+        run: |
+          cargo test --locked --bin ipfs-public
+          cargo test --locked --manifest-path crates/zos-repo-manager/Cargo.toml
+          cargo test --locked --manifest-path crates/zos-nora/Cargo.toml
+          cargo test --locked --manifest-path crates/zos-pipelight/Cargo.toml
+          cargo test --locked --manifest-path crates/zos-bootstrap/Cargo.toml
+          cargo test --locked --manifest-path crates/zos-diagonalize/Cargo.toml
+          cargo test --locked --manifest-path crates/zos-pgvector/Cargo.toml
+
+      - name: Build native server and zos repo manager plugin
+        run: |
+          cargo build --release --locked --bin ipfs-public
+          cargo build --release --locked --manifest-path crates/zos-repo-manager/Cargo.toml
+          cargo build --release --locked --manifest-path crates/zos-nora/Cargo.toml
+          cargo build --release --locked --manifest-path crates/zos-pipelight/Cargo.toml
+          cargo build --release --locked --manifest-path crates/zos-bootstrap/Cargo.toml
+          cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml
+          cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml
+
+      - name: Package Nora crate and build Pages site
+        run: |
+          ./tools/publish-repo-manager.sh
+          ./tools/build-repo-manager-site.sh
+
+      - name: Publish zos-repo-manager to Nora
+        if: ${{ env.NORA_TOKEN != '' }}
+        env:
+          NORA_URL: ${{ vars.NORA_URL || 'https://solana.solfunmeme.com/nora' }}
+          NORA_PUBLIC_URL: ${{ vars.NORA_PUBLIC_URL || 'https://solana.solfunmeme.com/nora' }}
+          NORA_TOKEN: ${{ secrets.NORA_TOKEN }}
+        run: ./tools/publish-repo-manager.sh --publish
+
+      - name: Upload repo manager artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff2-repo-manager
+          path: |
+            target/release/ipfs-public
+            crates/zos-repo-manager/target/release/libzos_repo_manager.so
+            crates/zos-nora/target/release/libzos_nora.so
+            crates/zos-pipelight/target/release/libzos_pipelight.so
+            crates/zos-bootstrap/target/release/libzos_bootstrap.so
+            crates/zos-bootstrap/target/release/zos-bootstrap
+            crates/zos-diagonalize/target/release/libzos_diagonalize.so
+            crates/zos-pgvector/target/release/libzos_pgvector.so
+            deploy/zos-repo-manager.manifest.json
+            deploy/zos-nora.manifest.json
+            deploy/zos-pipelight.manifest.json
+            deploy/zos-bootstrap.manifest.json
+            deploy/zos-diagonalize.manifest.json
+            deploy/zos-pgvector.manifest.json
+            publish/zos-repo-manager-*.crate
+            publish/zos-repo-manager-latest.json
+            publish/work/repo-manager-pages-site/
+            assets/repo-manager.html
+            docs/REPO_MANAGER.md
+            docs/ZOS_DIAGONALIZE.md
+            docs/ZOS_PGVECTOR.md
+          if-no-files-found: error
+
+      - name: Write workflow summary
+        run: |
+          {
+            echo "## freebuff2 repo manager build"
+            echo ""
+            echo "- Native server: \`target/release/ipfs-public\` (Repos tab at \`/selfhost\`)"
+            echo "- ZOS plugins: \`crates/zos-repo-manager/target/release/libzos_repo_manager.so\`, \`crates/zos-nora/target/release/libzos_nora.so\`, \`crates/zos-pipelight/target/release/libzos_pipelight.so\`, \`crates/zos-bootstrap/target/release/libzos_bootstrap.so\`, \`crates/zos-diagonalize/target/release/libzos_diagonalize.so\`, \`crates/zos-pgvector/target/release/libzos_pgvector.so\`"
+            echo "- Plugin manifests: \`deploy/zos-repo-manager.manifest.json\`, \`deploy/zos-nora.manifest.json\`, \`deploy/zos-pipelight.manifest.json\`, \`deploy/zos-bootstrap.manifest.json\`, \`deploy/zos-diagonalize.manifest.json\`, \`deploy/zos-pgvector.manifest.json\`"
+            echo "- Recursive bootstrap target: \`crates/zos-bootstrap/target/release/zos-bootstrap\`"
+            echo "- Nora crate: \`publish/zos-repo-manager-*.crate\`"
+            echo "- Landing page: \`publish/work/repo-manager-pages-site/\`"
+            echo "- Artifact: \`freebuff2-repo-manager\`"
+            if [ -n "$NORA_TOKEN" ]; then
+              echo "- Nora publish enabled for this run."
+            else
+              echo "- Nora publish skipped: add repository secret \`NORA_TOKEN\` to publish automatically."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-pages:
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_PAGES_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+      CLOUDFLARE_PAGES_ACCOUNT_ID: ${{ vars.CLOUDFLARE_PAGES_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_REPO_MANAGER_PAGES_PROJECT: ${{ vars.CLOUDFLARE_REPO_MANAGER_PAGES_PROJECT || 'freebuff2-repo-manager' }}
+    steps:
+      - name: Download repo manager artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: freebuff2-repo-manager
+          path: artifact
+
+      - name: Deploy repo manager page to Cloudflare Pages
+        if: ${{ env.CLOUDFLARE_PAGES_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_PAGES_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          PROJECT="${CLOUDFLARE_REPO_MANAGER_PAGES_PROJECT:-freebuff2-repo-manager}"
+          SITE="artifact/publish/work/repo-manager-pages-site"
+          test -f "$SITE/index.html"
+          npx --yes wrangler@4.168.0 pages project create "$PROJECT" --production-branch=main >/dev/null 2>&1 || true
+          npx --yes wrangler@4.168.0 pages deploy "$SITE" \
+            --project-name="$PROJECT" \
+            --branch=main \
+            --commit-dirty=true

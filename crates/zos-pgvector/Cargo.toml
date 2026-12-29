@@ -1,0 +1,19 @@
+[package]
+name = "zos-pgvector"
+version = "0.1.0"
+edition = "2021"
+publish = ["nora"]
+description = "ZOS FFI cdylib plugin for Postgres + pgvector: embed, init, upsert, vector search, and Postgres EXPLAIN query-planner costs"
+repository = "https://github.com/jmikedupont2/freebuff2"
+readme = "README.md"
+include = [
+    "src/**",
+    "Cargo.toml",
+    "README.md",
+]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = "1"

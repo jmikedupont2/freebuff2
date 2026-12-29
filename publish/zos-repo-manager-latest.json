@@ -1,0 +1,18 @@
+{
+  "name": "zos-repo-manager",
+  "version": "0.1.0",
+  "packaged_at": "2026-12-22T01:23:44Z",
+  "crate": "zos-repo-manager-0.1.0.crate",
+  "crate_path": "/home/mdupont/projects/freebuff2/publish/zos-repo-manager-0.1.0.crate",
+  "crate_bytes": 16866,
+  "crate_sha256": "283338c0b2bcd28cffe138d8ac95788ce0e893e1d05591d22364a3284624ae92",
+  "nora_index": "sparse+https://solana.solfunmeme.com/nora/cargo/index/",
+  "nora_api": "http://127.0.0.1:4000/cargo/api/v1/crates/zos-repo-manager/0.1.0/download",
+  "nora_public_download": "https://solana.solfunmeme.com/nora/cargo/api/v1/crates/zos-repo-manager/0.1.0/download",
+  "plugin": "crates/zos-repo-manager/target/release/libzos_repo_manager.so",
+  "plugin_built": true,
+  "manifest": "deploy/zos-repo-manager.manifest.json",
+  "github": "https://github.com/jmikedupont2/freebuff2",
+  "page": "https://freebuff2-repo-manager.pages.dev/",
+  "worker_page": "https://freebuff2-ipfs-public.purple-fire-b881.workers.dev/repo-manager"
+}

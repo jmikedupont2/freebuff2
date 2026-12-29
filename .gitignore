@@ -19,6 +19,9 @@ crates/*/target/
 /cloudflare/assets/nix/
 /cloudflare/assets/files/*
 !/cloudflare/assets/files/.gitkeep
+/cloudflare/assets/paste-tiles/
+/cloudflare/assets/paste-tiles.json
+/publish/paste-tiles/*/oci/
 
 # Local publish scratch (latest.json is kept)
 /publish/*.tar.gz
@@ -31,3 +34,6 @@ crates/*/target/
 /publish/*.age
 /publish/*.iso
 /publish/*.iso.age
+
+# nix build outputs (symlinks into /nix/store)
+/result*

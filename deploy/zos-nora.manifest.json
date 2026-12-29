@@ -1,0 +1,46 @@
+{
+  "name": "zos-nora",
+  "version": "0.1.0",
+  "description": "zos-nora — Nora cargo registry plugin: health, sparse index, package, publish, and release",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/home/mdupont/projects/freebuff2/crates/zos-nora/target/release/libzos_nora.so",
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-nora/src/lib.rs",
+  "build": "cd /home/mdupont/projects/freebuff2 && cargo build --release --locked --manifest-path crates/zos-nora/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "status",
+      "about",
+      "tile",
+      "config",
+      "health",
+      "index",
+      "package",
+      "publish",
+      "release"
+    ]
+  },
+  "config": {
+    "root": ".",
+    "manifest": "crates/zos-repo-manager/Cargo.toml",
+    "out_dir": "publish",
+    "nora_url": "http://127.0.0.1:4000",
+    "nora_public_url": "https://solana.solfunmeme.com/nora",
+    "nora_index": "sparse+https://solana.solfunmeme.com/nora/cargo/index/"
+  },
+  "integration": {
+    "script": "tools/publish-repo-manager.sh",
+    "pipelight": "pipelight run repo-manager",
+    "nora": "cargo add zos-nora --registry nora",
+    "native_cli": "zos invoke zos-nora <operation> <json>"
+  },
+  "documentation": "docs/NORA_PIPELIGHT.md"
+}

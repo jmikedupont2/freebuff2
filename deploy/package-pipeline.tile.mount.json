@@ -1,0 +1,27 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "package-pipeline",
+  "title": "Package pipeline: git, native, nix, wasm, nora, ipfs, github",
+  "version": "0.1.0",
+  "description": "Per-crate pipeline status for the freebuff2 ZOS packages: git, native build, nix build, wasm build, nora build, ipfs export, github publishing.",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/package-pipeline-tile.py"
+    ],
+    "timeout_ms": 120000
+  },
+  "tags": [
+    "pipeline",
+    "package",
+    "git",
+    "nix",
+    "wasm",
+    "nora",
+    "ipfs",
+    "github",
+    "tile"
+  ],
+  "source": "/home/mdupont/projects/freebuff2/tools/package-pipeline-tile.py"
+}

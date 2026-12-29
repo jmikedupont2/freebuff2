@@ -46,6 +46,47 @@ let
 
   runtimeRoots = [ busybox bashStatic tcc make ];
 
+  # Tools exposed inside the live distribution disk only. Keeping these out of
+  # runtimeRoots preserves the bootstrap rootfs and package archive derivations.
+  binOut = p: p.bin or p;
+  postgresWithPgvector = pkgs.postgresql.withPackages (ps: [ ps.pgvector ]);
+  zosPgvector = pkgs.rustPlatform.buildRustPackage {
+    pname = "zos-pgvector";
+    version = "0.1.0";
+    src = pkgs.lib.cleanSourceWith {
+      src = ../crates/zos-pgvector;
+      filter = path: type: baseNameOf path != "target";
+    };
+    cargoLock.lockFile = ../crates/zos-pgvector/Cargo.lock;
+    installPhase = ''
+      runHook preInstall
+      so=$(find target -path '*/release/libzos_pgvector.so' -type f | head -n 1)
+      [ -n "$so" ] || { echo "libzos_pgvector.so not found under target" >&2; exit 1; }
+      install -Dm755 "$so" "$out/lib/libzos_pgvector.so"
+      runHook postInstall
+    '';
+  };
+  zosPgvectorManifest = pkgs.writeText "zos-pgvector.manifest.json" (builtins.toJSON (
+    (builtins.fromJSON (builtins.readFile ../deploy/zos-pgvector.manifest.json)) // {
+      binary = "/usr/lib/libzos_pgvector.so";
+      source = "/develop/crates/zos-pgvector/src/lib.rs";
+      build = "built into the freebuff2 live ISO (Nix rustPlatform.buildRustPackage); source at /develop/crates/zos-pgvector";
+    }
+  ));
+  liveToolPackages = with pkgs; [
+    curl jq gitMinimal python3 age sops wrangler nodejs cloudflared opentofu
+    openssh rsync openssl gnupg zstd unzip zip file procps iproute2 iputils
+    wget kmod
+  ];
+  liveTools = map binOut liveToolPackages ++ [ postgresWithPgvector zosPgvector ];
+  liveToolClosure = pkgs.closureInfo { rootPaths = liveTools ++ [ pkgs.cacert ]; };
+  liveToolBinDirs = map (p: "${p}/bin") liveTools;
+
+  # kmod is kept in the initramfs so /init can load NIC/CD/squashfs modules
+  # before mounting the larger live tools layer from the ISO.
+  bootKmodClosure = pkgs.closureInfo { rootPaths = [ pkgs.kmod ]; };
+  bootKmodBins = "${binOut pkgs.kmod}/bin";
+
   mesSrc = pkgs.fetchurl {
     name = "mes-0.27.1.tar.gz";
     url = "https://ftpmirror.gnu.org/mes/mes-0.27.1.tar.gz";
@@ -291,23 +332,42 @@ let
 
     Boot: BIOS/El Torito (syslinux isolinux).
     Kernel: /boot/vmlinuz (Nix linuxPackages.kernel)
-    Initramfs: /boot/initrd.img (gzip cpio; the bootstrap rootfs + /init + /develop)
+    Initramfs: /boot/initrd.img (gzip cpio; bootstrap rootfs + /init + /develop)
+    Live tools layer: /tools.squashfs (mounted by /init at /run/tools and linked
+      into /nix/store and /usr/bin)
     Development tree on the ISO: /develop/
 
     The live initramfs root already contains everything needed to run and
     develop the bootstrap system:
       /bin/busybox, /bin/bash, /bootstrap/bin/{tcc,make}
-      /bootstrap/{bootstrap.sh,verify.sh,env.sh,README}
+      /bootstrap/{bootstrap.sh,verify.sh,env.sh,README,udhcpc.script}
       /src/*.tar.* + SHA256SUMS (all 19 source packages)
       /develop/ (repo tools, docs, nix/bootstrap.nix, src, assets, manifests)
+
+    Live tools under /usr/bin, mounted from /tools.squashfs (Terraform is
+    intentionally not included):
+      curl jq git python3 age sops wrangler node npm cloudflared tofu
+      ssh scp rsync openssl gpg zstd zip unzip file ps ip ss wget modprobe
+      postgres psql initdb pg_ctl createdb dropdb createuser dropuser
+      PostgreSQL 18 includes the pgvector extension (CREATE EXTENSION vector)
+      CA certificates at /etc/ssl/certs/ca-certificates.crt
+
+    ZOS Postgres plugin:
+      /usr/lib/libzos_pgvector.so
+      /usr/share/zos/plugins/zos-pgvector.manifest.json
+      source and docs: /develop/crates/zos-pgvector, /develop/docs/ZOS_PGVECTOR.md
+
+    Networking: NIC modules (virtio-net, e1000/e1000e, igb, r8169, etc.) are
+    in /lib/modules and /init starts DHCP on the first non-loopback interface.
 
     Inside the live system:
       /bootstrap/verify.sh
       /bootstrap/bootstrap.sh all
       /bootstrap/bootstrap.sh mes   # extracts GNU Mes source
 
-    Test boot with QEMU (BIOS, serial console):
-      qemu-system-x86_64 -m 1024 -cdrom freebuff2-distribution-${version}.iso -boot d -nographic
+    Test boot with QEMU (BIOS, serial console, user networking):
+      qemu-system-x86_64 -m 2048 -cdrom freebuff2-distribution-${version}.iso \
+        -boot d -nographic -netdev user,id=n0 -device virtio-net-pci,netdev=n0
 
     Host-side extraction of the live rootfs:
       gzip -dc /boot/initrd.img | cpio -idmv
@@ -315,9 +375,11 @@ let
 
   copyDevelop = ''
     mkdir -p "$dest/develop/docs" "$dest/develop/tools" "$dest/develop/src" \
-             "$dest/develop/assets" "$dest/develop/nix" "$dest/develop/publish"
+             "$dest/develop/assets" "$dest/develop/nix" "$dest/develop/publish" \
+             "$dest/develop/deploy" "$dest/develop/crates/zos-pgvector/src"
     install -m 644 ${../README.md} "$dest/develop/README.md"
     install -m 644 ${../Cargo.toml} "$dest/develop/Cargo.toml"
+    install -m 644 ${../Cargo.lock} "$dest/develop/Cargo.lock"
     install -m 644 ${../INDEX.md} "$dest/develop/INDEX.md"
     install -m 644 ${../.gitignore} "$dest/develop/.gitignore"
     install -m 644 ${../.gitattributes} "$dest/develop/.gitattributes"
@@ -326,6 +388,11 @@ let
     cp -a ${../src}/. "$dest/develop/src/"
     cp -a ${../assets}/. "$dest/develop/assets/"
     cp -a ${../nix}/. "$dest/develop/nix/"
+    install -m 644 ${../deploy/zos-pgvector.manifest.json} "$dest/develop/deploy/zos-pgvector.manifest.json"
+    install -m 644 ${../crates/zos-pgvector/Cargo.toml} "$dest/develop/crates/zos-pgvector/Cargo.toml"
+    install -m 644 ${../crates/zos-pgvector/Cargo.lock} "$dest/develop/crates/zos-pgvector/Cargo.lock"
+    install -m 644 ${../crates/zos-pgvector/README.md} "$dest/develop/crates/zos-pgvector/README.md"
+    cp -a ${../crates/zos-pgvector/src}/. "$dest/develop/crates/zos-pgvector/src/"
     install -m 644 ${../publish/bootstrap-latest.json} "$dest/develop/publish/bootstrap-latest.json"
     install -m 644 ${../publish/bootstrap-packages-latest.json} "$dest/develop/publish/bootstrap-packages-latest.json"
   '';
@@ -335,7 +402,7 @@ let
   syslinux = pkgs.syslinux;
 
   initrd = pkgs.runCommand "freebuff2-bootstrap-initrd-${version}.cpio.gz" {
-    nativeBuildInputs = with pkgs; [ gnutar zstd coreutils findutils gzip cpio ];
+    nativeBuildInputs = with pkgs; [ gnutar zstd coreutils findutils gzip cpio python3 ];
   } ''
     set -euo pipefail
     dest="$TMPDIR/ird"
@@ -346,7 +413,106 @@ let
     ${copyDevelop}
     mkdir -p "$dest/dev" "$dest/proc" "$dest/sys" "$dest/tmp" "$dest/run" "$dest/etc"
     chmod 1777 "$dest/tmp"
+
+    # Minimal boot-time kmod so /init can load NIC/CD/squashfs modules before
+    # the live tools layer is mounted.
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      if [ ! -e "$dest$p" ]; then
+        mkdir -p "$dest$(dirname "$p")"
+        cp -a "$p" "$dest$p"
+      fi
+    done < "${bootKmodClosure}/store-paths"
+    mkdir -p "$dest/usr/bin" "$dest/etc/ssl/certs" "$dest/bootstrap"
+    for f in ${bootKmodBins}/*; do
+      [ -e "$f" ] || continue
+      [ -d "$f" ] && continue
+      ln -sf "$f" "$dest/usr/bin/$(basename "$f")"
+    done
+    install -m 644 ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt \
+      "$dest/etc/ssl/certs/ca-certificates.crt"
+    install -m 755 ${./chroot/udhcpc.script} "$dest/bootstrap/udhcpc.script"
+    printf 'root:x:0:0:root:/root:/bin/sh\n' > "$dest/etc/passwd"
+    printf 'root:x:0:\n' > "$dest/etc/group"
+    printf '127.0.0.1 localhost\n::1 localhost\n' > "$dest/etc/hosts"
+    : > "$dest/etc/resolv.conf"
+
+    # NIC, CD-ROM, loop, and squashfs modules plus dependencies. The module
+    # tree is xz-compressed and kmod is in /usr/bin above.
+    install -d "$dest/lib/modules"
+    MOD_ROOT="${kernel.modules}/lib/modules"
+    KVER=$(basename "$(ls -d "$MOD_ROOT"/* | head -1)")
+    python3 - "$MOD_ROOT/$KVER" "$dest/lib/modules/$KVER" <<'PY'
+import os, shutil, sys
+src, dst = sys.argv[1], sys.argv[2]
+wanted = ["virtio_pci", "virtio_net", "vmxnet3", "e1000", "e1000e", "igb", "r8169", "tun", "vhost_net", "wireguard", "af_packet", "ata_piix", "ahci", "sr_mod", "isofs", "loop", "squashfs"]
+dep, by_name = {}, {}
+with open(os.path.join(src, "modules.dep"), encoding="utf-8") as f:
+    for line in f:
+        line = line.strip()
+        if not line or ":" not in line:
+            continue
+        path, _, deps = line.partition(":")
+        path = os.path.normpath(path)
+        dep[path] = [os.path.normpath(d) for d in deps.split()]
+        base = os.path.basename(path)
+        for suffix in (".ko.xz", ".ko.gz", ".ko.zst", ".ko"):
+            if base.endswith(suffix):
+                by_name[base[:-len(suffix)]] = path
+                break
+need, stack = set(), [by_name[w] for w in wanted if w in by_name]
+while stack:
+    p = stack.pop()
+    if p in need:
+        continue
+    need.add(p)
+    stack.extend(dep.get(p, []))
+os.makedirs(dst, exist_ok=True)
+for name in os.listdir(src):
+    if name.startswith("modules."):
+        sp = os.path.join(src, name)
+        if os.path.isfile(sp):
+            shutil.copy2(sp, os.path.join(dst, name))
+for rel in sorted(need):
+    s, d = os.path.join(src, rel), os.path.join(dst, rel)
+    os.makedirs(os.path.dirname(d), exist_ok=True)
+    shutil.copy2(s, d)
+print(f"kernel modules: copied {len(need)} modules and metadata")
+PY
+
     (cd "$dest" && find . -print0 | cpio --null -o --format=newc 2>/dev/null | gzip -n -9 > "$out")
+  '';
+
+  liveToolsSquash = pkgs.runCommand "freebuff2-live-tools-${version}.squashfs" {
+    nativeBuildInputs = with pkgs; [ squashfsTools coreutils findutils ];
+  } ''
+    set -euo pipefail
+    root="$TMPDIR/tools"
+    rm -rf "$root"
+    mkdir -p "$root/nix/store" "$root/usr/bin" "$root/etc/ssl/certs"
+
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      mkdir -p "$root$(dirname "$p")"
+      cp -a "$p" "$root$p"
+    done < "${liveToolClosure}/store-paths"
+
+    for bindir in ${pkgs.lib.concatStringsSep " " liveToolBinDirs}; do
+      [ -d "$bindir" ] || continue
+      for f in "$bindir"/*; do
+        [ -e "$f" ] || continue
+        [ -d "$f" ] && continue
+        ln -sf "$f" "$root/usr/bin/$(basename "$f")"
+      done
+    done
+
+    mkdir -p "$root/usr/lib" "$root/usr/share/zos/plugins"
+    ln -sf ${zosPgvector}/lib/libzos_pgvector.so "$root/usr/lib/libzos_pgvector.so"
+    install -m 644 ${zosPgvectorManifest} "$root/usr/share/zos/plugins/zos-pgvector.manifest.json"
+
+    install -m 644 ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt \
+      "$root/etc/ssl/certs/ca-certificates.crt"
+    mksquashfs "$root" "$out" -noappend -comp gzip -all-root -no-xattrs -no-progress
   '';
 
   iso = pkgs.runCommand "freebuff2-distribution-${version}.iso" {
@@ -359,6 +525,7 @@ let
     mkdir -p "$isoRoot/boot/isolinux"
     install -m 644 ${kernel}/bzImage "$isoRoot/boot/vmlinuz"
     install -m 644 ${initrd} "$isoRoot/boot/initrd.img"
+    install -m 644 ${liveToolsSquash} "$isoRoot/tools.squashfs"
     ${copyDevelop}
     install -m 644 ${syslinux}/share/syslinux/isolinux.bin "$isoRoot/boot/isolinux/isolinux.bin"
     install -m 644 ${syslinux}/share/syslinux/ldlinux.c32 "$isoRoot/boot/isolinux/ldlinux.c32"

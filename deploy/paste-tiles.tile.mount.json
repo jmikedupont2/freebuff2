@@ -1,0 +1,17 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "paste-tiles",
+  "title": "Paste tiles — reports published from Kant pastes",
+  "version": "0.1.0",
+  "description": "Index of paste tiles built by tools/publish-paste-tile.py: live local tile, source paste, and staged Cloudflare/GitHub/Docker Hub targets.",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/paste-tiles-tile.py"
+    ],
+    "timeout_ms": 15000
+  },
+  "tags": ["paste", "tile", "publish", "cloudflare", "github", "dockerhub", "index"],
+  "source": "/home/mdupont/projects/freebuff2/tools/paste-tiles-tile.py"
+}

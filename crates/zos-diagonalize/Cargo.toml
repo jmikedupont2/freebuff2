@@ -1,0 +1,19 @@
+[package]
+name = "zos-diagonalize"
+version = "0.1.0"
+edition = "2021"
+publish = ["nora"]
+description = "ZOS FFI cdylib plugin that diagonalizes an old project template against new local/GitHub code: enrich goals, align files, select best parts, and reconstruct the template"
+repository = "https://github.com/jmikedupont2/freebuff2"
+readme = "README.md"
+include = [
+    "src/**",
+    "Cargo.toml",
+    "README.md",
+]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = "1"

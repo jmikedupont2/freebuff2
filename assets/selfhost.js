@@ -20,6 +20,7 @@
   };
   const STORE_KEY = "freebuff2_selfhost_state_v1";
   const PROFILE_KEY = "freebuff2_selfhost_profile_v1";
+  const REPO_PREFS_KEY = "freebuff2_selfhost_repo_prefs_v1";
 
   function str(value) {
     return typeof value === "string" ? value : value == null ? "" : String(value);
@@ -286,6 +287,355 @@
     return node;
   }
 
+  // ------------------------------------------------------------ local repo manager
+
+  const repoState = {
+    loaded: false,
+    loading: false,
+    available: false,
+    error: "",
+    data: null,
+    selected: null,
+    busy: false,
+    notice: "",
+    actionError: "",
+    patterns: "",
+    minMb: 10,
+    scan: null,
+  };
+
+  function loadRepoPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(REPO_PREFS_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (typeof raw.patterns === "string") repoState.patterns = raw.patterns;
+        const mb = Number(raw.minMb);
+        if (Number.isFinite(mb) && mb >= 0) repoState.minMb = mb;
+      }
+    } catch {}
+  }
+
+  function saveRepoPrefs() {
+    try {
+      localStorage.setItem(REPO_PREFS_KEY, JSON.stringify({ patterns: repoState.patterns, minMb: repoState.minMb }));
+    } catch {}
+  }
+
+  function fmtBytes(value) {
+    let n = Number(value) || 0;
+    const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+    let unit = 0;
+    while (n >= 1024 && unit < units.length - 1) { n /= 1024; unit += 1; }
+    return `${unit ? n.toFixed(1) : Math.round(n)} ${units[unit]}`;
+  }
+
+  async function repoApi(path, options = {}) {
+    const init = { cache: "no-store", ...options };
+    if (options.body) init.headers = { "Content-Type": "application/json" };
+    const res = await fetch("/api/repos" + path, init);
+    let data = null;
+    try { data = await res.json(); } catch {}
+    if (!res.ok || !data || data.ok !== true) {
+      throw new Error((data && data.error) || `repo API HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  function selectedRepo() {
+    const repos = (repoState.data && Array.isArray(repoState.data.repos)) ? repoState.data.repos : [];
+    return repos.find((repo) => repo.path === repoState.selected) || null;
+  }
+
+  function updateRepoInState(repo) {
+    if (!repo || !repoState.data || !Array.isArray(repoState.data.repos)) return;
+    repoState.data = {
+      ...repoState.data,
+      repos: repoState.data.repos.map((item) => item.path === repo.path ? repo : item),
+    };
+  }
+
+  async function loadRepos() {
+    if (repoState.loading) return;
+    repoState.loading = true;
+    repoState.actionError = "";
+    repoState.scan = null;
+    renderRepos();
+    try {
+      const data = await repoApi("");
+      repoState.data = data;
+      repoState.available = true;
+      repoState.error = "";
+      const repos = Array.isArray(data.repos) ? data.repos : [];
+      if (!repoState.patterns.trim() && data.defaults && Array.isArray(data.defaults.prune_patterns)) {
+        repoState.patterns = data.defaults.prune_patterns.join("\n");
+      }
+      if (!repoState.selected || !repos.some((repo) => repo.path === repoState.selected)) {
+        repoState.selected = repos.length ? repos[0].path : null;
+      }
+    } catch (error) {
+      repoState.available = false;
+      repoState.error = error.message;
+      repoState.data = null;
+    }
+    repoState.loaded = true;
+    repoState.loading = false;
+    renderRepos();
+  }
+
+  async function runRepoAction(path, payload, successMessage) {
+    if (repoState.busy) return;
+    repoState.busy = true;
+    repoState.notice = "";
+    repoState.actionError = "";
+    renderRepos();
+    try {
+      const out = await repoApi(path, { method: "POST", body: JSON.stringify(payload) });
+      if (out.repo && typeof out.repo === "object") updateRepoInState(out.repo);
+      if (path === "/scan") {
+        repoState.scan = out;
+        repoState.notice = `Scanned ${Number(out.scanned || 0).toLocaleString()} ignored file(s): ${Number(out.total_matches || 0).toLocaleString()} match(es), ${fmtBytes(out.total_bytes)} total.`;
+      } else if (path === "/prune") {
+        repoState.scan = null;
+        repoState.notice = out.output || "Pruned matching ignored files.";
+      } else {
+        repoState.notice = out.output || successMessage || "Done.";
+      }
+    } catch (error) {
+      repoState.actionError = error.message;
+    }
+    repoState.busy = false;
+    renderRepos();
+  }
+
+  function repoActionButton(label, cls, handler, disabled) {
+    const btn = el("button", { type: "button", class: cls || "small secondary", disabled: Boolean(disabled || repoState.busy) }, label);
+    btn.addEventListener("click", handler);
+    return btn;
+  }
+
+  function renderRepos() {
+    const box = $("repos-view");
+    const status = $("repos-status");
+    if (!box || !status) return;
+    box.replaceChildren();
+    if (!repoState.loaded) {
+      status.textContent = repoState.loading ? "Loading local repositories…" : "Checking local repository backend…";
+      return;
+    }
+    if (!repoState.available) {
+      status.textContent = "Local repository backend not available on this origin.";
+      const card = el("div", { class: "card" },
+        el("h2", {}, "Repo management runs locally"),
+        el("p", {}, "The Pages/Worker copy is static. Start the native server and open the board from it to fetch, measure, prune, and manage branches/worktrees:"),
+        el("pre", {}, "tools/build-wasm.sh\ncargo build --release --bin ipfs-public\ntarget/release/ipfs-public serve --assets-dir cloudflare/assets --repos-dir ~/projects\n# open http://127.0.0.1:8788/selfhost"),
+        el("p", { class: "muted" }, `Backend check: ${repoState.error || "unavailable"}`),
+        el("div", { class: "actions" }, repoActionButton("Retry", "secondary", () => loadRepos())));
+      box.append(card);
+      return;
+    }
+    const data = repoState.data || {};
+    const repos = Array.isArray(data.repos) ? data.repos : [];
+    status.textContent = `${repos.length} repositor${repos.length === 1 ? "y" : "ies"} under local management · worktrees: ${str(data.worktrees_dir) || "—"}`;
+
+    const toolbar = el("div", { class: "card" });
+    toolbar.append(el("div", { class: "actions" },
+      repoActionButton("Refresh repos", "secondary", () => loadRepos()),
+      el("span", { class: "muted" }, "Local native server only. Mutations are same-origin and never delete tracked files.")));
+    box.append(toolbar);
+
+    if (!repos.length) {
+      box.append(el("div", { class: "card" }, el("p", { class: "empty" }, "No git repositories found under the configured --repos-dir directories.")));
+    }
+    const grid = el("div", { class: "repo-grid" });
+    for (const repo of repos) {
+      const active = repo.path === repoState.selected;
+      const dirty = Number(repo.dirty_count || 0);
+      const card = el("button", { type: "button", class: "repo-card" + (active ? " active" : ""), title: repo.path },
+        el("strong", {}, str(repo.name) || repo.path),
+        el("span", { class: "meta" }, `${str(repo.branch) || "detached@" + str(repo.head)} · ${str(repo.head)}`),
+        el("span", { class: "meta" }, `${dirty ? dirty + " dirty" : "clean"} · ${fmtBytes(repo.size_bytes)} · .git ${fmtBytes(repo.git_bytes)}`),
+        el("span", { class: "meta" }, `${(repo.branches || []).length} branches · ${(repo.worktrees || []).length} worktrees`),
+        el("span", { class: "meta" }, repo.path));
+      card.addEventListener("click", () => {
+        if (repoState.selected === repo.path) return;
+        repoState.selected = repo.path;
+        repoState.notice = "";
+        repoState.actionError = "";
+        repoState.scan = null;
+        renderRepos();
+      });
+      grid.append(card);
+    }
+    if (repos.length) box.append(grid);
+
+    const repo = selectedRepo();
+    if (!repo) return;
+    const dirtyCount = Number(repo.dirty_count || 0);
+
+    if (repoState.notice) box.append(el("p", { class: "notice" }, repoState.notice));
+    if (repoState.actionError) box.append(el("p", { class: "error" }, repoState.actionError));
+
+    const headCard = el("div", { class: "card" });
+    headCard.append(el("h2", {}, str(repo.name)));
+    headCard.append(el("p", { class: "muted" }, `Path: ${repo.path}`));
+    headCard.append(el("p", {}, "Branch: ", el("code", {}, str(repo.branch) || "detached"), " · HEAD ", el("code", {}, str(repo.head)), " · ", dirtyCount ? `${dirtyCount} dirty path(s)` : "clean"));
+    headCard.append(el("div", { class: "actions" },
+      repoActionButton("Fetch all + prune remotes", "", () => runRepoAction("/fetch", { repo: repo.path })),
+      repoActionButton("Refresh repos", "secondary", () => loadRepos()),
+      dirtyCount ? repoActionButton("Stash all dirty changes", "secondary", () => runRepoAction("/stash", { repo: repo.path, action: "push" })) : null));
+    box.append(headCard);
+
+    const dirtyCard = el("div", { class: "card" });
+    dirtyCard.append(el("h2", {}, "Working tree"));
+    if (dirtyCount) {
+      dirtyCard.append(el("p", { class: "muted" }, `${dirtyCount} changed path(s). Stash to switch branches, or use Stash + switch on a branch below.`));
+      const list = el("div", { class: "file-list", style: "max-height:260px" });
+      for (const item of repo.dirty || []) {
+        list.append(el("div", { class: "branch-row" }, el("code", {}, str(item.code) + " " + str(item.path))));
+      }
+      dirtyCard.append(list);
+    } else {
+      dirtyCard.append(el("p", { class: "muted" }, "Clean — no modified, staged, or untracked files."));
+    }
+    box.append(dirtyCard);
+
+    const branchCard = el("div", { class: "card" });
+    branchCard.append(el("h2", {}, `Branches (${(repo.branches || []).length})`));
+    const branchList = el("div", {});
+    for (const branch of repo.branches || []) {
+      const row = el("div", { class: "branch-row" });
+      const info = el("div", {});
+      info.append(el("code", {}, str(branch.name)), " ", branch.current ? el("span", { class: "pill ok" }, "current") : null, " ",
+        el("span", { class: "meta" }, `${str(branch.head)}${branch.upstream ? " → " + branch.upstream : ""}${branch.track ? " " + branch.track : ""}`));
+      const actions = el("div", { class: "branch-actions" });
+      if (!branch.current) {
+        actions.append(repoActionButton("Switch", "small secondary", () => runRepoAction("/branches", { repo: repo.path, action: "switch", branch: branch.name })));
+        if (dirtyCount) {
+          actions.append(repoActionButton("Stash + switch", "small secondary", () => runRepoAction("/branches", { repo: repo.path, action: "switch", branch: branch.name, stash: true })));
+        }
+        actions.append(repoActionButton("Delete", "small danger", () => {
+          if (window.confirm(`Delete local branch ${branch.name}? This uses git branch -d and refuses unmerged branches.`)) {
+            runRepoAction("/branches", { repo: repo.path, action: "delete", branch: branch.name });
+          }
+        }));
+      }
+      row.append(info, actions);
+      branchList.append(row);
+    }
+    branchCard.append(branchList);
+    const createRow = el("div", { class: "inline-fields" });
+    const newBranch = el("label", {}, "New branch from current HEAD", el("input", { placeholder: "feature/my-change", autocomplete: "off" }));
+    const createBtn = el("button", { type: "button", disabled: repoState.busy }, "Create & switch");
+    createBtn.addEventListener("click", () => {
+      const branch = newBranch.querySelector("input").value.trim();
+      if (!branch) return;
+      runRepoAction("/branches", { repo: repo.path, action: "create", branch });
+    });
+    createRow.append(newBranch, createBtn);
+    branchCard.append(createRow);
+    const remoteBranches = Array.isArray(repo.remote_branches) ? repo.remote_branches : [];
+    if (remoteBranches.length) {
+      const details = el("details", {},
+        el("summary", {}, `Remote branches (${remoteBranches.length})`),
+        el("div", { class: "list" }, ...remoteBranches.slice(0, 80).map((b) => el("div", { class: "meta" }, `${str(b.name)} · ${str(b.head)}`))));
+      branchCard.append(details);
+    }
+    box.append(branchCard);
+
+    const stashCard = el("div", { class: "card" });
+    stashCard.append(el("h2", {}, `Stashes (${(repo.stashes || []).length})`));
+    if (!(repo.stashes || []).length) stashCard.append(el("p", { class: "muted" }, "No stashes."));
+    for (const stash of repo.stashes || []) {
+      const row = el("div", { class: "branch-row" });
+      row.append(el("div", {}, el("code", {}, str(stash.ref)), " ", el("span", { class: "meta" }, `${str(stash.subject)} · ${str(stash.when)}`)),
+        el("div", { class: "branch-actions" },
+          repoActionButton("Pop", "small secondary", () => runRepoAction("/stash", { repo: repo.path, action: "pop", index: stash.index })),
+          repoActionButton("Drop", "small danger", () => {
+            if (window.confirm(`Drop ${stash.ref}?`)) runRepoAction("/stash", { repo: repo.path, action: "drop", index: stash.index });
+          })));
+      stashCard.append(row);
+    }
+    box.append(stashCard);
+
+    const wtCard = el("div", { class: "card" });
+    const worktrees = Array.isArray(repo.worktrees) ? repo.worktrees : [];
+    wtCard.append(el("h2", {}, `Worktrees (${worktrees.length})`));
+    for (const wt of worktrees) {
+      const row = el("div", { class: "branch-row" });
+      const info = el("div", {},
+        el("code", {}, str(wt.path)), " ",
+        el("span", { class: "pill" + (wt.dirty_count ? " err" : " ok") }, wt.dirty_count ? `${wt.dirty_count} dirty` : "clean"),
+        wt.current ? el("span", { class: "pill ok" }, "main worktree") : null,
+        wt.prunable ? el("span", { class: "pill err" }, "prunable") : null,
+        el("div", { class: "meta" }, `${str(wt.branch) || (wt.detached ? "detached" : "bare")} · ${str(wt.head)}`));
+      const actions = el("div", { class: "branch-actions" });
+      if (!wt.current) {
+        actions.append(repoActionButton("Remove", "small danger", () => {
+          if (window.confirm(`Remove worktree at ${wt.path}? Git refuses dirty worktrees.`)) {
+            runRepoAction("/worktrees", { repo: repo.path, action: "remove", path: wt.path });
+          }
+        }));
+      }
+      row.append(info, actions);
+      wtCard.append(row);
+    }
+    wtCard.append(el("div", { class: "actions" },
+      repoActionButton("Prune stale worktree metadata", "secondary", () => runRepoAction("/worktrees", { repo: repo.path, action: "prune" }))));
+    const wtRow = el("div", { class: "inline-fields" });
+    const wtName = el("label", {}, "Worktree folder name", el("input", { placeholder: "feature-x", autocomplete: "off" }));
+    const wtBranch = el("label", {}, "Branch (existing or new)", el("input", { placeholder: "feature/x", autocomplete: "off" }));
+    const wtBtn = el("button", { type: "button", disabled: repoState.busy }, "Add worktree");
+    wtBtn.addEventListener("click", () => {
+      const name = wtName.querySelector("input").value.trim();
+      const branch = wtBranch.querySelector("input").value.trim();
+      if (!name || !branch) return;
+      runRepoAction("/worktrees", { repo: repo.path, action: "add", name, branch });
+    });
+    wtRow.append(wtName, wtBranch, wtBtn);
+    wtCard.append(wtRow);
+    wtCard.append(el("p", { class: "muted" }, `New worktrees are created under ${str(data.worktrees_dir) || "the configured worktrees dir"}. If the branch exists it is checked out; otherwise it is created with -b.`));
+    box.append(wtCard);
+
+    const pruneCard = el("div", { class: "card" });
+    pruneCard.append(el("h2", {}, "Prune large ignored files"));
+    pruneCard.append(el("p", { class: "muted" }, "Scans untracked/ignored paths only (git ls-files --others --ignored). Tracked files are never deleted. Patterns are one per line or comma-separated; * ? ** are supported, and a pattern without / matches the basename."));
+    const patternsLabel = el("label", {}, "Patterns", el("textarea", { placeholder: "target/**\npublish/work/**\n*.iso" }));
+    const patternsInput = patternsLabel.querySelector("textarea");
+    patternsInput.value = repoState.patterns;
+    patternsInput.addEventListener("input", () => { repoState.patterns = patternsInput.value; saveRepoPrefs(); });
+    const minLabel = el("label", {}, "Min size (MiB)", el("input", { type: "number", min: "0", step: "1", style: "max-width:140px" }));
+    const minInput = minLabel.querySelector("input");
+    minInput.value = String(repoState.minMb);
+    minInput.addEventListener("input", () => {
+      const value = Number(minInput.value);
+      if (Number.isFinite(value) && value >= 0) { repoState.minMb = value; saveRepoPrefs(); }
+    });
+    const prunePayload = () => ({ repo: repo.path, patterns: repoState.patterns, min_bytes: Math.round(Number(repoState.minMb || 0) * 1024 * 1024) });
+    const scanBtn = el("button", { type: "button", disabled: repoState.busy }, "Scan ignored large files");
+    scanBtn.addEventListener("click", () => runRepoAction("/scan", prunePayload()));
+    const pruneBtn = el("button", { type: "button", class: "danger", disabled: repoState.busy }, "Prune matching ignored files");
+    pruneBtn.addEventListener("click", () => {
+      const payload = prunePayload();
+      if (!String(payload.patterns || "").trim()) { repoState.actionError = "Enter at least one pattern before pruning."; renderRepos(); return; }
+      if (!window.confirm("Delete matching untracked/ignored files above the size threshold? Tracked files are not touched.")) return;
+      runRepoAction("/prune", { ...payload, confirm: true });
+    });
+    pruneCard.append(patternsLabel, minLabel, el("div", { class: "actions" }, scanBtn, pruneBtn));
+    if (repoState.scan) {
+      const scan = repoState.scan;
+      pruneCard.append(el("p", { class: "muted" }, `${Number(scan.total_matches || 0).toLocaleString()} match(es) · ${fmtBytes(scan.total_bytes)} · scanned ${Number(scan.scanned || 0).toLocaleString()} ignored path(s)${scan.truncated ? " · showing largest " + (scan.files || []).length : ""}`));
+      if ((scan.files || []).length) {
+        const list = el("div", { class: "file-list", style: "max-height:280px" });
+        for (const file of (scan.files || []).slice(0, 200)) {
+          list.append(el("div", { class: "branch-row" }, el("code", {}, str(file.path)), el("span", { class: "meta" }, fmtBytes(file.bytes))));
+        }
+        pruneCard.append(list);
+        if ((scan.files || []).length > 200) pruneCard.append(el("p", { class: "muted" }, `…and ${(scan.files || []).length - 200} more in this result; narrow patterns for a shorter list.`));
+      }
+    }
+    box.append(pruneCard);
+  }
+
   function loadStore() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
@@ -520,6 +870,7 @@
     if (links.report) filesCard.append(el("p", {}, el("a", { href: links.report, target: "_blank", rel: "noopener" }, "Live deployment report")));
     if (links.artifacts) filesCard.append(el("p", {}, el("a", { href: links.artifacts, target: "_blank", rel: "noopener" }, "Artifact registry JSON")));
     if (links.worker) filesCard.append(el("p", {}, el("a", { href: links.worker, target: "_blank", rel: "noopener" }, "Live Worker")));
+    if (links.paste_tiles) filesCard.append(el("p", {}, el("a", { href: links.paste_tiles, target: "_blank", rel: "noopener" }, "Paste tiles")));
     box.append(filesCard);
 
     const logCard = el("div", { class: "card" });
@@ -679,6 +1030,7 @@
     renderDynamic();
     if (state.activeTab === "code") renderCode();
     if (state.activeTab === "git") renderGit();
+    if (state.activeTab === "repos") renderRepos();
   }
 
   function setTab(name) {
@@ -690,6 +1042,7 @@
       view.hidden = view.id !== "view-" + name;
     }
     renderActive();
+    if (name === "repos" && !repoState.loaded && !repoState.loading) loadRepos();
   }
 
   // ------------------------------------------------------------------ relay sync
@@ -988,6 +1341,7 @@
 
   async function init() {
     loadStore();
+    loadRepoPrefs();
     bindUi();
 
     const params = new URLSearchParams(location.search);

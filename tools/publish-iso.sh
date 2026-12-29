@@ -63,7 +63,7 @@ say "== verify ISO filesystem + El Torito boot record"
 XORRISO=$(nix eval --raw nixpkgs#xorriso.outPath 2>/dev/null)/bin/xorriso
 [ -x "$XORRISO" ] || { say "publish-iso: xorriso not found at $XORRISO"; exit 1; }
 "$XORRISO" -indev "$ISO" -find / -maxdepth 3 -type f > "$OUT/iso-contents.txt"
-for want in README-DISK.txt boot/vmlinuz boot/initrd.img boot/isolinux/isolinux.bin boot/isolinux/ldlinux.c32; do
+for want in README-DISK.txt boot/vmlinuz boot/initrd.img tools.squashfs boot/isolinux/isolinux.bin boot/isolinux/ldlinux.c32; do
   grep -q "$want" "$OUT/iso-contents.txt" || { say "publish-iso: missing $want in ISO"; cat "$OUT/iso-contents.txt" >&2; exit 1; }
 done
 grep -q '/develop/docs/ISO.md' "$OUT/iso-contents.txt" \
@@ -298,3 +298,11 @@ with open(tmp, "w", encoding="utf-8") as f:
 os.replace(tmp, dest)
 PY
 say "wrote publish/iso-latest.json"
+
+if [ -n "${IA_ACCESS_KEY:-}" ] && [ -n "${IA_SECRET_KEY:-}" ]; then
+  say "== upload ISO to archive.org"
+  "$REPO/tools/publish-archive-org.sh" "$ISO" "${IA_ITEM:-freebuff2-distribution}" || \
+    say "publish-iso: archive.org upload failed (ISO already on IPFS/CF)"
+else
+  say "== archive.org upload skipped: set IA_ACCESS_KEY and IA_SECRET_KEY"
+fi

@@ -1,0 +1,9 @@
+[Unit]
+Description=Package pipeline worker (one crate per run)
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/mdupont/projects/freebuff2
+ExecStart=/bin/bash /home/mdupont/projects/freebuff2/tools/package-pipeline-worker.sh
+User=mdupont

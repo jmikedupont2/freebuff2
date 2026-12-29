@@ -1,0 +1,30 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "disk-usage",
+  "title": "disk usage · chats, code, git projects, URLs",
+  "version": "0.1.0",
+  "description": "Live page over zos-pgvector Postgres tables: chroot disk usage, git project sizes with GitHub links, code directories, chat/pastebin/spool paths, and URLs extracted from README/docs files on disk.",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/disk-usage-tile.py"
+    ],
+    "timeout_ms": 60000
+  },
+  "a11y": [],
+  "tags": [
+    "zos",
+    "pgvector",
+    "inodes",
+    "plocate",
+    "disk",
+    "usage",
+    "git",
+    "code",
+    "chat",
+    "urls",
+    "tile"
+  ],
+  "source": "/home/mdupont/projects/freebuff2/tools/disk-usage-tile.py"
+}

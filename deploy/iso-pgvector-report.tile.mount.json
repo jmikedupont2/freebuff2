@@ -1,0 +1,31 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "iso-pgvector-report",
+  "title": "ISO report \u2014 PostgreSQL + pgvector + zos-pgvector",
+  "version": "0.1.0",
+  "description": "ISO integration report: PostgreSQL 18.7, pgvector 1.0.0, zos-pgvector plugin build and verification.",
+  "provider": {
+    "kind": "exec",
+    "command": [
+      "/usr/bin/python3",
+      "/home/mdupont/projects/freebuff2/tools/paste-tile.py",
+      "--title",
+      "ISO report \u2014 PostgreSQL + pgvector + zos-pgvector",
+      "--paste",
+      "20261222_175206_iso_report_postgresql_pgvector_zos_pgvector_e7uzobssuycr"
+    ],
+    "timeout_ms": 15000
+  },
+  "tags": [
+    "iso",
+    "nixos",
+    "postgresql",
+    "pgvector",
+    "zos-pgvector",
+    "report",
+    "plugin",
+    "paste",
+    "tile"
+  ],
+  "source": "paste:20261222_175206_iso_report_postgresql_pgvector_zos_pgvector_e7uzobssuycr"
+}

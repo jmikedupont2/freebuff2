@@ -1,0 +1,71 @@
+{
+  "name": "zos-repo-manager",
+  "version": "0.1.0",
+  "description": "zos-repo-manager — local git repository manager: view/fetch repos, sizes, branches, stashes, worktrees, scan/prune ignored large files",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/home/mdupont/projects/freebuff2/crates/zos-repo-manager/target/release/libzos_repo_manager.so",
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-repo-manager/src/lib.rs",
+  "build": "cd /home/mdupont/projects/freebuff2 && cargo build --release --locked --manifest-path crates/zos-repo-manager/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "status",
+      "about",
+      "tile",
+      "list",
+      "fetch",
+      "branches",
+      "stash",
+      "scan",
+      "prune",
+      "worktrees"
+    ]
+  },
+  "config": {
+    "repos_dirs": ["."],
+    "worktrees_dir": "freebuff2-worktrees",
+    "patterns": [
+      "target/**",
+      "crates/**/target/**",
+      "publish/work/**",
+      "publish/iso/**",
+      "publish/bootstrap/**",
+      "publish/bootstrap-packages/**",
+      "node_modules/**",
+      ".venv/**",
+      "__pycache__/**",
+      "dist/**",
+      "build/**",
+      "*.pyc",
+      "*.iso",
+      "*.age",
+      "*.tar.gz",
+      "*.tar.xz",
+      "*.tar.zst",
+      "*.zip"
+    ],
+    "min_bytes": 10485760
+  },
+  "integration": {
+    "client": "/selfhost Repos tab",
+    "server": "ipfs-public serve --repos-dir <dir>",
+    "native_cli": "git-backed Repos tab / /api/repos/*",
+    "nora": "cargo add zos-repo-manager --registry nora",
+    "pipelight": "pipelight run repo-manager",
+    "page": "/repo-manager",
+    "github_action": ".github/workflows/repo-manager.yml"
+  },
+  "core": {
+    "source": "crates/zos-repo-manager/src/repo_manager.rs",
+    "native_server": "src/bin/ipfs-public.rs"
+  },
+  "documentation": "docs/REPO_MANAGER.md"
+}
