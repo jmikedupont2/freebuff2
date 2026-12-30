@@ -11,7 +11,7 @@ set -eu
 
 REPO=${1:-/develop}
 OUT=${2:-/out}
-TARGETS=${IN_DISTRO_TARGETS:-"freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-bootstrap zos-pgvector zos-disk-usage zos-disk-usage-wasm cf-deploy cf-deploy-wasm"}
+TARGETS=${IN_DISTRO_TARGETS:-"freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-pgvector zos-disk-usage zos-disk-usage-wasm cf-deploy cf-deploy-wasm"}
 
 log() { printf '[in-distro] %s\n' "$*"; }
 die() { printf '[in-distro] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -99,9 +99,12 @@ done
 
 cp "$work/paths.txt" "$OUT/paths.txt"
 # Collect the ELF (.so and executables) and wasm outputs into a flat tree.
+rm -rf "$OUT/elf" "$OUT/wasm"
 mkdir -p "$OUT/elf" "$OUT/wasm"
 while IFS='=' read -r name path; do
   [ -n "$path" ] && [ -e "$path" ] || continue
+  # Skip the distro/chroot trees: they hold the system toolchain binaries.
+  case "$name" in freebuff2-iso|freebuff2-chroot|freebuff2-chroot-*) continue ;; esac
   if [ -d "$path/lib" ]; then
     for f in "$path/lib"/*.so; do
       [ -e "$f" ] || continue

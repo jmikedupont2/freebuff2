@@ -28,7 +28,7 @@ PHASE=${1:-all}
 say() { printf '[three-phase] %s\n' "$*" >&2; }
 die() { say "ERROR: $*"; exit 1; }
 
-TARGETS="freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-bootstrap zos-pgvector zos-disk-usage zos-disk-usage-wasm cf-deploy cf-deploy-wasm"
+TARGETS="freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-pgvector zos-disk-usage zos-disk-usage-wasm cf-deploy cf-deploy-wasm"
 
 phase1() {
   local out="$OUT_ROOT/phase1"
