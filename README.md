@@ -42,6 +42,7 @@ onto the public IPFS, Cloudflare, and Nora registries.
 | `tools/publish-bootstrap-packages.sh` | Publishes every bootstrap source package and seed binary closure as its own age-encrypted IPFS/Worker object plus a partner package index manifest. |
 | `tools/publish-iso.sh` | Builds the bootable Nix live ISO (`mode=iso`), verifies its ISO contents and El Torito record, age-encrypts it, and publishes the encrypted chunks + manifest. |
 | `docs/BOOTSTRAP.md` | How the bootstrap bundle and individual packages are built, tested via chroot, encrypted, published, shared with partners, and reassembled. |
+| `docs/THREE_PHASE_BOOTSTRAP.md`, `tools/bootstrap-three-phase.sh`, `tools/test-iso-chroot-rebuild.sh`, `tools/in-distro-build.sh` | Three-phase bootstrap: (1) Nix build on the host, (2) rebuild the flake inside a chroot on top of the ISO using only distro tools (Nix, Rust/Cargo, wasm-ld, C toolchain, ELF + wasm outputs), (3) publish to IPFS/Nora and rebuild from the published source. |
 | `docs/ISO.md` | Layout, boot/use instructions, limits, and encrypted publish flow for the first distribution ISO. |
 | `Cargo.toml` | Minimal crate manifest (`freebuff2`) so the source is installable from the Nora cargo registry. |
 

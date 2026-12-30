@@ -76,6 +76,27 @@ commands = [
 ]
 
 [[pipelines]]
+name = "three-phase-bootstrap"
+
+[[pipelines.steps]]
+name = "phase1-nix-build"
+commands = [
+  "./tools/bootstrap-three-phase.sh phase1",
+]
+
+[[pipelines.steps]]
+name = "phase2-chroot-rebuild"
+commands = [
+  "./tools/bootstrap-three-phase.sh phase2",
+]
+
+[[pipelines.steps]]
+name = "phase3-publish-and-rebuild"
+commands = [
+  "./tools/bootstrap-three-phase.sh phase3",
+]
+
+[[pipelines]]
 name = "repo-manager-publish"
 
 [[pipelines.steps]]

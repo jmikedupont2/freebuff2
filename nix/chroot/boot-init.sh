@@ -20,7 +20,9 @@ mount -t devpts devpts /dev/pts 2>/dev/null || true
 mount -t tmpfs tmpfs /tmp 2>/dev/null || true
 chmod 1777 /tmp 2>/dev/null || true
 mkdir -p /dev/pts /dev/shm /run /run/cdrom /run/tools /usr/bin /etc/ssl/certs \
-         /root /build /bootstrap/out 2>/dev/null || true
+         /root /build /bootstrap/out /out /nix/var/nix/db \
+         /nix/var/nix/profiles /nix/var/nix/gcroots 2>/dev/null || true
+chmod 1777 /out 2>/dev/null || true
 
 [ -e /dev/null ] || mknod /dev/null c 1 3 2>/dev/null || true
 [ -e /dev/console ] || mknod /dev/console c 5 1 2>/dev/null || true
@@ -85,8 +87,10 @@ done
 
 banner='freebuff2 bootstrap distribution disk ready.
 Run: /bootstrap/verify.sh    or    /bootstrap/bootstrap.sh all
+Build in distro: /bootstrap/in-distro-build.sh /develop /out
 Sources: /src    Development tree: /develop
-Tools: /usr/bin (curl jq git python3 age sops wrangler cloudflared tofu ssh postgres psql ...)
+Tools: /usr/bin (nix rustc cargo lld cc make git python3 curl jq age sops wrangler cloudflared tofu ssh postgres psql ...)
+Native ELF plugins: /usr/lib/libzos_*.so    wasm plugins: /usr/share/freebuff2/wasm/*.wasm
 Postgres plugin: /usr/lib/libzos_pgvector.so (manifest /usr/share/zos/plugins/zos-pgvector.manifest.json)'
 printf '%s\n' "$banner" > /dev/console 2>/dev/null || true
 for tty in /dev/tty1 /dev/ttyS0; do

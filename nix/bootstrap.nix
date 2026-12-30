@@ -33,9 +33,13 @@
 { version ? "0.1.0"
 , mode ? "rootfs"
 , pkgs ? import (builtins.getFlake "nixpkgs") { system = "x86_64-linux"; }
+, crates ? {}
+, extraTools ? []
 }:
 
 let
+  lib = pkgs.lib;
+  repoSource = import ./repo-source.nix { inherit lib pkgs version; };
   busybox = pkgs.pkgsStatic.busybox;
   bashStatic = pkgs.pkgsStatic.bash;
   # pkgs.tinycc.outPath selects the dev output in nixpkgs; pin the compiler
@@ -73,12 +77,17 @@ let
       build = "built into the freebuff2 live ISO (Nix rustPlatform.buildRustPackage); source at /develop/crates/zos-pgvector";
     }
   ));
+  # The build toolchain is part of the distro: Nix, Rust/Cargo, the wasm
+  # linker, C compiler/binutils/make, and the native ELF + wasm crate outputs.
   liveToolPackages = with pkgs; [
     curl jq gitMinimal python3 age sops wrangler nodejs cloudflared opentofu
     openssh rsync openssl gnupg zstd unzip zip file procps iproute2 iputils
     wget kmod
-  ];
-  liveTools = map binOut liveToolPackages ++ [ postgresWithPgvector zosPgvector ];
+    nix rustc cargo lld stdenv.cc binutils gnumake pkg-config perl
+  ] ++ extraTools;
+  crateTools = builtins.attrValues crates;
+  liveTools = map binOut liveToolPackages ++ crateTools
+    ++ [ postgresWithPgvector zosPgvector ];
   liveToolClosure = pkgs.closureInfo { rootPaths = liveTools ++ [ pkgs.cacert ]; };
   liveToolBinDirs = map (p: "${p}/bin") liveTools;
 
@@ -259,6 +268,7 @@ let
     install -m 644 ${./chroot/env.sh} "$scriptroot/bootstrap/env.sh"
     install -m 755 ${./chroot/bootstrap.sh} "$scriptroot/bootstrap/bootstrap.sh"
     install -m 755 ${./chroot/verify.sh} "$scriptroot/bootstrap/verify.sh"
+    install -m 755 ${../tools/in-distro-build.sh} "$scriptroot/bootstrap/in-distro-build.sh"
     install -m 644 ${./chroot/README} "$scriptroot/bootstrap/README"
     install -m 644 ${osRelease} "$scriptroot/etc/os-release"
     tar --sort=name --mtime=@1 --owner=0 --group=0 --numeric-owner \
@@ -275,8 +285,9 @@ let
     rm -rf "$root"
     mkdir -p "$root/bin" "$root/bootstrap/bin" "$root/dev" "$root/etc" \
              "$root/proc" "$root/root" "$root/src" "$root/sys" "$root/tmp" \
-             "$root/nix/store"
-    chmod 1777 "$root/tmp"
+             "$root/var" "$root/nix/store" "$root/nix/var/nix/db" \
+             "$root/nix/var/nix/profiles" "$root/nix/var/nix/gcroots" "$root/out"
+    chmod 1777 "$root/tmp" "$root/out"
 
     # Stage0: static Nix busybox as rescue shell, with every applet symlinked.
     install -m 755 ${busybox}/bin/busybox "$root/bin/busybox"
@@ -316,6 +327,7 @@ let
     install -m 644 ${./chroot/env.sh} "$root/bootstrap/env.sh"
     install -m 755 ${./chroot/bootstrap.sh} "$root/bootstrap/bootstrap.sh"
     install -m 755 ${./chroot/verify.sh} "$root/bootstrap/verify.sh"
+    install -m 755 ${../tools/in-distro-build.sh} "$root/bootstrap/in-distro-build.sh"
     install -m 644 ${./chroot/README} "$root/bootstrap/README"
     install -m 644 ${osRelease} "$root/etc/os-release"
     echo "freebuff2-bootstrap ${version}" > "$root/etc/freebuff2-bootstrap-version"
@@ -340,22 +352,27 @@ let
     The live initramfs root already contains everything needed to run and
     develop the bootstrap system:
       /bin/busybox, /bin/bash, /bootstrap/bin/{tcc,make}
-      /bootstrap/{bootstrap.sh,verify.sh,env.sh,README,udhcpc.script}
+      /bootstrap/{bootstrap.sh,verify.sh,in-distro-build.sh,env.sh,README,udhcpc.script}
       /src/*.tar.* + SHA256SUMS (all 19 source packages)
-      /develop/ (repo tools, docs, nix/bootstrap.nix, src, assets, manifests)
+      /develop/ (full repo: flake.nix, flake.lock, all crates, docs, tools, nix, src, assets, manifests)
 
     Live tools under /usr/bin, mounted from /tools.squashfs (Terraform is
     intentionally not included):
+      nix rustc cargo lld cc make pkg-config
       curl jq git python3 age sops wrangler node npm cloudflared tofu
       ssh scp rsync openssl gpg zstd zip unzip file ps ip ss wget modprobe
       postgres psql initdb pg_ctl createdb dropdb createuser dropuser
       PostgreSQL 18 includes the pgvector extension (CREATE EXTENSION vector)
       CA certificates at /etc/ssl/certs/ca-certificates.crt
 
-    ZOS Postgres plugin:
-      /usr/lib/libzos_pgvector.so
-      /usr/share/zos/plugins/zos-pgvector.manifest.json
-      source and docs: /develop/crates/zos-pgvector, /develop/docs/ZOS_PGVECTOR.md
+    ELF and wasm outputs:
+      /usr/lib/libzos_*.so, /usr/lib/libipfs_core.so
+      /usr/bin/{zos-bootstrap,zos-disk-usage,cf-deploy}
+      /usr/share/freebuff2/wasm/*.wasm
+      /usr/share/zos/plugins/*.manifest.json
+
+    Rebuild the whole flake inside the distro:
+      /bootstrap/in-distro-build.sh /develop /out
 
     Networking: NIC modules (virtio-net, e1000/e1000e, igb, r8169, etc.) are
     in /lib/modules and /init starts DHCP on the first non-loopback interface.
@@ -373,28 +390,10 @@ let
       gzip -dc /boot/initrd.img | cpio -idmv
   '';
 
-  copyDevelop = ''
-    mkdir -p "$dest/develop/docs" "$dest/develop/tools" "$dest/develop/src" \
-             "$dest/develop/assets" "$dest/develop/nix" "$dest/develop/publish" \
-             "$dest/develop/deploy" "$dest/develop/crates/zos-pgvector/src"
-    install -m 644 ${../README.md} "$dest/develop/README.md"
-    install -m 644 ${../Cargo.toml} "$dest/develop/Cargo.toml"
-    install -m 644 ${../Cargo.lock} "$dest/develop/Cargo.lock"
-    install -m 644 ${../INDEX.md} "$dest/develop/INDEX.md"
-    install -m 644 ${../.gitignore} "$dest/develop/.gitignore"
-    install -m 644 ${../.gitattributes} "$dest/develop/.gitattributes"
-    cp -a ${../tools}/. "$dest/develop/tools/"
-    cp -a ${../docs}/. "$dest/develop/docs/"
-    cp -a ${../src}/. "$dest/develop/src/"
-    cp -a ${../assets}/. "$dest/develop/assets/"
-    cp -a ${../nix}/. "$dest/develop/nix/"
-    install -m 644 ${../deploy/zos-pgvector.manifest.json} "$dest/develop/deploy/zos-pgvector.manifest.json"
-    install -m 644 ${../crates/zos-pgvector/Cargo.toml} "$dest/develop/crates/zos-pgvector/Cargo.toml"
-    install -m 644 ${../crates/zos-pgvector/Cargo.lock} "$dest/develop/crates/zos-pgvector/Cargo.lock"
-    install -m 644 ${../crates/zos-pgvector/README.md} "$dest/develop/crates/zos-pgvector/README.md"
-    cp -a ${../crates/zos-pgvector/src}/. "$dest/develop/crates/zos-pgvector/src/"
-    install -m 644 ${../publish/bootstrap-latest.json} "$dest/develop/publish/bootstrap-latest.json"
-    install -m 644 ${../publish/bootstrap-packages-latest.json} "$dest/develop/publish/bootstrap-packages-latest.json"
+    copyDevelop = ''
+    mkdir -p "$dest/develop"
+    cp -a ${repoSource}/share/freebuff2/repo/. "$dest/develop/"
+    chmod -R u+w "$dest/develop"
   '';
 
   kernel = pkgs.linuxPackages.kernel;
@@ -411,8 +410,10 @@ let
     zstd -dc ${rootfs} | tar -xf - -C "$dest"
     install -m 755 ${./chroot/boot-init.sh} "$dest/init"
     ${copyDevelop}
-    mkdir -p "$dest/dev" "$dest/proc" "$dest/sys" "$dest/tmp" "$dest/run" "$dest/etc"
-    chmod 1777 "$dest/tmp"
+    mkdir -p "$dest/dev" "$dest/proc" "$dest/sys" "$dest/tmp" "$dest/run" "$dest/etc" \
+             "$dest/out" "$dest/nix/var/nix/db" "$dest/nix/var/nix/profiles" \
+             "$dest/nix/var/nix/gcroots"
+    chmod 1777 "$dest/tmp" "$dest/out"
 
     # Minimal boot-time kmod so /init can load NIC/CD/squashfs modules before
     # the live tools layer is mounted.
@@ -506,9 +507,36 @@ PY
       done
     done
 
-    mkdir -p "$root/usr/lib" "$root/usr/share/zos/plugins"
-    ln -sf ${zosPgvector}/lib/libzos_pgvector.so "$root/usr/lib/libzos_pgvector.so"
+    mkdir -p "$root/usr/lib" "$root/usr/share/zos/plugins" \
+             "$root/usr/share/freebuff2/wasm"
+    # Native ELF plugins/binaries and wasm plugins from the flake.
+    for p in ${lib.concatStringsSep " " (crateTools ++ [ zosPgvector ])}; do
+      if [ -d "$p/lib" ]; then
+        for f in "$p/lib"/*; do
+          [ -e "$f" ] || continue
+          ln -sfn "$f" "$root/usr/lib/$(basename "$f")"
+        done
+      fi
+      if [ -d "$p/bin" ]; then
+        for f in "$p/bin"/*; do
+          [ -e "$f" ] || continue
+          ln -sfn "$f" "$root/usr/bin/$(basename "$f")"
+        done
+      fi
+      if [ -d "$p/share/freebuff2/wasm" ]; then
+        for f in "$p/share/freebuff2/wasm"/*.wasm; do
+          [ -e "$f" ] || continue
+          ln -sfn "$f" "$root/usr/share/freebuff2/wasm/$(basename "$f")"
+        done
+      fi
+    done
     install -m 644 ${zosPgvectorManifest} "$root/usr/share/zos/plugins/zos-pgvector.manifest.json"
+    if [ -d ${repoSource}/share/freebuff2/repo/deploy ]; then
+      for f in ${repoSource}/share/freebuff2/repo/deploy/*.manifest.json; do
+        [ -e "$f" ] || continue
+        install -m 644 "$f" "$root/usr/share/zos/plugins/$(basename "$f")"
+      done
+    fi
 
     install -m 644 ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt \
       "$root/etc/ssl/certs/ca-certificates.crt"

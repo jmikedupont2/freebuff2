@@ -35,17 +35,26 @@
           "freebuff2-zos-plugins" = site.packages."zos-plugins";
           "freebuff2-site-data" = site.packages."site-data";
         } // crates.packages;
+        repoSource = import ./nix/repo-source.nix {
+          inherit lib pkgs;
+          version = "0.1.0";
+        };
+        rustTools = [ rustPlatform.rust.rustc rustPlatform.rust.cargo ];
         chroot = import ./nix/chroot.nix {
           inherit lib pkgs;
           siteData = packages.freebuff2-site-data;
           plugins = packages.freebuff2-zos-plugins;
           ipfsPublic = packages.zos-ipfs-public;
           crates = crates.packages;
+          inherit repoSource;
+          extraRuntime = rustTools;
         };
         iso = import ./nix/bootstrap.nix {
           inherit pkgs;
           version = "0.1.0";
           mode = "iso";
+          crates = crates.packages;
+          extraTools = rustTools;
         };
         wasmPackages = lib.filterAttrs (n: _: lib.hasSuffix "-wasm" n) crates.packages;
         wasmBundle = pkgs.runCommand "freebuff2-wasm" { } ''

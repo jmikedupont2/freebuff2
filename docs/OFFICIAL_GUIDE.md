@@ -25,21 +25,24 @@ It has:
 - `/boot/vmlinuz`, `/boot/initrd.img`, `/boot/isolinux/`
 - `/tools.squashfs` — the live tool layer. It mounts at `/run/tools` and is
   linked into `/usr/bin`.
-- `/develop/` — the repo tree: `docs/`, `tools/`, `src/`, `assets/`, `nix/`,
-  `publish/` manifests.
+- `/develop/` — the full repo tree: `flake.nix`, `flake.lock`, crates, docs,
+  tools, src, assets, nix, deploy, and publish manifests.
 - `/src/*.tar.*` — bootstrap source packages.
-- `/bootstrap/` — chroot bootstrap and verify scripts.
+- `/bootstrap/` — chroot bootstrap, verify, and in-distro rebuild scripts.
 
-Tools that are available after boot: `curl`, `jq`, `git`, `python3`, `age`,
-`sops`, `wrangler` + `node`/`npm`, `cloudflared`, `tofu`, `ssh`, `scp`,
-`rsync`, `openssl`, PostgreSQL 18 + pgvector, and `zos-pgvector`.
+Tools that are available after boot: `nix`, `rustc`, `cargo`, `lld`/`wasm-ld`,
+C compiler/binutils, `make`, `pkg-config`, `curl`, `jq`, `git`, `python3`,
+`age`, `sops`, `wrangler` + `node`/`npm`, `cloudflared`, `tofu`, `ssh`,
+`scp`, `rsync`, `openssl`, PostgreSQL 18 + pgvector, and all native ELF
+plugins + wasm plugins from this repo.
 
 Limits:
 
 - BIOS boot only. UEFI is not included.
-- Use 2 GB RAM or more (the initramfs is about 270 MB).
-- Rust is not on the ISO. The repo ships a built `assets/ipfs-core.wasm`.
-- The ISO has no `nix` binary. Build a new ISO or new packages on a Nix host.
+- Use 4 GB RAM or more (the initramfs plus live tool layer carry the build
+  toolchain and all ELF/wasm outputs).
+- The in-distro rebuild needs network access for flake inputs and cargo crates
+  not already in the chroot store. See `docs/THREE_PHASE_BOOTSTRAP.md`.
 
 ## 1. Get the ISO
 

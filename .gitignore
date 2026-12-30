@@ -34,6 +34,7 @@ crates/*/target/
 /publish/bootstrap/
 /publish/bootstrap-packages/
 /publish/iso/
+/publish/three-phase/
 /publish/*.tar.zst
 /publish/*.age
 /publish/*.iso
