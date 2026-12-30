@@ -126,8 +126,9 @@ This:
    ISO chroot, and runs `/bootstrap/in-distro-build.sh` again.
 4. Writes the second in-chroot build to `publish/three-phase/phase3/`.
 
-Use `SKIP_PUBLISH=1` to rebuild from the local source archive without network
-publishing.
+Use `SKIP_PUBLISH=1` to rebuild without network publishing. It creates a fresh
+source archive from git HEAD inside `publish/three-phase/phase3/published/`
+(or uses `SOURCE_TAR=FILE` if set).
 
 ## Run all three phases
 
@@ -155,6 +156,26 @@ publish/three-phase/phase2/wasm/               rebuilt wasm plugins
 publish/three-phase/phase3/ipfs-artifacts.tsv  published ELF/wasm CIDs
 publish/three-phase/phase3/paths.txt           rebuild from published source
 ```
+
+## GitHub Actions
+
+`.github/workflows/three-phase-bootstrap.yml` runs the complete bootstrap in
+one job on pushes to `main` and `workflow_dispatch`:
+
+1. Install Nix and the host ISO extraction tools (`xorriso`, `squashfs-tools`,
+   `cpio`), free disk space, and run `tools/bootstrap-three-phase.sh doctor`.
+2. Phase 1: host Nix build of every flake target.
+3. Phase 2: extract the ISO, chroot into its rootfs, and rebuild all targets
+   with the distro toolchain.
+4. Phase 3: by default run offline (`SKIP_PUBLISH=1`) and rebuild inside a
+   fresh ISO chroot from a source archive of HEAD. Run the workflow manually
+   with the `publish` input enabled on a runner that has the local IPFS API,
+   SOPS registry, and wrangler to run the full IPFS/Nora publish first.
+5. Upload the phase ELF/wasm outputs, `paths.txt`, logs, and `iso.txt` as the
+   `freebuff2-three-phase-<sha>` artifact, and write the status table to the
+   job summary.
+
+The workflow needs no repository secrets for the default offline path.
 
 ## Live ISO
 

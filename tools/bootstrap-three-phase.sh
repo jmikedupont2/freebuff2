@@ -105,8 +105,14 @@ phase3() {
     tarball="$pub"
   else
     say "phase 3: SKIP_PUBLISH=1, rebuilding from local source archive"
-    tarball=$(ls -t "$OUT_ROOT"/phase2/../phase1/freebuff2-*.tar.gz "$REPO"/publish/freebuff2-${VERSION}.tar.gz 2>/dev/null | head -1 || true)
-    [ -n "$tarball" ] || die "no local source archive; run without SKIP_PUBLISH"
+    if [ -n "${SOURCE_TAR:-}" ]; then
+      tarball=$SOURCE_TAR
+    else
+      tarball="$out/published/freebuff2-${VERSION}.tar.gz"
+      say "  creating source archive from HEAD: $tarball"
+      git archive --format=tar --prefix="freebuff2-${VERSION}/" HEAD | gzip -n -9 > "$tarball"
+    fi
+    [ -f "$tarball" ] || die "no local source archive; run without SKIP_PUBLISH or set SOURCE_TAR"
   fi
 
   say "phase 3: rebuild inside chroot on top of ISO from published source"

@@ -1,0 +1,112 @@
+name: Three-phase bootstrap (host Nix, ISO chroot, publish/rebuild)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Phase 3: publish to IPFS/Nora before rebuilding (needs local IPFS + SOPS + wrangler; use a self-hosted runner)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: three-phase-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  three-phase-bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      OUT_ROOT: publish/three-phase
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /opt/hostedtoolcache /usr/local/.ghcup /usr/local/share/dotnet \
+            /opt/az /usr/lib/jvm 2>/dev/null || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = auto
+
+      - name: Install host ISO extraction tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso squashfs-tools cpio gzip
+
+      - name: Check bootstrap prerequisites
+        run: tools/bootstrap-three-phase.sh doctor
+
+      - name: Phase 1 — host Nix build (ISO, chroot, wasm, ELF)
+        run: tools/bootstrap-three-phase.sh phase1
+
+      - name: Phase 2 — rebuild flake in chroot on top of the ISO
+        run: tools/bootstrap-three-phase.sh phase2
+
+      - name: Phase 3 — publish or rebuild from source inside ISO chroot
+        env:
+          SKIP_PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) && '0' || '1' }}
+        run: tools/bootstrap-three-phase.sh phase3
+
+      - name: Show bootstrap status
+        if: always()
+        run: tools/bootstrap-three-phase.sh status
+
+      - name: Upload phase results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff2-three-phase-${{ github.sha }}
+          path: |
+            publish/three-phase/phase1/paths.txt
+            publish/three-phase/phase1/iso.txt
+            publish/three-phase/phase2/paths.txt
+            publish/three-phase/phase2/iso.txt
+            publish/three-phase/phase2/elf/
+            publish/three-phase/phase2/wasm/
+            publish/three-phase/phase2/in-distro-build.log
+            publish/three-phase/phase3/paths.txt
+            publish/three-phase/phase3/iso.txt
+            publish/three-phase/phase3/elf/
+            publish/three-phase/phase3/wasm/
+            publish/three-phase/phase3/ipfs-artifacts.tsv
+            publish/three-phase/phase3/in-distro-build.log
+          if-no-files-found: warn
+
+      - name: Write workflow summary
+        if: always()
+        env:
+          SKIP_PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) && '0' || '1' }}
+        run: |
+          {
+            echo "## freebuff2 three-phase bootstrap"
+            echo ""
+            echo "- Phase 1: host Nix build of all flake targets (ISO, chroot, ELF, wasm)."
+            echo "- Phase 2: rebuild inside a chroot on top of the ISO using only distro tools."
+            if [ "${SKIP_PUBLISH:-1}" = "1" ]; then
+              echo "- Phase 3: offline rebuild inside the ISO chroot from a source archive of HEAD."
+              echo "- Publish skipped: rerun with workflow input \`publish\` on a runner with local IPFS, SOPS and wrangler to publish to IPFS/Nora first."
+            else
+              echo "- Phase 3: publish to IPFS/Nora, then rebuild inside the ISO chroot from the published source."
+            fi
+            echo ""
+            echo '```text'
+            tools/bootstrap-three-phase.sh status || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
