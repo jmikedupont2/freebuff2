@@ -226,8 +226,7 @@ doctor() {
       fail=1
     fi
   else
-    printf 'FAIL phase1-iso (run phase1 first)\n'
-    fail=1
+    printf 'info phase1-iso (not built yet; phase1 builds it)\n'
   fi
   return "$fail"
 }

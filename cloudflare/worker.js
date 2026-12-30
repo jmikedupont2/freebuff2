@@ -98,6 +98,14 @@ async function diskUsageTile(request, env, url) {
       headers: h,
     });
   } catch (err) {
+    // Workers disallows dynamic WebAssembly code generation in some runtimes.
+    // Fall back to the static page, which renders the same Rust/WASM module in
+    // the browser from /disk-usage-data.json.
+    const fallback = await env.ASSETS.fetch(new Request(new URL("/disk-usage.html", url.origin).toString()));
+    if (fallback.ok) {
+      const h = cors(new Headers({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }));
+      return new Response(request.method === "HEAD" ? null : fallback.body, { status: 200, headers: h });
+    }
     return new Response(`disk usage tile failed: ${err}\n`, {
       status: 500,
       headers: cors(new Headers({ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" })),
