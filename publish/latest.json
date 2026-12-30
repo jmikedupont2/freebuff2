@@ -1,24 +1,17 @@
 {
   "name": "freebuff2",
   "version": "0.1.0",
-  "published_at": "2026-12-30T17:21:32Z",
+  "published_at": "2026-12-30T18:10:52Z",
   "github": "https://github.com/jmikedupont2/freebuff2",
   "nora_index": "sparse+https://solana.solfunmeme.com/nora/cargo/index/",
   "nora": "https://solana.solfunmeme.com/nora/cargo/api/v1/crates/freebuff2/0.1.0/download",
   "files": [
     {
-      "cid": "bafkreiajxxdjwigopuwa6c7u2r477mw73lwddyvpouk3seu7yxlzhek2sm",
+      "cid": "bafkreigkkl55yu5ypy7koaev2dhxjji4cuaczlsutmpnbmt3z2gneqhqvq",
       "name": "freebuff2-0.1.0.tar.gz",
-      "bytes": 10420963,
+      "bytes": 10421369,
       "type": "application/x-gzip",
-      "url": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreiajxxdjwigopuwa6c7u2r477mw73lwddyvpouk3seu7yxlzhek2sm"
-    },
-    {
-      "cid": "bafkreiddm3e4gdiyittjdf7jxj6qftv7ty2runf3rwfyozfczma4jsezay",
-      "name": "freebuff2-0.1.0.crate",
-      "bytes": 18696,
-      "type": "application/octet-stream",
-      "url": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreiddm3e4gdiyittjdf7jxj6qftv7ty2runf3rwfyozfczma4jsezay"
+      "url": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreigkkl55yu5ypy7koaev2dhxjji4cuaczlsutmpnbmt3z2gneqhqvq"
     }
   ]
 }
