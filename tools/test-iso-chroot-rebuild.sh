@@ -126,8 +126,10 @@ if [ "$rc" != "0" ]; then
 fi
 
 [ -f "$ROOT/out/paths.txt" ] || die "in-chroot build produced no /out/paths.txt"
+rm -rf "$OUT_DIR/elf" "$OUT_DIR/wasm"
 mkdir -p "$OUT_DIR/elf" "$OUT_DIR/wasm"
 cp -a "$ROOT/out/." "$OUT_DIR/"
+chmod -R u+w "$OUT_DIR/elf" "$OUT_DIR/wasm" 2>/dev/null || true
 printf '%s\n' "$ISO" > "$OUT_DIR/iso.txt"
 say "collected phase-2 outputs in $OUT_DIR"
 say "ELF files: $(find "$OUT_DIR/elf" -maxdepth 1 -type f | wc -l), wasm files: $(find "$OUT_DIR/wasm" -maxdepth 1 -type f | wc -l)"
