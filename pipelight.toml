@@ -17,6 +17,8 @@ commands = [
   "cargo test --locked --manifest-path crates/zos-diagonalize/Cargo.toml",
   "cargo test --locked --manifest-path crates/zos-pgvector/Cargo.toml",
   "cargo test --locked --manifest-path crates/zos-plantuml/Cargo.toml",
+  "cargo test --locked --manifest-path crates/kant-share/Cargo.toml",
+  "cargo test --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml",
 ]
 
 [[pipelines.steps]]
@@ -30,6 +32,7 @@ commands = [
   "cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml",
   "cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml",
   "cargo build --release --locked --manifest-path crates/zos-plantuml/Cargo.toml",
+  "cargo build --release --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml",
 ]
 
 [[pipelines.steps]]
@@ -50,7 +53,7 @@ name = "nix-release"
 [[pipelines.steps]]
 name = "nix-build"
 commands = [
-  "nix build --no-link --print-out-paths .#freebuff2-iso .#freebuff2-chroot .#freebuff2-wasm .#freebuff2-site-data .#freebuff2-zos-plugins .#freebuff2-site-assets .#zos-nora .#zos-ipfs-public .#zos-bootstrap .#zos-pipelight .#zos-diagonalize .#zos-plantuml .#zos-repo-manager .#ipfs-core .#zos-pgvector .#cf-deploy .#cf-deploy-wasm",
+  "nix build --no-link --print-out-paths .#freebuff2-iso .#freebuff2-chroot .#freebuff2-wasm .#freebuff2-site-data .#freebuff2-zos-plugins .#freebuff2-site-assets .#zos-nora .#zos-ipfs-public .#zos-bootstrap .#zos-pipelight .#zos-diagonalize .#zos-plantuml .#zos-repo-manager .#ipfs-core .#zos-pgvector .#zos-disk-usage .#zos-disk-usage-wasm .#cf-deploy .#cf-deploy-wasm",
 ]
 
 [[pipelines.steps]]

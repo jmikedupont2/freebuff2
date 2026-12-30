@@ -1,0 +1,57 @@
+{
+  "name": "zos-disk-usage",
+  "version": "0.1.0",
+  "description": "zos-disk-usage — disk usage tile over Postgres zos_inodes: native ZOS FFI plugin, Worker wasm server, Cloudflare static wasm client, and native private-chat encrypted IPFS data shares (KZPUB1/KZC1)",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/home/mdupont/projects/freebuff2/crates/zos-disk-usage/target/release/libzos_disk_usage.so",
+  "native-bin": "/home/mdupont/projects/freebuff2/crates/zos-disk-usage/target/release/zos-disk-usage",
+  "wasm": "/home/mdupont/projects/freebuff2/assets/disk-usage.wasm",
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-disk-usage/src/lib.rs",
+  "build": "cd /home/mdupont/projects/freebuff2 && cargo build --release --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml",
+  "build-wasm": "cd /home/mdupont/projects/freebuff2 && CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER=wasm-ld cargo build --release --locked --lib --target wasm32-unknown-unknown --manifest-path crates/zos-disk-usage/Cargo.toml && cp crates/zos-disk-usage/target/wasm32-unknown-unknown/release/zos_disk_usage.wasm assets/disk-usage.wasm",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "status",
+      "about",
+      "tile",
+      "config",
+      "data",
+      "snapshot",
+      "render",
+      "response",
+      "reports",
+      "share",
+      "join",
+      "read",
+      "fetch",
+      "invite"
+    ],
+    "wasm": [
+      "disk_usage_alloc",
+      "disk_usage_free",
+      "disk_usage_health",
+      "disk_usage_render",
+      "disk_usage_response"
+    ]
+  },
+  "integration": {
+    "tile": "/tile/disk-usage",
+    "native-cli": "crates/zos-disk-usage/target/release/zos-disk-usage",
+    "worker": "cloudflare/worker.js instantiates /disk-usage.wasm and renders from /disk-usage-data.json",
+    "static-client": "assets/disk-usage.html + assets/disk-usage.js + assets/disk-usage.wasm",
+    "snapshot": "crates/zos-disk-usage/target/release/zos-disk-usage snapshot --out assets/disk-usage-data.json",
+    "reports": "crates/zos-disk-usage/target/release/zos-disk-usage reports /tmp/disk-usage-reports",
+    "share": "crates/zos-disk-usage/target/release/zos-disk-usage share --fresh --as alice (KZPUB1/KZC1 private room + IPFS ciphertext + loader invite link)",
+    "share-code": "crates/kant-share/src/lib.rs (reuses crates/ipfs-core)"
+  },
+  "documentation": "docs/ZOS_PGVECTOR.md"
+}

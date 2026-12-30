@@ -58,7 +58,7 @@
           <h1>freebuff2 wasm plugins</h1><ul>
           <li>zos-nora.wasm</li><li>zos-ipfs-public.wasm</li><li>zos-bootstrap.wasm</li>
           <li>zos-pipelight.wasm</li><li>zos-diagonalize.wasm</li><li>zos-plantuml.wasm</li>
-          <li>zos-repo-manager.wasm</li><li>ipfs-core.wasm</li></ul>
+          <li>zos-repo-manager.wasm</li><li>ipfs-core.wasm</li><li>zos-disk-usage.wasm</li></ul>
           EOF
         '';
       in

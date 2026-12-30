@@ -232,6 +232,15 @@ def main() -> int:
     selfhost_html = selfhost_html.replace('src="/selfhost.js"', 'src="./selfhost.js"')
     repo_manager_html = (root / "assets" / "repo-manager.html").read_bytes()
     repo_manager_doc = (root / "docs" / "REPO_MANAGER.md").read_bytes()
+    disk_usage_html_path = root / "assets" / "disk-usage.html"
+    disk_usage_html = disk_usage_html_path.read_text(encoding="utf-8") if disk_usage_html_path.is_file() else ""
+    if disk_usage_html:
+        disk_usage_html = (
+            disk_usage_html.replace('src="/disk-usage.js"', 'src="./disk-usage.js"')
+            .replace('"/disk-usage.wasm"', '"./disk-usage.wasm"')
+            .replace('"/disk-usage-data.json"', '"./disk-usage-data.json"')
+            .replace('href="/tile/disk-usage"', f'href="{esc(base)}/tile/disk-usage"')
+        )
 
     if out.exists():
         for old in out.iterdir():
@@ -252,6 +261,12 @@ def main() -> int:
     (out / "chat.html").write_text(chat_html, encoding="utf-8")
     (out / "chat.js").write_bytes(chat_js)
     (out / "ipfs-core.wasm").write_bytes(wasm)
+    for du_name in ("disk-usage.js", "disk-usage.wasm", "disk-usage-data.json"):
+        du_src = root / "assets" / du_name
+        if du_src.is_file():
+            (out / du_name).write_bytes(du_src.read_bytes())
+    if disk_usage_html:
+        (out / "disk-usage.html").write_text(disk_usage_html, encoding="utf-8")
     (out / CF_BUNDLE_NAME).write_bytes(cf_bundle)
     (out / RS_BUNDLE_NAME).write_bytes(rs_bundle)
 

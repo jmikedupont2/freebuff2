@@ -3,12 +3,11 @@
   "name": "disk-usage",
   "title": "disk usage · chats, code, git projects, URLs",
   "version": "0.1.0",
-  "description": "Live page over zos-pgvector Postgres tables: chroot disk usage, git project sizes with GitHub links, code directories, chat/pastebin/spool paths, and URLs extracted from README/docs files on disk.",
+  "description": "Live page over zos-pgvector Postgres tables: chroot disk usage, git project sizes with GitHub links, code directories, chat/pastebin/spool paths, and URLs extracted from README/docs files on disk. Implemented in Rust (native zos plugin/ELF + wasm for Worker/static). Native share/join/read/fetch operations share encrypted disk data in a private Kant chat room via KZPUB1/KZC1 on IPFS.",
   "provider": {
     "kind": "exec",
     "command": [
-      "/usr/bin/python3",
-      "/home/mdupont/projects/freebuff2/tools/disk-usage-tile.py"
+      "/home/mdupont/projects/freebuff2/crates/zos-disk-usage/target/release/zos-disk-usage"
     ],
     "timeout_ms": 60000
   },
@@ -24,7 +23,9 @@
     "code",
     "chat",
     "urls",
-    "tile"
+    "tile",
+    "rust",
+    "wasm"
   ],
-  "source": "/home/mdupont/projects/freebuff2/tools/disk-usage-tile.py"
+  "source": "/home/mdupont/projects/freebuff2/crates/zos-disk-usage"
 }

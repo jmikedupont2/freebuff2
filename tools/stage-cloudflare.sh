@@ -13,11 +13,23 @@ if [ ! -f assets/ipfs-core.wasm ]; then
   echo "stage-cloudflare: assets/ipfs-core.wasm missing; run tools/build-wasm.sh first" >&2
   exit 1
 fi
+if [ ! -f assets/disk-usage.wasm ]; then
+  echo "stage-cloudflare: assets/disk-usage.wasm missing; run tools/build-wasm.sh first" >&2
+  exit 1
+fi
+if [ ! -f assets/disk-usage-data.json ]; then
+  echo "stage-cloudflare: assets/disk-usage-data.json missing; run crates/zos-disk-usage/target/release/zos-disk-usage snapshot --out assets/disk-usage-data.json" >&2
+  exit 1
+fi
 
 mkdir -p cloudflare/assets/files cloudflare/assets/nix
 cp assets/chat.html cloudflare/assets/chat.html
 cp assets/chat.js cloudflare/assets/chat.js
 cp assets/ipfs-core.wasm cloudflare/assets/ipfs-core.wasm
+cp assets/disk-usage.html cloudflare/assets/disk-usage.html
+cp assets/disk-usage.js cloudflare/assets/disk-usage.js
+cp assets/disk-usage.wasm cloudflare/assets/disk-usage.wasm
+cp assets/disk-usage-data.json cloudflare/assets/disk-usage-data.json
 if [ ! -f cloudflare/assets/files/.gitkeep ]; then
   touch cloudflare/assets/files/.gitkeep
 fi

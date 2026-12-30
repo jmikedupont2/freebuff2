@@ -312,25 +312,74 @@ depth and speed through `zos_plugin_tables` for the PostgreSQL planner.
 
 ## Disk usage tile
 
-`tools/disk-usage-tile.py` is a live `kant-tile/1` exec tile over the loaded
-Postgres tables. It renders a merged **Projects** tab (top git repositories by
-size, with GitHub/plocate links), chroot disk usage, code directories,
+`crates/zos-disk-usage` is the Rust implementation of the disk-usage tile and
+reports (replaces the old Python exec tile). It builds three outputs from one
+source:
+
+- `libzos_disk_usage.so` — native ZOS FFI cdylib plugin (`zos invoke zos-disk-usage ...`).
+- `zos-disk-usage` — native ELF binary for `kant-tile/1` exec requests, snapshots, and Markdown reports.
+- `zos_disk_usage.wasm` (`assets/disk-usage.wasm`) — wasm module for the Cloudflare Worker server-side render and the Cloudflare static client (`assets/disk-usage.html` + `assets/disk-usage.js`).
+
+The tile renders a merged **Projects** tab (top git repositories by size, with
+GitHub/plocate links), chroot disk usage, code directories,
 chat/pastebin/spool paths, and URLs extracted from README/docs files on disk.
 The old `?tab=git` alias maps to `?tab=projects`. The mount descriptor is
 `deploy/disk-usage.tile.mount.json` (installed as `/tile/disk-usage` in the
 local tile mounts):
 
 ```bash
+cargo build --release --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml
 echo '{"mount":"disk-usage","query":{"tab":"projects","q":"chroot-ci"}}' \
-  | python3 tools/disk-usage-tile.py
+  | crates/zos-disk-usage/target/release/zos-disk-usage
 curl -fsS 'http://127.0.0.1:8090/tile/disk-usage?fresh=1'
+
+# Worker/static snapshot + Markdown reports
+crates/zos-disk-usage/target/release/zos-disk-usage snapshot --out assets/disk-usage-data.json
+crates/zos-disk-usage/target/release/zos-disk-usage reports /tmp/disk-usage-reports
 ```
 
-It queries `zos_inodes`, `zos_chroots`, `zos_plocate_paths`, and
+Native queries `zos_inodes`, `zos_chroots`, `zos_plocate_paths`, and
 `zos_plugin_tables` with parallel workers disabled. When run by the tile host
 service user (`kant`), the Postgres role must have `SELECT` on those tables
 (the local setup grants `kant` read-only access). Results are cached in
-`/tmp` for 30 seconds to keep repeat requests fast.
+`/tmp/disk-usage-tile-data-<uid>.json` for 30 seconds. The wasm module has no
+Postgres access: it renders the JSON snapshot produced by the native binary and
+is used by Worker `/tile/disk-usage` and by the static client at `/disk-usage`
+(`/disk-usage.wasm` + `/disk-usage-data.json`).
+
+### Share disk data in a private chat
+
+`crates/kant-share` is the reusable native share helper for plugins. It reuses
+`crates/ipfs-core` for invites, room ids, and witnessed chat lines, and keeps
+the same `KZPUB1` / `KZC1` formats as `kant-chat` and the browser loader.
+
+`zos-disk-usage share` captures the live JSON snapshot (or input `data`),
+encrypts it with a fresh 32-byte XChaCha20-Poly1305 key, publishes only the
+ciphertext as a raw CIDv1 in the IPFS Worker assets, creates a fresh private
+room, and posts one `KZPUB1 <json>` key-share line. It returns an invite link
+(`https://<worker>/loader#<kzinvite>`). The room secret stays in the link
+fragment and in the local state file (mode 0600). A recipient opens the link,
+chats in the room, and decrypts the disk data in the browser; or uses the
+native CLI:
+
+```bash
+# dry run, no network/deploy
+crates/zos-disk-usage/target/release/zos-disk-usage share --dry-run --state /tmp/du-chat.json
+# live share (defaults to the ipfs-public Worker/loader; state in
+# ~/.config/zos/disk-usage-chat.json or ZOS_DISK_USAGE_CHAT)
+crates/zos-disk-usage/target/release/zos-disk-usage share --fresh --as alice --out /tmp/share.json
+crates/zos-disk-usage/target/release/zos-disk-usage join '<invite-link>' --state /tmp/friend.json --as bob
+crates/zos-disk-usage/target/release/zos-disk-usage read --state /tmp/friend.json
+crates/zos-disk-usage/target/release/zos-disk-usage fetch --state /tmp/friend.json --out /tmp/disk.json
+```
+
+Plugin operations `share`, `join`, `read`, `fetch`, and `invite` take the same
+JSON fields (`state`, `relay`, `loader`, `peer`/`as`, `cf_root`, `cf_url`,
+`ipfs_url`, `dry_run`, `new_room`, `deploy`, `key`, `nonce`). Environment
+overrides: `ZOS_DISK_USAGE_CHAT`/`ZOS_SHARE_STATE`, `ZOS_SHARE_RELAY`,
+`ZOS_SHARE_LOADER`, `IPFS_PUBLIC_ROOT`, `IPFS_PUBLIC_BASE`,
+`KANT_SOPS_REGISTRY`, `IPFS_URL`. Use `--no-deploy` (`deploy: false`) to stage
+the ciphertext without running `wrangler deploy`.
 
 ## Safety and configuration
 

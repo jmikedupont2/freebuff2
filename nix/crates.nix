@@ -13,6 +13,7 @@ let
     { dir = "crates/zos-repo-manager";     lib = "libzos_repo_manager.so"; }
     { dir = "crates/ipfs-core";            lib = "libipfs_core.so"; }
     { dir = "crates/zos-pgvector";         lib = "libzos_pgvector.so"; }
+    { dir = "crates/zos-disk-usage";       lib = "libzos_disk_usage.so"; features = "--features cli"; }
     { dir = "crates/cf-deploy";            lib = "libcf_deploy.so"; features = "--features cli"; }
   ];
 
@@ -86,6 +87,7 @@ let
     { dir = "crates/zos-plantuml";      wasm = "zos_plantuml.wasm"; }
     { dir = "crates/zos-repo-manager";  wasm = "zos_repo_manager.wasm"; }
     { dir = "crates/ipfs-core";         wasm = "ipfs_core.wasm"; }
+    { dir = "crates/zos-disk-usage";    wasm = "zos_disk_usage.wasm"; }
     { dir = "crates/cf-deploy";         wasm = "cf_deploy.wasm"; }
   ];
 

@@ -19,6 +19,7 @@ let
       { name = "zos-repo-manager";        lib = "libzos_repo_manager.so";        wasm = "zos-repo-manager.wasm"; }
       { name = "ipfs-core";               lib = "libipfs_core.so";               wasm = "ipfs-core.wasm"; }
       { name = "zos-pgvector";            lib = "libzos_pgvector.so";            wasm = null; }
+      { name = "zos-disk-usage";          lib = "libzos_disk_usage.so";          wasm = "zos-disk-usage.wasm"; }
     ];
   };
 
@@ -49,6 +50,7 @@ let
       cp $src/zos-plantuml.wasm $out/share/freebuff2/plugins/
       cp $src/zos-repo-manager.wasm $out/share/freebuff2/plugins/
       cp $src/ipfs-core.wasm $out/share/freebuff2/plugins/
+      cp $src/disk-usage.wasm $out/share/freebuff2/plugins/zos-disk-usage.wasm
       cat ${writeText "manifest.json" manifest} > $out/share/freebuff2/plugins/manifest.json
     '';
     meta = { description = "Nix-built wasm ZOS plugins + manifest."; };

@@ -17,6 +17,94 @@ const CHAT_DEFAULT_RELAY = "/relay";
 let manifestCache = null;
 let manifestAt = 0;
 
+// Disk-usage tile: the Worker instantiates the Rust/WASM module
+// (/disk-usage.wasm) and uses it as the server-side renderer over the JSON
+// snapshot (/disk-usage-data.json) produced by the native zos-disk-usage binary.
+const DISK_USAGE_TTL_MS = 15000;
+const duTextEncoder = new TextEncoder();
+const duTextDecoder = new TextDecoder();
+let duExports = null;
+let duWasmPromise = null;
+let duData = null;
+let duDataAt = 0;
+
+async function ensureDiskUsageWasm(env) {
+  if (duExports) return duExports;
+  if (!duWasmPromise) {
+    duWasmPromise = (async () => {
+      const res = await env.ASSETS.fetch("https://assets.local/disk-usage.wasm");
+      if (!res.ok) throw new Error(`disk-usage.wasm missing (HTTP ${res.status})`);
+      const { instance } = await WebAssembly.instantiate(await res.arrayBuffer(), {});
+      duExports = instance.exports;
+      return duExports;
+    })();
+  }
+  try {
+    return await duWasmPromise;
+  } catch (err) {
+    duWasmPromise = null;
+    throw err;
+  }
+}
+
+async function diskUsageData(env) {
+  const now = Date.now();
+  if (duData && now - duDataAt < DISK_USAGE_TTL_MS) return duData;
+  const res = await env.ASSETS.fetch("https://assets.local/disk-usage-data.json");
+  if (!res.ok) return new Uint8Array(0);
+  duData = new Uint8Array(await res.arrayBuffer());
+  duDataAt = now;
+  return duData;
+}
+
+function duAlloc(ex, bytes) {
+  const len = Math.max(bytes.length, 1);
+  const ptr = Number(ex.disk_usage_alloc(len));
+  new Uint8Array(ex.memory.buffer, ptr, bytes.length).set(bytes);
+  return [ptr, len];
+}
+
+function duRead(ex, ptr) {
+  if (!ptr) return "";
+  const total = Number(new DataView(ex.memory.buffer).getBigUint64(ptr, true));
+  const payloadLen = Math.max(total - 8, 0);
+  const text = duTextDecoder.decode(new Uint8Array(ex.memory.buffer, ptr + 8, payloadLen));
+  ex.disk_usage_free(ptr, total);
+  return text;
+}
+
+async function diskUsageTile(request, env, url) {
+  try {
+    const ex = await ensureDiskUsageWasm(env);
+    const dataBytes = await diskUsageData(env);
+    const reqBytes = duTextEncoder.encode(JSON.stringify({
+      query: {
+        q: url.searchParams.get("q") || "",
+        tab: url.searchParams.get("tab") || "all",
+        fresh: url.searchParams.get("fresh") || "",
+      },
+    }));
+    const [rp, rAlloc] = duAlloc(ex, reqBytes);
+    const [dp, dAlloc] = duAlloc(ex, dataBytes);
+    const out = duRead(ex, ex.disk_usage_response(rp, reqBytes.length, dp, dataBytes.length));
+    ex.disk_usage_free(rp, rAlloc);
+    ex.disk_usage_free(dp, dAlloc);
+    const parsed = JSON.parse(out);
+    const h = cors(new Headers(parsed.headers || {}));
+    h.set("Content-Type", parsed.content_type || "text/html; charset=utf-8");
+    h.set("Cache-Control", "no-cache");
+    return new Response(request.method === "HEAD" ? null : (parsed.body || ""), {
+      status: parsed.status || 200,
+      headers: h,
+    });
+  } catch (err) {
+    return new Response(`disk usage tile failed: ${err}\n`, {
+      status: 500,
+      headers: cors(new Headers({ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" })),
+    });
+  }
+}
+
 async function manifest(env) {
   const now = Date.now();
   if (manifestCache && now - manifestAt < MANIFEST_TTL_MS) return manifestCache;
@@ -76,6 +164,29 @@ export default {
       const h = cors(new Headers(res.headers));
       h.set("Content-Type", assetPath.endsWith(".wasm") ? "application/wasm" : "text/javascript; charset=utf-8");
       h.set("Cache-Control", "no-cache");
+      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
+    }
+    if (url.pathname === "/tile/disk-usage" || url.pathname === "/tile/disk-usage/") {
+      return diskUsageTile(request, env, url);
+    }
+    if (
+      url.pathname === "/disk-usage" || url.pathname === "/disk-usage/" ||
+      url.pathname === "/disk-usage.html" || url.pathname === "/disk-usage.js" ||
+      url.pathname === "/disk-usage.wasm" || url.pathname === "/disk-usage-data.json"
+    ) {
+      const assetPath = url.pathname === "/disk-usage" || url.pathname === "/disk-usage/" ? "/disk-usage.html" : url.pathname;
+      const res = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString()));
+      if (!res.ok) {
+        return new Response("disk usage asset missing\n", { status: 404, headers: cors(new Headers({ "Content-Type": "text/plain" })) });
+      }
+      const h = cors(new Headers(res.headers));
+      h.set(
+        "Content-Type",
+        assetPath.endsWith(".wasm") ? "application/wasm" :
+          assetPath.endsWith(".js") ? "text/javascript; charset=utf-8" :
+            assetPath.endsWith(".json") ? "application/json; charset=utf-8" : "text/html; charset=utf-8"
+      );
+      h.set("Cache-Control", assetPath.endsWith(".json") ? "no-store" : "no-cache");
       return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers: h });
     }
     if (url.pathname === "/tiles" || url.pathname === "/tiles/" || url.pathname === "/tiles.html") {

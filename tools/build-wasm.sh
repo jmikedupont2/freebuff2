@@ -50,3 +50,14 @@ fi
 install -m 644 "$wasm" assets/ipfs-core.wasm
 echo "built $wasm -> assets/ipfs-core.wasm ($(stat -c %s assets/ipfs-core.wasm) bytes)"
 sha256sum assets/ipfs-core.wasm
+
+"$cargo_bin" build --manifest-path crates/zos-disk-usage/Cargo.toml \
+  --lib --target wasm32-unknown-unknown --release --locked "$@"
+disk_wasm="crates/zos-disk-usage/target/wasm32-unknown-unknown/release/zos_disk_usage.wasm"
+if [ ! -f "$disk_wasm" ]; then
+  echo "build-wasm: expected $disk_wasm was not produced" >&2
+  exit 1
+fi
+install -m 644 "$disk_wasm" assets/disk-usage.wasm
+echo "built $disk_wasm -> assets/disk-usage.wasm ($(stat -c %s assets/disk-usage.wasm) bytes)"
+sha256sum assets/disk-usage.wasm

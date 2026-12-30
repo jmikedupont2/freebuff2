@@ -240,6 +240,17 @@ pub fn derive_room(secret_hex: &str) -> Option<String> {
     Some(witness_hex(&secret))
 }
 
+/// Build the `kzinvite` code that belongs after `#` in a room invite link.
+pub fn encode_invite(relay: &str, secret: &[u8], peer: &str) -> String {
+    [
+        bytes_to_hex(&field_bytes("kzinvite")),
+        bytes_to_hex(&field_bytes(relay.trim_end_matches('/'))),
+        bytes_to_hex(secret),
+        bytes_to_hex(&field_bytes(peer)),
+    ]
+    .join(":")
+}
+
 // ---------------------------------------------------------------- room lines
 
 #[derive(Debug, Clone, PartialEq, Eq)]

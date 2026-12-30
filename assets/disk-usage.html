@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>disk usage · chats, code, git projects, URLs</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; padding:24px; background:#0b0d10; color:#d7dde5; font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  a { color:#6fd3ff; }
+</style>
+</head>
+<body>
+<p>Loading Rust/WASM disk usage tile…</p>
+<p><a href="/tile/disk-usage">Worker-rendered tile</a> · <a href="/">Gateway</a></p>
+<script>
+  window.DISK_USAGE_WASM = "/disk-usage.wasm";
+  window.DISK_USAGE_DATA = "/disk-usage-data.json";
+</script>
+<script src="/disk-usage.js"></script>
+</body>
+</html>
