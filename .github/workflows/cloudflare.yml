@@ -191,7 +191,7 @@ jobs:
           jq -e '(.sync.room | length) == 64 and (.files | length) > 0 and (.git.bundle.path | length) > 0' /tmp/freebuff2-selfhost-data.json >/dev/null
           curl -fsS "$PUBLIC_BASE/repo-manager" -o /tmp/freebuff2-repo-manager.html
           grep -q 'freebuff2 repo manager' /tmp/freebuff2-repo-manager.html
-          curl -fsS "$PUBLIC_BASE/tile/disk-usage?tab=projects" -o /tmp/freebuff2-disk-usage.html
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 2 "$PUBLIC_BASE/tile/disk-usage?tab=projects" -o /tmp/freebuff2-disk-usage.html
           grep -q 'disk usage' /tmp/freebuff2-disk-usage.html
           curl -fsS "$PUBLIC_BASE/disk-usage-data.json" -o /tmp/freebuff2-disk-usage-data.json
           jq -e 'has("chroots") and has("repos") and has("urls")' /tmp/freebuff2-disk-usage-data.json >/dev/null

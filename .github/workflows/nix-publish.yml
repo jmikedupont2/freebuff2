@@ -40,23 +40,23 @@ jobs:
               freebuff2-iso)
                 cp "$out" dist/freebuff2-distribution.iso ;;
               freebuff2-wasm)
-                cp -L "$out/share/freebuff2/wasm/"*.wasm dist/wasm/
-                cp "$out/share/freebuff2/wasm/index.html" dist/wasm/
-                [ -f assets/nora-wasm-status.html ] && cp assets/nora-wasm-status.html dist/wasm/ || true ;;
+                cp -fL "$out/share/freebuff2/wasm/"*.wasm dist/wasm/
+                cp -f "$out/share/freebuff2/wasm/index.html" dist/wasm/
+                [ -f assets/nora-wasm-status.html ] && cp -f assets/nora-wasm-status.html dist/wasm/ || true ;;
               freebuff2-chroot)
-                cp -rL "$out/." dist/chroot/ ;;
+                cp -rfL "$out/." dist/chroot/ ;;
               freebuff2-site-data|freebuff2-zos-plugins|freebuff2-site-assets)
-                cp -rL "$out" "dist/$p" ;;
+                cp -rfL "$out" "dist/$p" ;;
               *-wasm)
-                cp -L "$out/share/freebuff2/wasm/"*.wasm dist/wasm/ ;;
+                cp -fL "$out/share/freebuff2/wasm/"*.wasm dist/wasm/ ;;
               cf-deploy)
-                cp -L "$out/lib/"*.so dist/native/
-                if [ -x "$out/bin/cf-deploy" ]; then cp -L "$out/bin/cf-deploy" dist/native/; fi ;;
+                cp -fL "$out/lib/"*.so dist/native/
+                if [ -x "$out/bin/cf-deploy" ]; then cp -fL "$out/bin/cf-deploy" dist/native/; fi ;;
               zos-disk-usage)
-                cp -L "$out/lib/"*.so dist/native/
-                if [ -x "$out/bin/zos-disk-usage" ]; then cp -L "$out/bin/zos-disk-usage" dist/native/; fi ;;
+                cp -fL "$out/lib/"*.so dist/native/
+                if [ -x "$out/bin/zos-disk-usage" ]; then cp -fL "$out/bin/zos-disk-usage" dist/native/; fi ;;
               *)
-                cp -L "$out/lib/"*.so dist/native/ ;;
+                cp -fL "$out/lib/"*.so dist/native/ ;;
             esac
           done < dist/paths.txt
           sha256sum dist/freebuff2-distribution.iso dist/native/*.so dist/wasm/*.wasm > dist/SHA256SUMS
