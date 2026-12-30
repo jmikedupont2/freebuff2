@@ -1,5 +1,10 @@
 # Recursive zoospore bootstrap target (`zos-bootstrap`)
 
+This document covers the `zos-bootstrap` plugin and zoospore spore executable
+(recursive target copy). For the three-phase self-hosting bootstrap of
+freebuff2 (host Nix build, ISO chroot rebuild, publish and rebuild), use
+`zos bootstrap` and see `docs/THREE_PHASE_BOOTSTRAP.md`.
+
 `crates/zos-bootstrap` is both a ZOS C-ABI plugin and a launchable spore
 executable:
 
@@ -75,6 +80,11 @@ Spore binary resolution order:
 ## Build and usage
 
 ```bash
+# three-phase self-hosting bootstrap (zos CLI)
+zos bootstrap status
+zos bootstrap all
+
+# recursive zoospore target
 cargo build --release --locked --manifest-path crates/zos-bootstrap/Cargo.toml
 cargo test --locked --manifest-path crates/zos-bootstrap/Cargo.toml
 

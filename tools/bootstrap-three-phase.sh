@@ -5,6 +5,11 @@
 #   tools/bootstrap-three-phase.sh phase1    # Nix build on the host
 #   tools/bootstrap-three-phase.sh phase2    # rebuild the flake inside ISO chroot
 #   tools/bootstrap-three-phase.sh phase3    # publish to IPFS/Nora, rebuild from it
+#   tools/bootstrap-three-phase.sh status    # show phase state and next phase
+#   tools/bootstrap-three-phase.sh doctor    # check scripts, tools and phase-1 ISO
+#
+# The same phases are managed by the `zos bootstrap` command:
+#   zos bootstrap status|phase1|phase2|phase3|all|doctor
 #
 # Phase 1: build all Nix outputs (ISO, chroot, wasm, native ELF plugins) on
 #          the host. The ISO carries the build toolchain and repo source.
@@ -109,10 +114,124 @@ phase3() {
   say "phase 3 done: $out"
 }
 
+count_files() {
+  if [ -d "$1" ]; then
+    find "$1" -maxdepth 1 -type f | wc -l
+  else
+    echo 0
+  fi
+}
+
+path_lines() {
+  if [ -f "$1" ]; then
+    awk '/=/{n++} END{print n+0}' "$1"
+  else
+    echo 0
+  fi
+}
+
+line_count() {
+  if [ -f "$1" ]; then
+    awk 'NF{n++} END{print n+0}' "$1"
+  else
+    echo 0
+  fi
+}
+
+status() {
+  local p1=0 p2=0 p3=0
+  printf 'repo: %s (version %s)\nout: %s\n' "$REPO" "$VERSION" "$OUT_ROOT"
+  local name dir paths elf wasm ipfs iso iso_state state line
+  for name in phase1 phase2 phase3; do
+    dir="$OUT_ROOT/$name"
+    if [ ! -d "$dir" ]; then
+      printf '%-7s %-11s\n' "$name" "not started"
+      continue
+    fi
+    paths=$(path_lines "$dir/paths.txt")
+    elf=$(count_files "$dir/elf")
+    wasm=$(count_files "$dir/wasm")
+    ipfs=$(line_count "$dir/ipfs-artifacts.tsv")
+    iso=""
+    iso_state=""
+    if [ -f "$dir/iso.txt" ]; then
+      iso=$(cat "$dir/iso.txt")
+      if [ -f "$iso" ]; then iso_state=ok; else iso_state=missing; fi
+    fi
+    state=partial
+    if [ "$name" = phase1 ] && [ -n "$iso" ] && [ -f "$iso" ]; then
+      state=done
+      p1=1
+    elif [ "$name" != phase1 ] && [ "$paths" -gt 0 ] && [ $((elf + wasm)) -gt 0 ]; then
+      state=done
+      if [ "$name" = phase2 ]; then p2=1; else p3=1; fi
+    fi
+    line=$(printf '%-7s %-11s outputs=%s' "$name" "$state" "$paths")
+    if [ "$name" != phase1 ]; then
+      line="$line elf=$elf wasm=$wasm"
+    fi
+    if [ "$ipfs" -gt 0 ]; then
+      line="$line ipfs-artifacts=$ipfs"
+    fi
+    if [ -n "$iso" ]; then
+      line="$line iso=$iso ($iso_state)"
+    fi
+    printf '%s\n' "$line"
+  done
+  if [ -f "$OUT_ROOT/phase3/ipfs-artifacts.tsv" ] && [ -f "$REPO/publish/latest.json" ]; then
+    printf 'published source: %s\n' \
+      "$(jq -r --arg n "freebuff2-${VERSION}.tar.gz" '.files[] | select(.name==$n) | .cid + " " + .url' "$REPO/publish/latest.json" 2>/dev/null | head -1)"
+  fi
+  if [ "$p1" = 1 ] && [ "$p2" = 1 ] && [ "$p3" = 1 ]; then
+    printf 'next: complete\n'
+  elif [ "$p1" = 1 ] && [ "$p2" = 1 ]; then
+    printf 'next: phase3\n'
+  elif [ "$p1" = 1 ]; then
+    printf 'next: phase2\n'
+  else
+    printf 'next: phase1\n'
+  fi
+}
+
+doctor() {
+  local fail=0 file cmd iso
+  for file in tools/bootstrap-three-phase.sh tools/test-iso-chroot-rebuild.sh tools/in-distro-build.sh tools/publish-public.sh; do
+    if [ -f "$REPO/$file" ]; then
+      printf 'ok   %s\n' "$file"
+    else
+      printf 'FAIL %s\n' "$file"
+      fail=1
+    fi
+  done
+  for cmd in bash nix curl jq; do
+    if command -v "$cmd" >/dev/null 2>&1; then
+      printf 'ok   command %s\n' "$cmd"
+    else
+      printf 'FAIL command %s\n' "$cmd"
+      fail=1
+    fi
+  done
+  if [ -f "$OUT_ROOT/phase1/iso.txt" ]; then
+    iso=$(cat "$OUT_ROOT/phase1/iso.txt")
+    if [ -f "$iso" ]; then
+      printf 'ok   phase1-iso %s\n' "$iso"
+    else
+      printf 'FAIL phase1-iso %s (missing)\n' "$iso"
+      fail=1
+    fi
+  else
+    printf 'FAIL phase1-iso (run phase1 first)\n'
+    fail=1
+  fi
+  return "$fail"
+}
+
 case "$PHASE" in
   phase1) phase1 ;;
   phase2) phase2 ;;
   phase3) phase3 ;;
   all) phase1; phase2; phase3 ;;
-  *) die "usage: $0 [all|phase1|phase2|phase3]" ;;
+  status) status ;;
+  doctor) doctor ;;
+  *) die "usage: $0 [all|phase1|phase2|phase3|status|doctor]" ;;
 esac

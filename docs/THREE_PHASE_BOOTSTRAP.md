@@ -5,6 +5,33 @@ contains all binaries and tools needed to build the project (native ELF and
 wasm), including Nix, Rust/Cargo, `wasm-ld`/`lld`, the C toolchain, make, git,
 python3, and the full repository at `/develop`.
 
+## Manage the phases with `zos bootstrap`
+
+`zos bootstrap` manages the self-hosting bootstrap in phases from any working
+directory. The repo defaults to `$ZOS_FREEBUFF2_DIR`, else
+`~/projects/freebuff2`; pass `--dir DIR` to override it.
+
+```bash
+zos bootstrap status                      # phase state, ISO, ELF/wasm and next phase
+zos bootstrap doctor                      # check scripts, tools and phase-1 ISO
+zos bootstrap phase1                      # host Nix build
+zos bootstrap phase2 [--iso ISO]          # rebuild inside the ISO chroot
+zos bootstrap phase3 [--iso ISO] [--skip-publish]
+                                          # publish to IPFS/Nora, rebuild from it
+zos bootstrap all                         # phase1 -> phase2 -> phase3
+```
+
+Useful flags: `--dir DIR` (repo root), `--iso PATH` (override the phase-1 ISO),
+`--out-root DIR` (override `publish/three-phase`), `--skip-publish` (phase 3
+uses the local source archive, no network publish), and `--json` (for `status`
+and `doctor`). The phases also have shell entry points:
+
+```bash
+tools/bootstrap-three-phase.sh status
+tools/bootstrap-three-phase.sh doctor
+tools/bootstrap-three-phase.sh phase1
+```
+
 ## What is on the ISO
 
 | Part | Path |
@@ -105,7 +132,17 @@ publishing.
 ## Run all three phases
 
 ```bash
+zos bootstrap all
+# or:
 tools/bootstrap-three-phase.sh all
+```
+
+Check progress between phases:
+
+```bash
+zos bootstrap status
+# or:
+tools/bootstrap-three-phase.sh status
 ```
 
 Outputs:
