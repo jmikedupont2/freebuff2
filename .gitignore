@@ -42,3 +42,6 @@ crates/*/target/
 
 # nix build outputs (symlinks into /nix/store)
 /result*
+
+# Local nix build result links
+/nix/artifacts/result
