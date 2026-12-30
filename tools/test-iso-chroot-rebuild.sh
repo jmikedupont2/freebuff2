@@ -77,6 +77,9 @@ unsquashfs -q -d "$WORK/tools-root" "$WORK/tools.squashfs" >/dev/null
 # Root can merge over the read-only 0444/0555 Nix store files from initrd.
 sudo -n cp -a "$WORK/tools-root/." "$ROOT/"
 sudo -n chmod -R u+w "$ROOT/develop" "$ROOT/usr" "$ROOT/etc" 2>/dev/null || true
+# Free the extracted archives and duplicate tools tree before the chroot build.
+rm -f "$WORK/initrd.img" "$WORK/tools.squashfs"
+sudo -n rm -rf "$WORK/tools-root"
 
 if [ -n "${REPO_SOURCE_TAR:-}" ]; then
   [ -f "$REPO_SOURCE_TAR" ] || die "REPO_SOURCE_TAR missing: $REPO_SOURCE_TAR"
