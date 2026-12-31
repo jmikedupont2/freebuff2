@@ -82,10 +82,21 @@
         # that still shell out to cargo (the root `ipfs-public` server, the
         # crates the flake does not package) and for wasm builds on a host
         # without rustup: `nix develop -c cargo build --target wasm32-unknown-unknown`.
-        # No LD_LIBRARY_PATH here on purpose: the crates link no C libraries,
-        # and putting nix store libs on it breaks every host tool the scripts
-        # call (python3 and friends load a nix glibc-built libexpat).
+        #
+        # plantuml-core links -l:libexpat.so.1/-l:libz.so.1/-l:libstdc++.so.6
+        # (the same libs crates.nix passes as buildInputs):
+        #   buildInputs  -> the nix cc wrapper finds them at link time
+        #   RUSTFLAGS    -> rpath, so the binaries and their test harnesses
+        #                   start without LD_LIBRARY_PATH
+        # No LD_LIBRARY_PATH here on purpose: it would also be inherited by
+        # every host tool the scripts call, and python3 would then load a nix
+        # glibc-built libexpat and die with "GLIBC_2.36 not found".
         devShells.default = pkgs.mkShell {
+          buildInputs = [
+            pkgs.expat
+            pkgs.zlib
+            pkgs.stdenv.cc.cc.lib
+          ];
           packages = [
             rustPlatform.rust.rustc
             rustPlatform.rust.cargo
@@ -94,6 +105,8 @@
           ];
           shellHook = ''
             export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER=${pkgs.lld}/bin/wasm-ld
+            # Host target only: the wasm32 target must not get a gnu rpath.
+            export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C link-arg=-Wl,-rpath,${lib.makeLibraryPath [ pkgs.expat pkgs.zlib pkgs.stdenv.cc.cc.lib ]}"
           '';
         };
       }
