@@ -283,6 +283,68 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+  rebuild-all-packages:
+    name: Rebuild all packages from clean source and publish GitHub archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /opt/hostedtoolcache /usr/local/.ghcup /usr/local/share/dotnet \
+            /opt/az /usr/lib/jvm 2>/dev/null || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = auto
+
+      - name: Rebuild all 19 flake targets from a clean git archive tree
+        run: tools/rebuild-all-packages.sh rebuild-packages
+
+      - name: Check every rebuilt package (format, ldd, selftest, plugins, wasm)
+        run: |
+          nix shell nixpkgs#binaryen -c python3 tools/verify-ci-artifacts.py \
+            --packages-dir rebuild-packages \
+            --out rebuild-packages/report.md \
+            --title "freebuff2 rebuilt packages (${{ github.sha }})"
+
+      - name: Write rebuild summary
+        if: always()
+        run: |
+          {
+            echo "## freebuff2 rebuild all packages"
+            echo ""
+            echo "- Source: clean \`git archive HEAD\` tree (no \`.git\`), all 19 Nix targets."
+            echo "- Packages: \`rebuild-packages/elf/\` and \`rebuild-packages/wasm/\`, checksums in \`SHA256SUMS\`."
+            echo "- Nix output paths: \`rebuild-packages/paths.txt\`."
+            echo ""
+            if [ -f rebuild-packages/report.md ]; then cat rebuild-packages/report.md; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload rebuilt packages GitHub archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff2-rebuild-packages-${{ github.sha }}
+          path: |
+            rebuild-packages/elf/
+            rebuild-packages/wasm/
+            rebuild-packages/SHA256SUMS
+            rebuild-packages/paths.txt
+            rebuild-packages/report.md
+          if-no-files-found: error
+
   deploy-github-pages:
     needs: build-and-deploy
     if: ${{ github.ref == 'refs/heads/main' }}
