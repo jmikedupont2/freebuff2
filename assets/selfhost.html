@@ -13,7 +13,7 @@
   h3 { font-size: 1rem; margin: 0; }
   p { margin: .4rem 0; }
   a { color: #7fdcff; }
-  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code, pre { font-family: 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Consolas, 'Courier New', monospace; }
   code { color: #c8ffd0; }
   pre { background: #0d130e; border: 1px solid #22382a; border-radius: 8px; padding: 12px 14px; overflow: auto; margin: .6rem 0 0; max-height: 70vh; }
   input, textarea, button { font: inherit; padding: 8px 10px; border-radius: 7px; border: 1px solid #2d4a36; background: #0d130e; color: #e6f5e6; }
@@ -41,10 +41,10 @@
   .split { display: grid; grid-template-columns: minmax(230px, 310px) minmax(0, 1fr); gap: 12px; margin-top: 10px; }
   @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
   .file-list { display: flex; flex-direction: column; gap: 3px; max-height: 72vh; overflow: auto; border: 1px solid #22382a; border-radius: 8px; padding: 6px; background: #0d130e; }
-  .file-list button { text-align: left; background: transparent; border-color: transparent; color: #b9d1b9; padding: 5px 7px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .file-list button { flex: 0 0 auto; text-align: left; background: transparent; border-color: transparent; color: #d6ead6; padding: 5px 7px; font-family: 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Consolas, 'Courier New', monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
   .file-list button.active { background: #1d5d39; border-color: #46b377; color: #f0fff0; }
   .file-pane { min-width: 0; }
-  #file-content { white-space: pre; font-size: 12px; }
+  #file-content { white-space: pre; font-size: 13px; }
   .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .item { border: 1px solid #22382a; background: #0d130e; border-radius: 8px; padding: 10px 12px; }
   .item-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
