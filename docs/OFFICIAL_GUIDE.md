@@ -175,10 +175,23 @@ your plan must also allow Durable Objects.
 5. Push to `main`, or run the workflow manually:
    Actions → **Build Rust/WASM and deploy Cloudflare Worker** → Run workflow.
 
-The workflow builds `ipfs-core.wasm`, the native server, and the zos plugin.
-It runs the tests, stages `cloudflare/assets/`, deploys the Worker, and
-publishes a static mirror to GitHub Pages. If the two Cloudflare secrets are
-not set, the build and tests still run, and the deploy step is skipped.
+The workflow builds everything from scratch with Nix — no toolchain is taken
+from the runner image:
+
+- `nix build` of every flake output (`tools/build-nix-dist.sh`): the native
+  Rust crates (each running its own `cargo test` in the Nix sandbox), the
+  wasm32 plugins, the nix-built site data and zos plugin set, the NixOS
+  chroot closure and the bootstrap ISO. The result is uploaded as the
+  `freebuff2-nix-dist-<sha>` artifact.
+- `nix develop -c …` for the builds the flake does not package (the root
+  `ipfs-public` server, `kant-share`) and for `tools/build-wasm.sh`, using
+  the same pinned rustc/cargo/wasm-ld the flake packages build with.
+
+It then stages `cloudflare/assets/`, deploys the Worker, verifies that the
+zos bootstrap (`zos-bootstrap` plugin, spore binary and manifest) is in the
+deployed registry, and publishes a static mirror to GitHub Pages. If the two
+Cloudflare secrets are not set, the build and tests still run, and the deploy
+step is skipped.
 
 Verify after deploy (replace `<worker>` with your Worker host):
 

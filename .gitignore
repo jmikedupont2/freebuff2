@@ -6,6 +6,8 @@ __pycache__/
 /target/
 crates/*/target/
 /cloudflare/.wrangler/
+# `tools/build-nix-dist.sh` output (CI uploads it as an artifact)
+/dist/
 /cloudflare/assets/chat.html
 /cloudflare/assets/chat.js
 /cloudflare/assets/ipfs-core.wasm

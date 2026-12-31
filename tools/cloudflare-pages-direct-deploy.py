@@ -328,5 +328,20 @@ if __name__ == "__main__":
     parser.add_argument("--site", required=True, help="Directory with static site files")
     parser.add_argument("--project", default=None, help="Cloudflare Pages project name")
     parser.add_argument("--slug", default=None, help="Slug used to derive project name")
+    parser.add_argument(
+        "--skip-without-pages-token",
+        action="store_true",
+        help="exit 0 instead of failing when no token can read the Pages API "
+             "(a general Cloudflare token has no Pages scope)",
+    )
     args = parser.parse_args()
-    deploy(pathlib.Path(args.site), args.project, args.slug)
+    try:
+        deploy(pathlib.Path(args.site), args.project, args.slug)
+    except SystemExit as exc:
+        # The token probe decides between "this token cannot deploy Pages"
+        # (skip in a CI job that only holds a general token) and every other
+        # failure, which must still fail the job.
+        if args.skip_without_pages_token and "no Pages-scoped Cloudflare token" in str(exc):
+            print(f"skip: {exc}")
+            raise SystemExit(0) from None
+        raise

@@ -27,55 +27,83 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Rust toolchain with wasm32 target
-        uses: dtolnay/rust-toolchain@stable
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /opt/hostedtoolcache /usr/local/.ghcup /usr/local/share/dotnet \
+            /opt/az /usr/lib/jvm 2>/dev/null || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
         with:
-          targets: wasm32-unknown-unknown
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = auto
 
-      - name: Install wasm linker
-        run: sudo apt-get update && sudo apt-get install -y lld
+      - name: Build every flake target from scratch with Nix
+        run: tools/build-nix-dist.sh dist
 
+      - name: Upload Nix build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff2-nix-dist-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+
+      # Everything below builds with the toolchain the flake pins (rustc and
+      # cargo from nixpkgs + rust-overlay, wasm-ld from lld), never with a
+      # runner toolchain: `nix develop -c …` is the same toolchain the flake
+      # packages build with.
       - name: Build shared Rust core to WASM
-        run: ./tools/build-wasm.sh
+        run: nix develop -c ./tools/build-wasm.sh
 
       - name: Build native Rust relay / server / CLI
-        run: cargo build --release --locked --bin ipfs-public
+        run: nix develop -c cargo build --release --locked --bin ipfs-public
 
       - name: Build zos FFI plugins
         run: |
-          cargo build --release --locked --manifest-path crates/zos-ipfs-public/Cargo.toml
-          cargo build --release --locked --manifest-path crates/zos-repo-manager/Cargo.toml
-          cargo build --release --locked --manifest-path crates/zos-nora/Cargo.toml
-          cargo build --release --locked --manifest-path crates/zos-pipelight/Cargo.toml
-          cargo build --release --locked --manifest-path crates/zos-bootstrap/Cargo.toml
-          cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml
-          cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml
-          cargo build --release --locked --manifest-path crates/zos-plantuml/Cargo.toml
-          cargo build --release --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml
+          nix develop -c bash -euo pipefail -c '
+            cargo build --release --locked --manifest-path crates/zos-ipfs-public/Cargo.toml
+            cargo build --release --locked --manifest-path crates/zos-repo-manager/Cargo.toml
+            cargo build --release --locked --manifest-path crates/zos-nora/Cargo.toml
+            cargo build --release --locked --manifest-path crates/zos-pipelight/Cargo.toml
+            cargo build --release --locked --manifest-path crates/zos-bootstrap/Cargo.toml
+            cargo build --release --locked --manifest-path crates/zos-diagonalize/Cargo.toml
+            cargo build --release --locked --manifest-path crates/zos-pgvector/Cargo.toml
+            cargo build --release --locked --manifest-path crates/zos-plantuml/Cargo.toml
+            cargo build --release --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml
+          '
 
       - name: Build Rust cf-deploy (native and wasm)
         run: |
-          cargo build --release --locked --features cli --manifest-path crates/cf-deploy/Cargo.toml
-          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER=wasm-ld cargo build --release --locked --lib \
-            --target wasm32-unknown-unknown --manifest-path crates/cf-deploy/Cargo.toml
-          crates/cf-deploy/target/release/cf-deploy selftest
-          crates/cf-deploy/target/release/cf-deploy deploy --config cloudflare/wrangler.toml --dry-run
+          nix develop -c bash -euo pipefail -c '
+            cargo build --release --locked --features cli --manifest-path crates/cf-deploy/Cargo.toml
+            cargo build --release --locked --lib --target wasm32-unknown-unknown \
+              --manifest-path crates/cf-deploy/Cargo.toml
+            crates/cf-deploy/target/release/cf-deploy selftest
+            crates/cf-deploy/target/release/cf-deploy deploy --config cloudflare/wrangler.toml --dry-run
+          '
 
       - name: Test Rust core, native server, and zos plugins
         run: |
-          cargo test --locked --manifest-path crates/ipfs-core/Cargo.toml
-          cargo test --locked --bin ipfs-public
-          cargo test --locked --manifest-path crates/zos-ipfs-public/Cargo.toml
-          cargo test --locked --manifest-path crates/kant-share/Cargo.toml
-          cargo test --locked --manifest-path crates/zos-repo-manager/Cargo.toml
-          cargo test --locked --manifest-path crates/zos-nora/Cargo.toml
-          cargo test --locked --manifest-path crates/zos-pipelight/Cargo.toml
-          cargo test --locked --manifest-path crates/zos-bootstrap/Cargo.toml
-          cargo test --locked --manifest-path crates/zos-diagonalize/Cargo.toml
-          cargo test --locked --manifest-path crates/zos-pgvector/Cargo.toml
-          cargo test --locked --manifest-path crates/zos-plantuml/Cargo.toml
-          cargo test --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml
-          crates/zos-disk-usage/target/release/zos-disk-usage selftest
+          nix develop -c bash -euo pipefail -c '
+            cargo test --locked --manifest-path crates/ipfs-core/Cargo.toml
+            cargo test --locked --bin ipfs-public
+            cargo test --locked --manifest-path crates/zos-ipfs-public/Cargo.toml
+            cargo test --locked --manifest-path crates/kant-share/Cargo.toml
+            cargo test --locked --manifest-path crates/zos-repo-manager/Cargo.toml
+            cargo test --locked --manifest-path crates/zos-nora/Cargo.toml
+            cargo test --locked --manifest-path crates/zos-pipelight/Cargo.toml
+            cargo test --locked --manifest-path crates/zos-bootstrap/Cargo.toml
+            cargo test --locked --manifest-path crates/zos-diagonalize/Cargo.toml
+            cargo test --locked --manifest-path crates/zos-pgvector/Cargo.toml
+            cargo test --locked --manifest-path crates/zos-plantuml/Cargo.toml
+            cargo test --locked --features cli --manifest-path crates/zos-disk-usage/Cargo.toml
+            crates/zos-disk-usage/target/release/zos-disk-usage selftest
+          '
 
       - name: Stage Cloudflare Worker assets
         run: ./tools/stage-cloudflare.sh
@@ -197,6 +225,23 @@ jobs:
           jq -e 'has("chroots") and has("repos") and has("urls")' /tmp/freebuff2-disk-usage-data.json >/dev/null
           echo "Verified $PUBLIC_BASE/report, /artifacts.json (no room secrets), /relay/health (commit string + commitPolicy), /selfhost board, /repo-manager page, and Rust/WASM /tile/disk-usage"
 
+      - name: Verify the deployed zos bootstrap
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          PUBLIC_BASE: ${{ vars.ARTIFACT_GATEWAY_URL || 'https://freebuff2-ipfs-public.purple-fire-b881.workers.dev' }}
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 2 "$PUBLIC_BASE/artifacts.json" -o /tmp/freebuff2-artifacts.json
+          # The recursive bootstrap target ships as a plugin, a spore binary and
+          # its deploy manifest; all three must be in the deployed registry.
+          jq -e '[.artifacts[].id] | (index("zos-bootstrap") != null) and (index("zos-bootstrap-spore") != null)' \
+            /tmp/freebuff2-artifacts.json >/dev/null
+          jq -r '.artifacts[] | select(.id == "zos-bootstrap" or .id == "zos-bootstrap-spore") | "\(.id)  \(.cid)  \(.nix.url)"' \
+            /tmp/freebuff2-artifacts.json
+          test -f deploy/zos-bootstrap.manifest.json
+          jq -e '.name == "zos-bootstrap" and .type == "ffi"' deploy/zos-bootstrap.manifest.json >/dev/null
+          echo "zos bootstrap deployed: plugin + spore + manifest reachable at $PUBLIC_BASE"
+
       - name: Deploy static Pages site
         if: ${{ env.CLOUDFLARE_PAGES_API_TOKEN != '' }}
         env:
@@ -213,6 +258,7 @@ jobs:
           {
             echo "## freebuff2 Rust/WASM + Cloudflare build"
             echo ""
+            echo "- Built from scratch with Nix: \`tools/build-nix-dist.sh\` runs \`nix build\` for every flake target (native crates with their own cargo tests, wasm plugins, site data, chroot, ISO) into \`dist/\` (artifact \`freebuff2-nix-dist-${{ github.sha }}\`); the cargo steps run inside \`nix develop\` with the flake's pinned rustc/cargo/wasm-ld."
             echo "- Native relay/server/CLI: \`target/release/ipfs-public\`"
             echo "- Shared WASM core: \`assets/ipfs-core.wasm\`"
             echo "- zos FFI plugins: \`crates/zos-ipfs-public/target/release/libzos_ipfs_public.so\`, \`crates/zos-repo-manager/target/release/libzos_repo_manager.so\`, \`crates/zos-nora/target/release/libzos_nora.so\`, \`crates/zos-pipelight/target/release/libzos_pipelight.so\`, \`crates/zos-bootstrap/target/release/libzos_bootstrap.so\`, \`crates/zos-diagonalize/target/release/libzos_diagonalize.so\`, \`crates/zos-pgvector/target/release/libzos_pgvector.so\`, \`crates/zos-plantuml/target/release/libzos_plantuml.so\`, \`crates/zos-disk-usage/target/release/libzos_disk_usage.so\`"

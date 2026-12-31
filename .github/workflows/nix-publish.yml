@@ -26,41 +26,7 @@ jobs:
             experimental-features = nix-command flakes
 
       - name: Build native crates, wasm, chroot, and ISO with the flake
-        run: |
-          set -euo pipefail
-          mkdir -p dist/native dist/wasm dist/chroot
-          pkgs="freebuff2-iso freebuff2-chroot freebuff2-wasm freebuff2-site-data freebuff2-zos-plugins freebuff2-site-assets zos-nora zos-ipfs-public zos-bootstrap zos-pipelight zos-diagonalize zos-plantuml zos-repo-manager ipfs-core zos-pgvector zos-disk-usage zos-disk-usage-wasm cf-deploy cf-deploy-wasm"
-          : > dist/paths.txt
-          for p in $pkgs; do
-            out=$(nix build --no-link --print-out-paths ".#$p")
-            echo "$p=$out" >> dist/paths.txt
-          done
-          while IFS='=' read -r p out; do
-            case "$p" in
-              freebuff2-iso)
-                cp "$out" dist/freebuff2-distribution.iso ;;
-              freebuff2-wasm)
-                cp -fL "$out/share/freebuff2/wasm/"*.wasm dist/wasm/
-                cp -f "$out/share/freebuff2/wasm/index.html" dist/wasm/
-                [ -f assets/nora-wasm-status.html ] && cp -f assets/nora-wasm-status.html dist/wasm/ || true ;;
-              freebuff2-chroot)
-                cp -rfL "$out/." dist/chroot/ ;;
-              freebuff2-site-data|freebuff2-zos-plugins|freebuff2-site-assets)
-                cp -rfL "$out" "dist/$p" ;;
-              *-wasm)
-                cp -fL "$out/share/freebuff2/wasm/"*.wasm dist/wasm/ ;;
-              cf-deploy)
-                cp -fL "$out/lib/"*.so dist/native/
-                if [ -x "$out/bin/cf-deploy" ]; then cp -fL "$out/bin/cf-deploy" dist/native/; fi ;;
-              zos-disk-usage)
-                cp -fL "$out/lib/"*.so dist/native/
-                if [ -x "$out/bin/zos-disk-usage" ]; then cp -fL "$out/bin/zos-disk-usage" dist/native/; fi ;;
-              *)
-                cp -fL "$out/lib/"*.so dist/native/ ;;
-            esac
-          done < dist/paths.txt
-          sha256sum dist/freebuff2-distribution.iso dist/native/*.so dist/wasm/*.wasm > dist/SHA256SUMS
-          ls -lh dist dist/native dist/wasm dist/chroot | head -80
+        run: tools/build-nix-dist.sh dist
 
       - name: Upload Nix build outputs
         uses: actions/upload-artifact@v4
@@ -83,8 +49,11 @@ jobs:
           name: freebuff2-nix-dist
           path: dist
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
 
       - name: Mount the ISO and build the native server from /develop
         run: |
@@ -97,8 +66,12 @@ jobs:
           cp -a /mnt/freebuff2-iso/develop ./develop-from-iso
           sudo umount /mnt/freebuff2-iso
           cd develop-from-iso
-          cargo build --release --locked --bin ipfs-public
-          cargo test --locked --bin ipfs-public
+          # Same pinned toolchain as the flake builds with; the source under
+          # test is the copy the ISO ships.
+          nix develop "$GITHUB_WORKSPACE" -c bash -euo pipefail -c '
+            cargo build --release --locked --bin ipfs-public
+            cargo test --locked --bin ipfs-public
+          '
 
   publish:
     name: Publish static wasm, Nora crate, and ISO
@@ -127,15 +100,19 @@ jobs:
         run: |
           python3 tools/cloudflare-pages-direct-deploy.py \
             --site dist/wasm \
-            --project freebuff2-static-wasm
+            --project freebuff2-static-wasm \
+            --skip-without-pages-token
 
-      - name: Install Rust toolchain for Nora publish
+      - name: Install Nix for Nora publish
         if: ${{ env.NORA_TOKEN != '' }}
-        uses: dtolnay/rust-toolchain@stable
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
 
       - name: Publish source and zos-repo-manager crate to Nora
         if: ${{ env.NORA_TOKEN != '' }}
-        run: ./tools/publish-repo-manager.sh --publish
+        run: nix develop -c ./tools/publish-repo-manager.sh --publish
 
       - name: Publish ISO to archive.org
         if: ${{ env.IA_ACCESS_KEY != '' && env.IA_SECRET_KEY != '' }}
